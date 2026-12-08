@@ -29,9 +29,11 @@
       AboutUrl="https://www.kojalytics.com/koja-apps"
       HelpUrl="https://www.kojalytics.com/support">
 
-    <!-- No LicenseUrl: the setup shows no licence checkbox. -->
+    <!-- The licence link opens the terms in the setup's language: kojalytics.com/agb in German,
+         /en/terms otherwise (String LicenseUrl in each .wxl; l10n/thm.wxl is the English default). -->
     <BootstrapperApplication>
-      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LogoFile="logo.png" ShowVersion="yes" SuppressOptionsUI="yes" />
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LicenseUrl="#(loc.LicenseUrl)" LocalizationFile="l10n\thm.wxl"
+          LogoFile="logo.png" ShowVersion="yes" SuppressOptionsUI="yes" />
       <Payload Name="1029\thm.wxl" SourceFile="l10n\1029.wxl" />
       <Payload Name="1031\thm.wxl" SourceFile="l10n\1031.wxl" />
       <Payload Name="1034\thm.wxl" SourceFile="l10n\1034.wxl" />
