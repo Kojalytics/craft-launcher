@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koja Office setup, pt-br. Generated; strings the setup never shows stay English. -->
+<WixLocalization Culture="pt-br" Language="1046" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Caption" Value="Instalação do [WixBundleName]" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Procurando atualizações" />
+  <String Id="UpdateButton" Value="&amp;Update to version [WixStdBAUpdateAvailable]" />
+  <String Id="InstallHeader" Value="Bem-vindo" />
+  <String Id="InstallMessage" Value="O programa de instalação vai instalar o [WixBundleName] no seu computador. Clique em Instalar para continuar ou em Cancelar para sair." />
+  <String Id="InstallMessageOptions" Value="O programa de instalação vai instalar o [WixBundleName] no seu computador. Clique em Instalar para continuar ou em Cancelar para sair." />
+  <String Id="InstallVersion" Value="Versão [WixBundleVersion]" />
+  <String Id="ConfirmCancelMessage" Value="Tem certeza de que deseja cancelar?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Versão anterior" />
+  <String Id="HelpHeader" Value="Setup Help" />
+  <String Id="HelpText" Value="/install | /repair | /uninstall | /layout [directory] - installs, repairs, uninstalls or&#xA;   creates a complete local copy of the bundle in directory. Install is the default.&#xA;&#xA;/passive | /quiet -  displays minimal UI with no prompts or displays no UI and&#xA;   no prompts. By default UI and all prompts are displayed.&#xA;&#xA;/norestart   - suppress any attempts to restart. By default UI will prompt before restart.&#xA;/log log.txt - logs to a specific file. By default a log file is created in %TEMP%." />
+  <String Id="HelpCloseButton" Value="&amp;Fechar" />
+  <String Id="InstallLicenseLinkText" Value="[WixBundleName] &lt;a href=&quot;#&quot;&gt;license terms&lt;/a&gt;." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the license terms and conditions" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Instalar" />
+  <String Id="InstallCancelButton" Value="&amp;Cancelar" />
+  <String Id="OptionsHeader" Value="Setup Options" />
+  <String Id="OptionsLocationLabel" Value="Install location:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+  <String Id="ProgressHeader" Value="Progresso da instalação" />
+  <String Id="ProgressLabel" Value="Processando:" />
+  <String Id="OverallProgressPackageText" Value="Inicializando..." />
+  <String Id="ProgressCancelButton" Value="&amp;Cancelar" />
+  <String Id="ModifyHeader" Value="Modificar instalação" />
+  <String Id="ModifyRepairButton" Value="Re&amp;parar" />
+  <String Id="ModifyUninstallButton" Value="&amp;Desinstalar" />
+  <String Id="ModifyCancelButton" Value="&amp;Cancelar" />
+  <String Id="SuccessHeader" Value="Concluído" />
+  <String Id="SuccessCacheHeader" Value="Concluído" />
+  <String Id="SuccessInstallHeader" Value="Instalação concluída com sucesso" />
+  <String Id="SuccessLayoutHeader" Value="Concluído" />
+  <String Id="SuccessModifyHeader" Value="Concluído" />
+  <String Id="SuccessRepairHeader" Value="Reparo concluído com sucesso" />
+  <String Id="SuccessUninstallHeader" Value="Desinstalação concluída com sucesso" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="Desinstalação concluída com sucesso" />
+  <String Id="SuccessLaunchButton" Value="&amp;Abrir" />
+  <String Id="SuccessRestartText" Value="Você precisa reiniciar o computador antes de usar o software." />
+  <String Id="SuccessUninstallRestartText" Value="Você precisa reiniciar o computador para concluir a remoção do software." />
+  <String Id="SuccessRestartButton" Value="&amp;Reiniciar" />
+  <String Id="SuccessCloseButton" Value="&amp;Fechar" />
+  <String Id="FailureHeader" Value="Falha na instalação" />
+  <String Id="FailureCacheHeader" Value="Falha na instalação" />
+  <String Id="FailureInstallHeader" Value="Falha na instalação" />
+  <String Id="FailureLayoutHeader" Value="Falha na instalação" />
+  <String Id="FailureModifyHeader" Value="Falha na instalação" />
+  <String Id="FailureRepairHeader" Value="Falha no reparo" />
+  <String Id="FailureUninstallHeader" Value="Falha na desinstalação" />
+  <String Id="FailureUnsafeUninstallHeader" Value="Falha na desinstalação" />
+  <String Id="FailureHyperlinkLogText" Value="Um ou mais problemas impediram a instalação. Corrija-os e tente novamente. Para mais informações, consulte o &lt;a href=&quot;#&quot;&gt;arquivo de log&lt;/a&gt;." />
+  <String Id="FailureRestartText" Value="Você precisa reiniciar o computador para concluir a reversão da instalação." />
+  <String Id="FailureRestartButton" Value="&amp;Reiniciar" />
+  <String Id="FailureCloseButton" Value="&amp;Fechar" />
+  <String Id="FilesInUseTitle" Value="Arquivos em uso" />
+  <String Id="FilesInUseLabel" Value="Os seguintes aplicativos estão usando arquivos que precisam ser atualizados:" />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="Fechar os &amp;aplicativos." />
+  <String Id="FilesInUseCloseRadioButton" Value="Fechar os &amp;aplicativos e tentar reiniciá-los." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Não fechar os aplicativos. Será necessário reiniciar." />
+  <String Id="FilesInUseRetryButton" Value="&amp;Tentar novamente" />
+  <String Id="FilesInUseIgnoreButton" Value="&amp;Ignorar" />
+  <String Id="FilesInUseExitButton" Value="&amp;Sair" />
+</WixLocalization>

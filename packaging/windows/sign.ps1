@@ -58,7 +58,9 @@ if (-not $haveCert -and -not $haveAzure -and -not $haveESigner) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'Kojalytics Launcher', '/du', 'https://www.kojalytics.com/software')
+# SIGN_DESCRIPTION names another product in the signature (the UAC prompt shows it), e.g. Koja Office.
+$description = if ($env:SIGN_DESCRIPTION) { $env:SIGN_DESCRIPTION } else { 'Kojalytics Launcher' }
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', $description, '/du', 'https://www.kojalytics.com/software')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "artcraft-launcher-sign-$PID"
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koja Office setup, cs-cz. Generated; strings the setup never shows stay English. -->
+<WixLocalization Culture="cs-cz" Language="1029" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Caption" Value="Instalace [WixBundleName]" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Hledání aktualizací" />
+  <String Id="UpdateButton" Value="&amp;Update to version [WixStdBAUpdateAvailable]" />
+  <String Id="InstallHeader" Value="Vítejte" />
+  <String Id="InstallMessage" Value="Instalační program nainstaluje [WixBundleName] do tohoto počítače. Pokračujte kliknutím na Instalovat nebo instalaci ukončete kliknutím na Zrušit." />
+  <String Id="InstallMessageOptions" Value="Instalační program nainstaluje [WixBundleName] do tohoto počítače. Pokračujte kliknutím na Instalovat nebo instalaci ukončete kliknutím na Zrušit." />
+  <String Id="InstallVersion" Value="Verze [WixBundleVersion]" />
+  <String Id="ConfirmCancelMessage" Value="Opravdu chcete instalaci zrušit?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Předchozí verze" />
+  <String Id="HelpHeader" Value="Setup Help" />
+  <String Id="HelpText" Value="/install | /repair | /uninstall | /layout [directory] - installs, repairs, uninstalls or&#xA;   creates a complete local copy of the bundle in directory. Install is the default.&#xA;&#xA;/passive | /quiet -  displays minimal UI with no prompts or displays no UI and&#xA;   no prompts. By default UI and all prompts are displayed.&#xA;&#xA;/norestart   - suppress any attempts to restart. By default UI will prompt before restart.&#xA;/log log.txt - logs to a specific file. By default a log file is created in %TEMP%." />
+  <String Id="HelpCloseButton" Value="Za&amp;vřít" />
+  <String Id="InstallLicenseLinkText" Value="[WixBundleName] &lt;a href=&quot;#&quot;&gt;license terms&lt;/a&gt;." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the license terms and conditions" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Instalovat" />
+  <String Id="InstallCancelButton" Value="&amp;Zrušit" />
+  <String Id="OptionsHeader" Value="Setup Options" />
+  <String Id="OptionsLocationLabel" Value="Install location:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+  <String Id="ProgressHeader" Value="Průběh instalace" />
+  <String Id="ProgressLabel" Value="Zpracovává se:" />
+  <String Id="OverallProgressPackageText" Value="Inicializace..." />
+  <String Id="ProgressCancelButton" Value="&amp;Zrušit" />
+  <String Id="ModifyHeader" Value="Změnit instalaci" />
+  <String Id="ModifyRepairButton" Value="&amp;Opravit" />
+  <String Id="ModifyUninstallButton" Value="O&amp;dinstalovat" />
+  <String Id="ModifyCancelButton" Value="&amp;Zrušit" />
+  <String Id="SuccessHeader" Value="Hotovo" />
+  <String Id="SuccessCacheHeader" Value="Hotovo" />
+  <String Id="SuccessInstallHeader" Value="Instalace byla úspěšně dokončena" />
+  <String Id="SuccessLayoutHeader" Value="Hotovo" />
+  <String Id="SuccessModifyHeader" Value="Hotovo" />
+  <String Id="SuccessRepairHeader" Value="Oprava byla úspěšně dokončena" />
+  <String Id="SuccessUninstallHeader" Value="Odinstalace byla úspěšně dokončena" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="Odinstalace byla úspěšně dokončena" />
+  <String Id="SuccessLaunchButton" Value="&amp;Spustit" />
+  <String Id="SuccessRestartText" Value="Před použitím softwaru je nutné restartovat počítač." />
+  <String Id="SuccessUninstallRestartText" Value="K dokončení odebrání softwaru je nutné restartovat počítač." />
+  <String Id="SuccessRestartButton" Value="&amp;Restartovat" />
+  <String Id="SuccessCloseButton" Value="Za&amp;vřít" />
+  <String Id="FailureHeader" Value="Instalace se nezdařila" />
+  <String Id="FailureCacheHeader" Value="Instalace se nezdařila" />
+  <String Id="FailureInstallHeader" Value="Instalace se nezdařila" />
+  <String Id="FailureLayoutHeader" Value="Instalace se nezdařila" />
+  <String Id="FailureModifyHeader" Value="Instalace se nezdařila" />
+  <String Id="FailureRepairHeader" Value="Oprava se nezdařila" />
+  <String Id="FailureUninstallHeader" Value="Odinstalace se nezdařila" />
+  <String Id="FailureUnsafeUninstallHeader" Value="Odinstalace se nezdařila" />
+  <String Id="FailureHyperlinkLogText" Value="Instalaci se nepodařilo dokončit kvůli jednomu nebo více problémům. Odstraňte je a zkuste to znovu. Další informace najdete v &lt;a href=&quot;#&quot;&gt;souboru protokolu&lt;/a&gt;." />
+  <String Id="FailureRestartText" Value="K dokončení vrácení instalace je nutné restartovat počítač." />
+  <String Id="FailureRestartButton" Value="&amp;Restartovat" />
+  <String Id="FailureCloseButton" Value="Za&amp;vřít" />
+  <String Id="FilesInUseTitle" Value="Používané soubory" />
+  <String Id="FilesInUseLabel" Value="Následující aplikace používají soubory, které je třeba aktualizovat:" />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="Zavřít &amp;aplikace." />
+  <String Id="FilesInUseCloseRadioButton" Value="Zavřít &amp;aplikace a pokusit se je znovu spustit." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Nezavírat aplikace. Bude nutný restart." />
+  <String Id="FilesInUseRetryButton" Value="&amp;Opakovat" />
+  <String Id="FilesInUseIgnoreButton" Value="&amp;Ignorovat" />
+  <String Id="FilesInUseExitButton" Value="&amp;Ukončit" />
+</WixLocalization>

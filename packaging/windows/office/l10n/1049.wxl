@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koja Office setup, ru-ru. Generated; strings the setup never shows stay English. -->
+<WixLocalization Culture="ru-ru" Language="1049" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Caption" Value="Установка [WixBundleName]" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Поиск обновлений" />
+  <String Id="UpdateButton" Value="&amp;Update to version [WixStdBAUpdateAvailable]" />
+  <String Id="InstallHeader" Value="Добро пожаловать" />
+  <String Id="InstallMessage" Value="Программа установки установит [WixBundleName] на этот компьютер. Нажмите «Установить», чтобы продолжить, или «Отмена», чтобы выйти." />
+  <String Id="InstallMessageOptions" Value="Программа установки установит [WixBundleName] на этот компьютер. Нажмите «Установить», чтобы продолжить, или «Отмена», чтобы выйти." />
+  <String Id="InstallVersion" Value="Версия [WixBundleVersion]" />
+  <String Id="ConfirmCancelMessage" Value="Вы действительно хотите отменить установку?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Предыдущая версия" />
+  <String Id="HelpHeader" Value="Setup Help" />
+  <String Id="HelpText" Value="/install | /repair | /uninstall | /layout [directory] - installs, repairs, uninstalls or&#xA;   creates a complete local copy of the bundle in directory. Install is the default.&#xA;&#xA;/passive | /quiet -  displays minimal UI with no prompts or displays no UI and&#xA;   no prompts. By default UI and all prompts are displayed.&#xA;&#xA;/norestart   - suppress any attempts to restart. By default UI will prompt before restart.&#xA;/log log.txt - logs to a specific file. By default a log file is created in %TEMP%." />
+  <String Id="HelpCloseButton" Value="&amp;Закрыть" />
+  <String Id="InstallLicenseLinkText" Value="[WixBundleName] &lt;a href=&quot;#&quot;&gt;license terms&lt;/a&gt;." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the license terms and conditions" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Установить" />
+  <String Id="InstallCancelButton" Value="&amp;Отмена" />
+  <String Id="OptionsHeader" Value="Setup Options" />
+  <String Id="OptionsLocationLabel" Value="Install location:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+  <String Id="ProgressHeader" Value="Ход установки" />
+  <String Id="ProgressLabel" Value="Обработка:" />
+  <String Id="OverallProgressPackageText" Value="Подготовка..." />
+  <String Id="ProgressCancelButton" Value="&amp;Отмена" />
+  <String Id="ModifyHeader" Value="Изменение установки" />
+  <String Id="ModifyRepairButton" Value="&amp;Восстановить" />
+  <String Id="ModifyUninstallButton" Value="&amp;Удалить" />
+  <String Id="ModifyCancelButton" Value="&amp;Отмена" />
+  <String Id="SuccessHeader" Value="Готово" />
+  <String Id="SuccessCacheHeader" Value="Готово" />
+  <String Id="SuccessInstallHeader" Value="Установка успешно завершена" />
+  <String Id="SuccessLayoutHeader" Value="Готово" />
+  <String Id="SuccessModifyHeader" Value="Готово" />
+  <String Id="SuccessRepairHeader" Value="Восстановление успешно завершено" />
+  <String Id="SuccessUninstallHeader" Value="Удаление успешно завершено" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="Удаление успешно завершено" />
+  <String Id="SuccessLaunchButton" Value="&amp;Запустить" />
+  <String Id="SuccessRestartText" Value="Перед использованием программы необходимо перезагрузить компьютер." />
+  <String Id="SuccessUninstallRestartText" Value="Чтобы завершить удаление программы, необходимо перезагрузить компьютер." />
+  <String Id="SuccessRestartButton" Value="&amp;Перезагрузить" />
+  <String Id="SuccessCloseButton" Value="&amp;Закрыть" />
+  <String Id="FailureHeader" Value="Ошибка установки" />
+  <String Id="FailureCacheHeader" Value="Ошибка установки" />
+  <String Id="FailureInstallHeader" Value="Ошибка установки" />
+  <String Id="FailureLayoutHeader" Value="Ошибка установки" />
+  <String Id="FailureModifyHeader" Value="Ошибка установки" />
+  <String Id="FailureRepairHeader" Value="Ошибка восстановления" />
+  <String Id="FailureUninstallHeader" Value="Ошибка удаления" />
+  <String Id="FailureUnsafeUninstallHeader" Value="Ошибка удаления" />
+  <String Id="FailureHyperlinkLogText" Value="Установка не удалась из-за одной или нескольких проблем. Устраните их и повторите попытку. Подробности см. в &lt;a href=&quot;#&quot;&gt;файле журнала&lt;/a&gt;." />
+  <String Id="FailureRestartText" Value="Чтобы завершить откат установки, необходимо перезагрузить компьютер." />
+  <String Id="FailureRestartButton" Value="&amp;Перезагрузить" />
+  <String Id="FailureCloseButton" Value="&amp;Закрыть" />
+  <String Id="FilesInUseTitle" Value="Используемые файлы" />
+  <String Id="FilesInUseLabel" Value="Следующие приложения используют файлы, которые нужно обновить:" />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="&amp;Закрыть приложения." />
+  <String Id="FilesInUseCloseRadioButton" Value="&amp;Закрыть приложения и попытаться перезапустить их." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Не закрывать приложения. Потребуется перезагрузка." />
+  <String Id="FilesInUseRetryButton" Value="&amp;Повторить" />
+  <String Id="FilesInUseIgnoreButton" Value="П&amp;ропустить" />
+  <String Id="FilesInUseExitButton" Value="&amp;Выход" />
+</WixLocalization>

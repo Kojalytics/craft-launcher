@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Koja Office setup, hu-hu. Generated; strings the setup never shows stay English. -->
+<WixLocalization Culture="hu-hu" Language="1038" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="Caption" Value="[WixBundleName] telepítő" />
+  <String Id="Title" Value="[WixBundleName]" />
+  <String Id="CheckingForUpdatesLabel" Value="Frissítések keresése" />
+  <String Id="UpdateButton" Value="&amp;Update to version [WixStdBAUpdateAvailable]" />
+  <String Id="InstallHeader" Value="Üdvözöljük" />
+  <String Id="InstallMessage" Value="A telepítő most telepíti a(z) [WixBundleName] csomagot a számítógépre. A folytatáshoz kattintson a Telepítés gombra, a kilépéshez a Mégse gombra." />
+  <String Id="InstallMessageOptions" Value="A telepítő most telepíti a(z) [WixBundleName] csomagot a számítógépre. A folytatáshoz kattintson a Telepítés gombra, a kilépéshez a Mégse gombra." />
+  <String Id="InstallVersion" Value="Verzió: [WixBundleVersion]" />
+  <String Id="ConfirmCancelMessage" Value="Biztosan megszakítja a telepítést?" />
+  <String Id="ExecuteUpgradeRelatedBundleMessage" Value="Előző verzió" />
+  <String Id="HelpHeader" Value="Setup Help" />
+  <String Id="HelpText" Value="/install | /repair | /uninstall | /layout [directory] - installs, repairs, uninstalls or&#xA;   creates a complete local copy of the bundle in directory. Install is the default.&#xA;&#xA;/passive | /quiet -  displays minimal UI with no prompts or displays no UI and&#xA;   no prompts. By default UI and all prompts are displayed.&#xA;&#xA;/norestart   - suppress any attempts to restart. By default UI will prompt before restart.&#xA;/log log.txt - logs to a specific file. By default a log file is created in %TEMP%." />
+  <String Id="HelpCloseButton" Value="&amp;Bezárás" />
+  <String Id="InstallLicenseLinkText" Value="[WixBundleName] &lt;a href=&quot;#&quot;&gt;license terms&lt;/a&gt;." />
+  <String Id="InstallAcceptCheckbox" Value="I &amp;agree to the license terms and conditions" />
+  <String Id="InstallOptionsButton" Value="&amp;Options" />
+  <String Id="InstallInstallButton" Value="&amp;Telepítés" />
+  <String Id="InstallCancelButton" Value="&amp;Mégse" />
+  <String Id="OptionsHeader" Value="Setup Options" />
+  <String Id="OptionsLocationLabel" Value="Install location:" />
+  <String Id="OptionsBrowseButton" Value="&amp;Browse" />
+  <String Id="OptionsOkButton" Value="&amp;OK" />
+  <String Id="OptionsCancelButton" Value="&amp;Cancel" />
+  <String Id="ProgressHeader" Value="Telepítés folyamatban" />
+  <String Id="ProgressLabel" Value="Feldolgozás:" />
+  <String Id="OverallProgressPackageText" Value="Előkészítés..." />
+  <String Id="ProgressCancelButton" Value="&amp;Mégse" />
+  <String Id="ModifyHeader" Value="Telepítés módosítása" />
+  <String Id="ModifyRepairButton" Value="&amp;Javítás" />
+  <String Id="ModifyUninstallButton" Value="&amp;Eltávolítás" />
+  <String Id="ModifyCancelButton" Value="&amp;Mégse" />
+  <String Id="SuccessHeader" Value="Kész" />
+  <String Id="SuccessCacheHeader" Value="Kész" />
+  <String Id="SuccessInstallHeader" Value="A telepítés sikeresen befejeződött" />
+  <String Id="SuccessLayoutHeader" Value="Kész" />
+  <String Id="SuccessModifyHeader" Value="Kész" />
+  <String Id="SuccessRepairHeader" Value="A javítás sikeresen befejeződött" />
+  <String Id="SuccessUninstallHeader" Value="Az eltávolítás sikeresen befejeződött" />
+  <String Id="SuccessUnsafeUninstallHeader" Value="Az eltávolítás sikeresen befejeződött" />
+  <String Id="SuccessLaunchButton" Value="&amp;Indítás" />
+  <String Id="SuccessRestartText" Value="A szoftver használata előtt újra kell indítania a számítógépet." />
+  <String Id="SuccessUninstallRestartText" Value="A szoftver eltávolításának befejezéséhez újra kell indítania a számítógépet." />
+  <String Id="SuccessRestartButton" Value="Új&amp;raindítás" />
+  <String Id="SuccessCloseButton" Value="&amp;Bezárás" />
+  <String Id="FailureHeader" Value="A telepítés nem sikerült" />
+  <String Id="FailureCacheHeader" Value="A telepítés nem sikerült" />
+  <String Id="FailureInstallHeader" Value="A telepítés nem sikerült" />
+  <String Id="FailureLayoutHeader" Value="A telepítés nem sikerült" />
+  <String Id="FailureModifyHeader" Value="A telepítés nem sikerült" />
+  <String Id="FailureRepairHeader" Value="A javítás nem sikerült" />
+  <String Id="FailureUninstallHeader" Value="Az eltávolítás nem sikerült" />
+  <String Id="FailureUnsafeUninstallHeader" Value="Az eltávolítás nem sikerült" />
+  <String Id="FailureHyperlinkLogText" Value="A telepítés egy vagy több hiba miatt nem sikerült. Hárítsa el a hibákat, majd próbálja újra. További információ a &lt;a href=&quot;#&quot;&gt;naplófájlban&lt;/a&gt;." />
+  <String Id="FailureRestartText" Value="A telepítés visszavonásának befejezéséhez újra kell indítania a számítógépet." />
+  <String Id="FailureRestartButton" Value="Új&amp;raindítás" />
+  <String Id="FailureCloseButton" Value="&amp;Bezárás" />
+  <String Id="FilesInUseTitle" Value="Használatban lévő fájlok" />
+  <String Id="FilesInUseLabel" Value="A következő alkalmazások frissítendő fájlokat használnak:" />
+  <String Id="FilesInUseNetfxCloseRadioButton" Value="&amp;Alkalmazások bezárása." />
+  <String Id="FilesInUseCloseRadioButton" Value="&amp;Alkalmazások bezárása és újraindításuk megkísérlése." />
+  <String Id="FilesInUseDontCloseRadioButton" Value="&amp;Ne zárja be az alkalmazásokat. Újraindításra lesz szükség." />
+  <String Id="FilesInUseRetryButton" Value="Ú&amp;jra" />
+  <String Id="FilesInUseIgnoreButton" Value="&amp;Kihagyás" />
+  <String Id="FilesInUseExitButton" Value="&amp;Kilépés" />
+</WixLocalization>

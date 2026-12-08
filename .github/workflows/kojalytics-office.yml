@@ -1,0 +1,263 @@
+name: Kojalytics Koja Office (Windows)
+
+# Builds "Koja Office": one setup.exe (WiX v5 Burn bundle, packaging/windows/office/koja-office.wxs)
+# with the Kojalytics Launcher and all 13 Koja apps, for the Microsoft Store. Store policy 10.1.5
+# lets a product offer further apps only through the Store, so the Store gets one product that
+# brings every app along. Started by hand (Actions › Kojalytics Koja Office › Run workflow).
+#
+# It takes the newest published, signed MSI of the launcher and of every app, builds the bundle,
+# installs it silently on the runner (as the Store does), checks that every app is registered and
+# every installed exe/dll is signed, optionally takes screenshots, uninstalls it and checks that
+# nothing is left.
+# `sign`: signs the Burn engine and the setup (two paid eSigner signatures).
+# `release`: publishes the signed setup as release office-<version> of this repo, never marked
+# latest (the launcher's own updates read releases/latest, and "office-..." tags don't parse as
+# launcher versions). The Store wants a URL that never changes for a version:
+#   https://github.com/Kojalytics/craft-launcher/releases/download/office-<v>/Koja-Office-Setup-<v>.exe
+# Every Store update needs a new version.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Koja Office version (x.y.z), new for every Store update"
+        type: string
+        required: true
+      sign:
+        description: "Sign engine and setup (two paid signatures)"
+        type: boolean
+        default: false
+      release:
+        description: "Publish as release office-<version> (needs sign)"
+        type: boolean
+        default: false
+      screenshots:
+        description: "Take screenshots of the launcher and some apps after installing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kojalytics-office
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  # repo:msi-stem:name shown in Windows (the launcher detects the apps by these names).
+  PACKAGES: >-
+    craft-launcher:artcraft-launcher:Kojalytics_Launcher
+    wordcraft:wordcraft:WordKoja gridcraft:gridcraft:GridKoja deckcraft:deckcraft:DeckKoja
+    pdfcraft:pdfcraft:PdfKoja photocraft:photocraft:PhotoKoja vectorcraft:vectorcraft:VectorKoja
+    filmcraft:filmcraft:FilmKoja lightcraft:lightcraft:LightKoja effectcraft:effectcraft:EffectKoja
+    designcraft:designcraft:DesignKoja cadcraft:cadcraft:CADKoja soundcraft:soundcraft:SoundKoja
+    figcraft:figcraft:FigKoja
+
+jobs:
+  bundle:
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check inputs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGN: ${{ inputs.sign }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be x.y.z, not '$VERSION'"; exit 1; }
+          if [ "$RELEASE" = true ]; then
+            [ "$SIGN" = true ] || { echo "::error::a release must be signed (sign)"; exit 1; }
+            if gh release view "office-$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              echo "::error::office-$VERSION exists already; every Store update needs a new version"; exit 1
+            fi
+          fi
+
+      - name: WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          & "$env:USERPROFILE\.dotnet\tools\wix.exe" extension add -g WixToolset.Bal.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw "wix extension add failed" }
+
+      - name: Fetch the published MSIs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p msi
+          printf 'Koja Office %s for Windows (x64): the Kojalytics Launcher and all 13 Koja apps in one setup.\n\nContents:\n' "$VERSION" > notes.md
+          for p in $PACKAGES; do
+            IFS=: read -r repo stem name <<<"$p"
+            tag=$(gh release view -R "Kojalytics/$repo" --json tagName -q .tagName)
+            dir="dl/$stem"; mkdir -p "$dir"
+            gh release download "$tag" -R "Kojalytics/$repo" -p "$stem-*-windows-x64.msi" -D "$dir"
+            files=("$dir"/*.msi)
+            [ "${#files[@]}" -eq 1 ] || { echo "::error::Kojalytics/$repo $tag: expected one $stem-*-windows-x64.msi"; exit 1; }
+            mv "${files[0]}" "msi/$stem.msi"
+            printf -- '- %s %s\n' "${name//_/ }" "${tag#v}" | tee -a notes.md
+          done
+
+      - name: Check the MSIs are signed
+        shell: pwsh
+        run: |
+          $bad = @()
+          foreach ($m in Get-ChildItem msi -Filter *.msi) {
+            $s = Get-AuthenticodeSignature $m.FullName
+            Write-Output "$($m.Name): $($s.Status) $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { $bad += $m.Name }
+          }
+          if ($bad) { throw "not validly signed: $($bad -join ', ')" }
+
+      - name: Build the setup
+        shell: pwsh
+        working-directory: packaging/windows/office
+        run: |
+          New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE\dist" | Out-Null
+          wix build koja-office.wxs -ext WixToolset.Bal.wixext -arch x64 `
+            -d "Version=$env:VERSION" -d "MsiDir=$env:GITHUB_WORKSPACE\msi" `
+            -d "IconPath=$env:GITHUB_WORKSPACE\assets\app-icon\artcraft-launcher.ico" `
+            -o "$env:GITHUB_WORKSPACE\dist\Koja-Office-Setup-$env:VERSION.exe"
+          if ($LASTEXITCODE -ne 0) { throw "wix build failed" }
+          Get-Item "$env:GITHUB_WORKSPACE\dist\Koja-Office-Setup-$env:VERSION.exe" | Format-List Name, Length
+
+      # Burn's engine is signed first, put back into the setup, then the setup is signed.
+      - name: Sign
+        if: inputs.sign
+        shell: pwsh
+        env:
+          SIGN_DESCRIPTION: Koja Office
+          ES_USERNAME: ${{ secrets.ES_USERNAME }}
+          ES_PASSWORD: ${{ secrets.ES_PASSWORD }}
+          CREDENTIAL_ID: ${{ secrets.CREDENTIAL_ID }}
+          ES_TOTP_SECRET: ${{ secrets.ES_TOTP_SECRET }}
+        run: |
+          if (-not $env:ES_USERNAME) { throw 'eSigner secrets (ES_*) are not set' }
+          $setup = "dist\Koja-Office-Setup-$env:VERSION.exe"
+          wix burn detach $setup -engine dist\engine.exe
+          if ($LASTEXITCODE -ne 0) { throw "wix burn detach failed" }
+          ./packaging/windows/sign.ps1 dist\engine.exe
+          wix burn reattach $setup -engine dist\engine.exe -o dist\signed.exe
+          if ($LASTEXITCODE -ne 0) { throw "wix burn reattach failed" }
+          Move-Item -Force dist\signed.exe $setup
+          Remove-Item dist\engine.exe
+          ./packaging/windows/sign.ps1 $setup
+          $s = Get-AuthenticodeSignature $setup
+          Write-Output "setup: $($s.Status) $($s.SignerCertificate.Subject)"
+          if ($s.Status -ne 'Valid') { throw "the setup is not validly signed ($($s.Status))" }
+
+      - name: Install silently and check
+        shell: pwsh
+        env:
+          STRICT: ${{ inputs.release && '1' || '' }}
+        run: |
+          $setup = (Get-Item "dist\Koja-Office-Setup-$env:VERSION.exe").FullName
+          $p = Start-Process $setup -ArgumentList '/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\install.log" -Wait -PassThru
+          if ($p.ExitCode -notin 0, 3010) { Get-Content install.log -Tail 120; throw "setup /quiet failed with $($p.ExitCode)" }
+          $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+          $ours = @($roots | ForEach-Object { Get-ChildItem $_ -ErrorAction SilentlyContinue } | Get-ItemProperty | Where-Object { $_.Publisher -eq 'Kojalytics' })
+          $ours | ForEach-Object { Write-Output ("entry: {0} {1} hidden={2} at {3}" -f $_.DisplayName, $_.DisplayVersion, [bool]$_.SystemComponent, $_.InstallLocation) }
+          $names = @('Koja Office') + ($env:PACKAGES -split '\s+' | Where-Object { $_ } | ForEach-Object { ($_ -split ':')[2] -replace '_', ' ' })
+          $missing = $names | Where-Object { $n = $_; -not ($ours | Where-Object { $_.DisplayName -eq $n }) }
+          if ($missing) { throw "not registered after install: $($missing -join ', ')" }
+          $visible = @($ours | Where-Object { -not $_.SystemComponent } | ForEach-Object DisplayName)
+          Write-Output "shown in Windows Settings: $($visible -join ', ')"
+          # Store policy: every PE file the product installs is signed.
+          $dirs = foreach ($e in $ours) {
+            foreach ($d in @($e.InstallLocation, (Join-Path $env:ProgramFiles $e.DisplayName), (Join-Path $env:LOCALAPPDATA "Programs\$($e.DisplayName)"))) {
+              if ($d -and (Test-Path $d)) { (Resolve-Path $d).Path }
+            }
+          }
+          $pe = @($dirs | Sort-Object -Unique | ForEach-Object { Get-ChildItem $_ -Recurse -File -Include *.exe, *.dll -ErrorAction SilentlyContinue })
+          $unsigned = @($pe | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' } | ForEach-Object FullName)
+          Write-Output "$($pe.Count) exe/dll files installed, $($unsigned.Count) not validly signed"
+          $unsigned | ForEach-Object { Write-Output "  unsigned: $_" }
+          if ($unsigned) {
+            if ($env:STRICT -eq '1') { throw 'the Store requires every installed exe/dll to be signed' }
+            Write-Output '::warning::some installed exe/dll files are not signed (the Store requires signatures)'
+          }
+          Write-Output 'install: ok'
+
+      - name: Screenshots
+        if: inputs.screenshots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force -ErrorAction Stop } catch { Write-Output "resolution unchanged: $_" }
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Output "screen $($b.Width)x$($b.Height)"
+          New-Item -ItemType Directory -Force shots | Out-Null
+          function Shot([string] $name) {
+            $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+            $bmp.Save("shots\$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          $launcher = Join-Path $env:LOCALAPPDATA 'Programs\Kojalytics Launcher\artcraft-launcher.exe'
+          $targets = @(, @('launcher', $launcher))
+          foreach ($a in 'WordKoja:wordcraft', 'GridKoja:gridcraft', 'DeckKoja:deckcraft', 'PhotoKoja:photocraft', 'PdfKoja:pdfcraft') {
+            $n, $stem = $a -split ':'
+            $exe = Get-ChildItem (Join-Path $env:ProgramFiles $n) -Recurse -Filter "$stem.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($exe) { $targets += , @($n, $exe.FullName) } else { Write-Output "no $stem.exe under $($env:ProgramFiles)\$n" }
+          }
+          foreach ($t in $targets) {
+            if (-not (Test-Path $t[1])) { Write-Output "missing: $($t[1])"; continue }
+            $proc = Start-Process $t[1] -PassThru
+            Start-Sleep -Seconds 12
+            Shot $t[0]
+            Write-Output "shot $($t[0])"
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+
+      - name: Uninstall silently and check
+        shell: pwsh
+        run: |
+          Get-Process | Where-Object { $_.Path -and ($_.Path -like "$env:ProgramFiles\*Koja*" -or $_.Path -like "$env:LOCALAPPDATA\Programs\Kojalytics*") } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $setup = (Get-Item "dist\Koja-Office-Setup-$env:VERSION.exe").FullName
+          $p = Start-Process $setup -ArgumentList '/uninstall', '/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\uninstall.log" -Wait -PassThru
+          if ($p.ExitCode -notin 0, 3010) { Get-Content uninstall.log -Tail 120; throw "setup /uninstall failed with $($p.ExitCode)" }
+          $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+          $left = @($roots | ForEach-Object { Get-ChildItem $_ -ErrorAction SilentlyContinue } | Get-ItemProperty | Where-Object { $_.Publisher -eq 'Kojalytics' } | ForEach-Object DisplayName)
+          if ($left) { throw "still registered after uninstall: $($left -join ', ')" }
+          Write-Output 'uninstall: ok'
+
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum "Koja-Office-Setup-$VERSION.exe" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: koja-office-${{ inputs.version }}
+          path: |
+            dist/*.exe
+            dist/SHA256SUMS.txt
+            notes.md
+            install.log
+            uninstall.log
+            shots/*.png
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Release
+        if: inputs.release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="office-$VERSION"
+          gh release create "$tag" "dist/Koja-Office-Setup-$VERSION.exe" dist/SHA256SUMS.txt \
+            -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Koja Office $VERSION" --notes-file notes.md --latest=false
+          echo "Store installer URL: https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/Koja-Office-Setup-$VERSION.exe"

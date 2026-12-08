@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Koja Office: one setup.exe (WiX v5 Burn bundle) that installs the Kojalytics Launcher and all 13
+  Koja apps from their published, signed MSIs. It exists for the Microsoft Store: Store policy
+  10.1.5 lets a product offer further apps only through the Store, so a launcher that downloads the
+  apps would be refused; one product that brings every app along is allowed. Once installed, the
+  launcher finds the apps through their Windows Installer entries (crates/native/src/detect.rs) and
+  keeps them updated as usual.
+
+  Built by .github/workflows/kojalytics-office.yml, from this folder:
+
+    wix build koja-office.wxs -ext WixToolset.Bal.wixext -arch x64 -d Version=1.0.0
+      -d MsiDir=<folder with artcraft-launcher.msi, wordcraft.msi, ...> -d IconPath=<.ico> -o setup.exe
+
+  The setup speaks the Windows display language: l10n/<LCID>.wxl (the launcher's languages),
+  English otherwise. The Store installs it silently: setup.exe /quiet /norestart; it is removed
+  with /uninstall /quiet. The apps install per machine (one UAC prompt), the launcher per user.
+  Windows Settings lists only "Koja Office"; the apps' own entries are hidden but stay readable
+  for the launcher.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:bal="http://wixtoolset.org/schemas/v4/wxs/bal">
+  <Bundle
+      Name="Koja Office"
+      Manufacturer="Kojalytics"
+      Version="$(var.Version)"
+      UpgradeCode="96FA3537-2D71-4F25-BA16-2C77D6F0D333"
+      IconSourceFile="$(var.IconPath)"
+      AboutUrl="https://www.kojalytics.com/koja-apps"
+      HelpUrl="https://www.kojalytics.com/support">
+
+    <!-- No LicenseUrl: the setup shows no licence checkbox. -->
+    <BootstrapperApplication>
+      <bal:WixStandardBootstrapperApplication Theme="hyperlinkLicense" LogoFile="logo.png" ShowVersion="yes" SuppressOptionsUI="yes" />
+      <Payload Name="1029\thm.wxl" SourceFile="l10n\1029.wxl" />
+      <Payload Name="1031\thm.wxl" SourceFile="l10n\1031.wxl" />
+      <Payload Name="1034\thm.wxl" SourceFile="l10n\1034.wxl" />
+      <Payload Name="1036\thm.wxl" SourceFile="l10n\1036.wxl" />
+      <Payload Name="1038\thm.wxl" SourceFile="l10n\1038.wxl" />
+      <Payload Name="1041\thm.wxl" SourceFile="l10n\1041.wxl" />
+      <Payload Name="1045\thm.wxl" SourceFile="l10n\1045.wxl" />
+      <Payload Name="1046\thm.wxl" SourceFile="l10n\1046.wxl" />
+      <Payload Name="1049\thm.wxl" SourceFile="l10n\1049.wxl" />
+      <Payload Name="2052\thm.wxl" SourceFile="l10n\2052.wxl" />
+    </BootstrapperApplication>
+
+    <!-- "Launch" on the last page opens the launcher (its per-user MSI's default folder). -->
+    <Variable Name="LaunchTarget" Value="[LocalAppDataFolder]Programs\Kojalytics Launcher\artcraft-launcher.exe" />
+
+    <Chain>
+      <MsiPackage Id="KojalyticsLauncher" SourceFile="$(var.MsiDir)\artcraft-launcher.msi" />
+      <MsiPackage Id="WordKoja" SourceFile="$(var.MsiDir)\wordcraft.msi" />
+      <MsiPackage Id="GridKoja" SourceFile="$(var.MsiDir)\gridcraft.msi" />
+      <MsiPackage Id="DeckKoja" SourceFile="$(var.MsiDir)\deckcraft.msi" />
+      <MsiPackage Id="PdfKoja" SourceFile="$(var.MsiDir)\pdfcraft.msi" />
+      <MsiPackage Id="PhotoKoja" SourceFile="$(var.MsiDir)\photocraft.msi" />
+      <MsiPackage Id="VectorKoja" SourceFile="$(var.MsiDir)\vectorcraft.msi" />
+      <MsiPackage Id="FilmKoja" SourceFile="$(var.MsiDir)\filmcraft.msi" />
+      <MsiPackage Id="LightKoja" SourceFile="$(var.MsiDir)\lightcraft.msi" />
+      <MsiPackage Id="EffectKoja" SourceFile="$(var.MsiDir)\effectcraft.msi" />
+      <MsiPackage Id="DesignKoja" SourceFile="$(var.MsiDir)\designcraft.msi" />
+      <MsiPackage Id="CADKoja" SourceFile="$(var.MsiDir)\cadcraft.msi" />
+      <MsiPackage Id="SoundKoja" SourceFile="$(var.MsiDir)\soundcraft.msi" />
+      <MsiPackage Id="FigKoja" SourceFile="$(var.MsiDir)\figcraft.msi" />
+    </Chain>
+  </Bundle>
+</Wix>
