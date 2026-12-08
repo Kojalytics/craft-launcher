@@ -367,11 +367,11 @@ filter	Installed	インストール済み
 	Remove license from this computer	このコンピュータからライセンスを削除
 	License activated. Thank you!	ライセンスが有効になりました。ありがとうございます！
 	Enter your license key to install apps.	アプリをインストールするにはライセンスキーを入力してください。
-	Free trial: all apps until {date}.	Free trial: all apps until {date}.
-	Your free trial on this computer has ended.	Your free trial on this computer has ended.
-	No key yet? Try all Koja apps free for 3 days, without payment details.	No key yet? Try all Koja apps free for 3 days, without payment details.
-	Starting trial…	Starting trial…
-	Start free 3-day trial	Start free 3-day trial
-	Buy a license	Buy a license
-	Your free 3-day trial has started. Install the apps you want.	Your free 3-day trial has started. Install the apps you want.
-	Start the free trial or enter your license key to install apps.	Start the free trial or enter your license key to install apps.
+	Free trial: all apps until {date}.	無料試用: {date} まですべてのアプリを利用できます。
+	Your free trial on this computer has ended.	このコンピューターでの無料試用期間は終了しました。
+	No key yet? Try all Koja apps free for 3 days, without payment details.	キーをまだお持ちでない場合は、支払い情報なしで 3 日間すべての Koja アプリを無料でお試しいただけます。
+	Starting trial…	試用を開始しています…
+	Start free 3-day trial	3 日間無料で試す
+	Buy a license	ライセンスを購入
+	Your free 3-day trial has started. Install the apps you want.	3 日間の無料試用が始まりました。必要なアプリをインストールしてください。
+	Start the free trial or enter your license key to install apps.	アプリをインストールするには、無料試用を開始するか、ライセンスキーを入力してください。

@@ -365,11 +365,11 @@ filter	Installed	Telepítve
 	Remove license from this computer	Licenc eltávolítása erről a számítógépről
 	License activated. Thank you!	Licenc aktiválva. Köszönjük!
 	Enter your license key to install apps.	Add meg a licenckulcsot az alkalmazások telepítéséhez.
-	Free trial: all apps until {date}.	Free trial: all apps until {date}.
-	Your free trial on this computer has ended.	Your free trial on this computer has ended.
-	No key yet? Try all Koja apps free for 3 days, without payment details.	No key yet? Try all Koja apps free for 3 days, without payment details.
-	Starting trial…	Starting trial…
-	Start free 3-day trial	Start free 3-day trial
-	Buy a license	Buy a license
-	Your free 3-day trial has started. Install the apps you want.	Your free 3-day trial has started. Install the apps you want.
-	Start the free trial or enter your license key to install apps.	Start the free trial or enter your license key to install apps.
+	Free trial: all apps until {date}.	Ingyenes próba: minden alkalmazás eddig: {date}.
+	Your free trial on this computer has ended.	Az ingyenes próbaidőd ezen a számítógépen lejárt.
+	No key yet? Try all Koja apps free for 3 days, without payment details.	Még nincs kulcsod? Próbáld ki az összes Koja alkalmazást 3 napig ingyen, fizetési adatok nélkül.
+	Starting trial…	Próba indítása…
+	Start free 3-day trial	3 napos ingyenes próba
+	Buy a license	Licenc vásárlása
+	Your free 3-day trial has started. Install the apps you want.	Elindult az ingyenes 3 napos próbaidőd. Telepítsd a kívánt alkalmazásokat.
+	Start the free trial or enter your license key to install apps.	Indítsd el az ingyenes próbát, vagy add meg a licenckulcsot az alkalmazások telepítéséhez.

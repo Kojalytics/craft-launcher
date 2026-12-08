@@ -352,7 +352,13 @@ impl LauncherUi {
                 }
                 ui.add_space(4.0);
                 if ui.link(tl!("Buy a license")).clicked() {
-                    ui.ctx().open_url(egui::OpenUrl::new_tab("https://www.kojalytics.com/software#preise"));
+                    // The shop is German and English: German for German, English for everyone else.
+                    let shop = if crate::i18n::current().code() == "de" {
+                        "https://www.kojalytics.com/software#preise"
+                    } else {
+                        "https://www.kojalytics.com/en#preise"
+                    };
+                    ui.ctx().open_url(egui::OpenUrl::new_tab(shop));
                 }
             }
         }
