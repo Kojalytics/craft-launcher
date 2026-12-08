@@ -9,7 +9,7 @@
 
   Built by .github/workflows/kojalytics-office.yml, from this folder:
 
-    wix build koja-office.wxs -ext WixToolset.Bal.wixext -arch x64 -d Version=1.0.0
+    wix build koja-office.wxs -ext WixToolset.BootstrapperApplications.wixext -arch x64 -d Version=1.0.0
       -d MsiDir=<folder with artcraft-launcher.msi, wordcraft.msi, ...> -d IconPath=<.ico> -o setup.exe
 
   The setup speaks the Windows display language: l10n/<LCID>.wxl (the launcher's languages),

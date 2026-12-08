@@ -81,7 +81,7 @@ jobs:
         run: |
           dotnet tool install --global wix --version 5.0.2
           "$env:USERPROFILE\.dotnet\tools" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
-          & "$env:USERPROFILE\.dotnet\tools\wix.exe" extension add -g WixToolset.Bal.wixext/5.0.2
+          & "$env:USERPROFILE\.dotnet\tools\wix.exe" extension add -g WixToolset.BootstrapperApplications.wixext/5.0.2
           if ($LASTEXITCODE -ne 0) { throw "wix extension add failed" }
 
       - name: Fetch the published MSIs
@@ -119,7 +119,7 @@ jobs:
         working-directory: packaging/windows/office
         run: |
           New-Item -ItemType Directory -Force "$env:GITHUB_WORKSPACE\dist" | Out-Null
-          wix build koja-office.wxs -ext WixToolset.Bal.wixext -arch x64 `
+          wix build koja-office.wxs -ext WixToolset.BootstrapperApplications.wixext -arch x64 `
             -d "Version=$env:VERSION" -d "MsiDir=$env:GITHUB_WORKSPACE\msi" `
             -d "IconPath=$env:GITHUB_WORKSPACE\assets\app-icon\artcraft-launcher.ico" `
             -o "$env:GITHUB_WORKSPACE\dist\Koja-Office-Setup-$env:VERSION.exe"
