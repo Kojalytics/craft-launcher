@@ -580,8 +580,8 @@ fn a_kept_update_names_its_version_and_an_up_to_date_app_is_not_downloaded_again
     h.get_by_label("Retry update to 0.6.0").click();
     h.run_steps(2);
     assert_eq!(*sent.borrow(), [Command::Install { app: "effectcraft".into() }]);
-    // WordKoja is up to date: its menu offers Reinstall, which uses the kept file.
-    let row = h.get_all_by_label("WordKoja").next().unwrap().rect().center().y;
+    // Koja Write is up to date: its menu offers Reinstall, which uses the kept file.
+    let row = h.get_all_by_label("Koja Write").next().unwrap().rect().center().y;
     h.get_all_by_label("…").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Reinstall");
@@ -659,26 +659,26 @@ fn table_view_and_light_theme() {
 fn hiding_an_app_removes_it_until_it_is_unhidden() {
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    // PhotoKoja has an update, so hiding it also drops the Updates count.
+    // Koja Photo has an update, so hiding it also drops the Updates count.
     h.get_by_label_contains("Updates 2");
-    let row = h.get_all_by_label("PhotoKoja").next().unwrap().rect().center().y;
+    let row = h.get_all_by_label("Koja Photo").next().unwrap().rect().center().y;
     h.get_all_by_label("…").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Hide App").click();
     h.run_steps(4);
-    assert!(h.query_by_label("PhotoKoja").is_none());
+    assert!(h.query_by_label("Koja Photo").is_none());
     assert!(h.state().as_ref().unwrap().settings.hidden.contains("photocraft"));
     h.get_by_label_contains("Updates 1");
     h.get_by_label_contains("Hidden Apps").click();
     h.run_steps(4);
-    h.get_by_label("PhotoKoja");
-    assert!(h.query_by_label("WordKoja").is_none());
-    let row = h.get_all_by_label("PhotoKoja").next().unwrap().rect().center().y;
+    h.get_by_label("Koja Photo");
+    assert!(h.query_by_label("Koja Write").is_none());
+    let row = h.get_all_by_label("Koja Photo").next().unwrap().rect().center().y;
     h.get_all_by_label("…").find(|n| (n.rect().center().y - row).abs() < 25.0).unwrap().click();
     h.run_steps(3);
     h.get_by_label("Unhide App").click();
     h.run_steps(4);
-    h.get_by_label("PhotoKoja");
+    h.get_by_label("Koja Photo");
     assert!(h.query_by_label_contains("Hidden Apps").is_none());
     assert!(h.state().as_ref().unwrap().settings.hidden.is_empty());
     assert_eq!(h.state().as_ref().unwrap().settings.filter, artcraft_launcher_ui_egui::settings::Filter::All);
@@ -688,14 +688,14 @@ fn hiding_an_app_removes_it_until_it_is_unhidden() {
 fn switching_views_and_filters() {
     let (mut h, _) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_by_label_contains("Table").click();
+    h.get_by_label("Table").click();
     h.run_steps(4);
     assert_eq!(h.state().as_ref().unwrap().settings.view, ViewMode::Table);
     h.get_by_label_contains("Updates").click();
     h.run_steps(4);
     snapshot(&mut h, "table-updates-dark");
-    assert!(h.query_by_label("WordKoja").is_none());
-    h.get_by_label("PhotoKoja");
+    assert!(h.query_by_label("Koja Write").is_none());
+    h.get_by_label("Koja Photo");
 }
 
 /// How far the middle of these lines of text is below the middle of the app icon beside them, in points.
@@ -717,12 +717,12 @@ fn name_and_tagline_are_centred_on_the_icon() {
         let (mut h, _) = harness_at(ViewMode::Grid, egui::Theme::Dark, true, scale);
         h.run_steps(8);
         snapshot(&mut h, &format!("grid-dark{suffix}"));
-        let off = below_icon_centre(&h, &["PhotoKoja", "Image editing"]);
+        let off = below_icon_centre(&h, &["Koja Photo", "Image editing"]);
         assert!(off.abs() < 0.25, "grid at {scale}x: {off}");
         let (mut h, _) = harness_at(ViewMode::Table, egui::Theme::Light, true, scale);
         h.run_steps(8);
         snapshot(&mut h, &format!("table-light{suffix}"));
-        let off = below_icon_centre(&h, &["PhotoKoja", "Image editing"]);
+        let off = below_icon_centre(&h, &["Koja Photo", "Image editing"]);
         assert!(off.abs() < 0.25, "table at {scale}x: {off}");
     }
 }
@@ -753,17 +753,17 @@ fn every_table_column_sorts_both_ways() {
     h.get_by_label("Installed").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(&o[..4], ["EffectKoja", "PhotoKoja", "LightKoja", "WordKoja"], "{o:?}");
+    assert_eq!(&o[..4], ["Koja Motion", "Koja Photo", "Koja RAW", "Koja Write"], "{o:?}");
     // Reversed: lowest first, the empty cells still last.
     h.get_by_label("Installed").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(&o[..4], ["WordKoja", "LightKoja", "PhotoKoja", "EffectKoja"], "{o:?}");
-    // Latest: highest version first, SoundKoja (no release) last.
+    assert_eq!(&o[..4], ["Koja Write", "Koja RAW", "Koja Photo", "Koja Motion"], "{o:?}");
+    // Latest: highest version first, Koja Audio (no release) last.
     h.get_by_label("Latest").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(o.first().map(String::as_str), Some("VectorKoja"), "{o:?}"); // 0.7.0
+    assert_eq!(o.first().map(String::as_str), Some("Koja Vector"), "{o:?}"); // 0.7.0
     snapshot(&mut h, "table-sorted-latest");
     // App: Z to A on the second click.
     h.get_by_label("App").click();
@@ -771,7 +771,7 @@ fn every_table_column_sorts_both_ways() {
     h.get_by_label("App").click();
     h.run_steps(3);
     let o = order(&h);
-    assert_eq!(o.first().map(String::as_str), Some("WordKoja"), "{o:?}");
+    assert_eq!(o.first().map(String::as_str), Some("Koja Write"), "{o:?}");
 }
 
 #[test]
@@ -794,7 +794,7 @@ fn the_uninstall_prompt_keeps_its_own_size_after_a_taller_dialog() {
     h.run_steps(4);
     h.get_by_label("Done").click();
     h.run_steps(3);
-    // PhotoKoja is installed, so its … menu offers Uninstall.
+    // Koja Photo is installed, so its … menu offers Uninstall.
     h.get_all_by_label("…").next().unwrap().click();
     h.run_steps(3);
     h.get_by_label("Uninstall…").click();
@@ -816,12 +816,12 @@ fn links_to_the_website_and_no_github() {
     h.run_steps(6);
     // The footer and every card link to the Kojalytics website; nothing links to GitHub.
     let shown_sites = h.query_all_by_label("Website").count() - 1;
-    assert_eq!(shown_sites, 13, "every app links to the website");
+    assert_eq!(shown_sites, SUITE.len(), "every app links to the website");
     assert_eq!(h.query_all_by_label_contains("GitHub").count(), 0);
     // The table's … menu has the app's website, and no GitHub repo or releases.
     let (mut h, _) = harness(ViewMode::Table, egui::Theme::Dark, true);
     h.run_steps(6);
-    h.get_all_by_label("…").nth(7).unwrap().click(); // WordKoja
+    h.get_all_by_label("…").nth(7).unwrap().click(); // Koja Write
     h.run_steps(3);
     assert!(h.query_all_by_label_contains("Website").count() >= 2);
     assert!(h.query_by_label("GitHub repository").is_none() && h.query_by_label("All releases").is_none());
@@ -1015,7 +1015,7 @@ fn feed_announcements_and_alerts_show_until_dismissed() {
     let sent = Rc::new(RefCell::new(Vec::new()));
     let mut evs = events();
     evs.push(Event::Notices {
-        announcements: vec![notice("a1", "CADKoja 1.0 is out", Some("https://kojalytics.com/news"))],
+        announcements: vec![notice("a1", "Koja CAD 1.0 is out", Some("https://kojalytics.com/news"))],
         alerts: vec![notice("x1", "Security update", Some("https://kojalytics.com/security"))],
     });
     let mut backend = Some(Fake { events: evs, sent, manage: true, pictures: Rc::default(), asked: Vec::new(), clock: Rc::new(Cell::new(NOW)) });
@@ -1042,11 +1042,11 @@ fn feed_announcements_and_alerts_show_until_dismissed() {
     assert!(h.query_by_label("Security update").is_none());
     assert!(h.state().as_ref().unwrap().settings.dismissed_notices.contains("x1"));
     // The announcement stays inline until dismissed.
-    h.get_by_label("CADKoja 1.0 is out");
+    h.get_by_label("Koja CAD 1.0 is out");
     h.get_by_label("Learn more");
     h.get_all_by_label("Dismiss").next().unwrap().click();
     h.run_steps(4);
-    assert!(h.query_by_label("CADKoja 1.0 is out").is_none());
+    assert!(h.query_by_label("Koja CAD 1.0 is out").is_none());
     assert!(h.state().as_ref().unwrap().settings.dismissed_notices.contains("a1"));
 }
 
@@ -1202,9 +1202,9 @@ fn clicking_a_card_opens_its_details_drawer() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     // Every app has a page: a card of each generation opens one.
-    h.get_by_label("VectorKoja details");
-    h.get_by_label("WordKoja details");
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Vector details");
+    h.get_by_label("Koja Write details");
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-dark");
     h.get_by_label_contains("The image editor you already know how to use");
@@ -1229,7 +1229,7 @@ fn clicking_a_card_opens_its_details_drawer() {
 fn details_drawer_in_the_light_theme() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Light, true);
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-light");
     h.get_by_label_contains("The image editor you already know how to use");
@@ -1244,26 +1244,26 @@ fn opening_a_page_asks_for_its_pictures_once_and_only_while_it_lacks_some() {
     let (mut h, sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
     assert_eq!(fetches(&sent, "photocraft"), 0, "nothing is fetched before a page is opened");
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 1);
     h.get_by_label("Enlarge picture");
     // Closed and opened again: the pictures are in hand, so nothing is asked.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 1);
     h.get_by_label("Enlarge picture");
     // Another page asks for its own, and a page without pictures asks for nothing.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("VectorKoja details").click();
+    h.get_by_label("Koja Vector details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "vectorcraft"), 1);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PdfKoja details").click();
+    h.get_by_label("Koja PDF details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "pdfcraft"), 0);
 }
@@ -1273,7 +1273,7 @@ fn a_frame_stands_in_for_the_pictures_until_they_arrive() {
     let pictures = Rc::new(Cell::new(Pictures::Silent));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-loading-dark");
     h.get_by_label("Loading pictures…");
@@ -1296,7 +1296,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     let pictures = Rc::new(Cell::new(Pictures::Offline));
     let (mut h, sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Light, true, 1.0, pictures.clone());
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-offline-light");
     h.get_by_label("Pictures couldn't be loaded. Reopen this page to try again.");
@@ -1307,7 +1307,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     pictures.set(Pictures::Online);
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     assert_eq!(fetches(&sent, "photocraft"), 2);
     h.get_by_label("Enlarge picture");
@@ -1319,7 +1319,7 @@ fn the_enlarged_view_shows_a_frame_for_a_picture_still_missing() {
     let pictures = Rc::new(Cell::new(Pictures::SecondFails));
     let (mut h, _sent) = harness_pictures(events(), ViewMode::Grid, egui::Theme::Dark, true, 1.0, pictures);
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     h.get_by_label("Enlarge picture").click();
     h.run_steps(3);
@@ -1338,8 +1338,8 @@ fn the_enlarged_view_shows_a_frame_for_a_picture_still_missing() {
 fn a_page_without_pictures_has_no_gallery() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    // PdfKoja's screenshots still show its old name (PrintCraft), so its page has none for now.
-    h.get_by_label("PdfKoja details").click();
+    // Koja PDF's screenshots still show its old name (PrintCraft), so its page has none for now.
+    h.get_by_label("Koja PDF details").click();
     h.run_steps(10);
     snapshot(&mut h, "details-no-pictures-dark");
     h.get_by_label_contains("The open-source PDF workbench.");
@@ -1352,7 +1352,7 @@ fn a_page_without_pictures_has_no_gallery() {
 fn the_lead_picture_can_be_enlarged() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     // The drawer has one "Close (Esc)"; the enlarged view adds its own.
     assert_eq!(h.query_all_by_label("Close (Esc)").count(), 1);
@@ -1374,7 +1374,7 @@ fn the_lead_picture_can_be_enlarged() {
     assert!(h.query_by_label_contains("The image editor you already know").is_none());
 }
 
-/// Every page, whatever it holds: no pictures (PdfKoja), one (DesignKoja) or several. The arrow keys are
+/// Every page, whatever it holds: no pictures (Koja PDF), one (Koja Layout) or several. The arrow keys are
 /// pressed more often than there are pictures, both ways, to wrap around the list and to do nothing on a
 /// page that has one or none; the enlarged view is opened wherever there is a picture to enlarge.
 #[test]
@@ -1426,7 +1426,7 @@ fn every_page_opens_and_pages_through_its_pictures() {
 fn the_drawer_and_the_enlarged_picture_survive_any_window_size() {
     let (mut h, _sent) = harness(ViewMode::Grid, egui::Theme::Dark, true);
     h.run_steps(8);
-    h.get_by_label("PhotoKoja details").click();
+    h.get_by_label("Koja Photo details").click();
     h.run_steps(10);
     let sizes = [(1180.0, 900.0), (720.0, 500.0), (480.0, 320.0), (320.0, 200.0), (120.0, 90.0), (40.0, 30.0), (4000.0, 2400.0)];
     for zoom in [false, true] {
@@ -1675,13 +1675,13 @@ fn with_animations_on_hovering_a_card_animates() {
 
 #[test]
 fn an_occupied_folder_asks_before_replacing_it() {
-    let path = "/Volumes/Koja Apps/PhotoKoja.app";
+    let path = "/Volumes/Koja Apps/Koja Photo.app";
     let mut ev = events();
     ev.push(Event::Occupied { app: "photocraft".into(), path: path.into() });
     ev.push(Event::JobFinished { app: "photocraft".into(), result: Err(format!("{path} already exists")) });
     let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Dark, true, 1.0);
     h.run_steps(6);
-    h.get_by_label(&format!("{path} already exists. Installing PhotoKoja will overwrite it."));
+    h.get_by_label(&format!("{path} already exists. Installing Koja Photo will overwrite it."));
     assert!(h.query_by_label(&format!("{path} already exists")).is_none());
     sent.borrow_mut().clear();
     h.get_by_label("Replace").click();

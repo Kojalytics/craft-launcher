@@ -18,6 +18,7 @@ pub fn app(id: &str) -> Option<ImageSource<'static>> {
         "cadcraft" => egui::include_image!("../../../assets/app-icons/cadcraft.png"),
         "soundcraft" => egui::include_image!("../../../assets/app-icons/soundcraft.png"),
         "figcraft" => egui::include_image!("../../../assets/app-icons/figcraft.png"),
+        "mailcraft" => egui::include_image!("../../../assets/app-icons/mailcraft.png"),
         _ => return None,
     })
 }
@@ -45,6 +46,17 @@ pub fn social(service: &str) -> Option<ImageSource<'static>> {
         "LinkedIn" => egui::include_image!("../../../assets/social/linkedin.svg"),
         _ => return None,
     })
+}
+
+/// The K mark of the Koja Office box (kojalytics.com's `public/office/koja-k-mark*.webp`), set
+/// before an app's word wherever the launcher names an app, as the site does. The light one is for
+/// dark backgrounds.
+pub fn koja_k_mark(dark_background: bool) -> ImageSource<'static> {
+    if dark_background {
+        egui::include_image!("../../../assets/koja-k-mark-light.png")
+    } else {
+        egui::include_image!("../../../assets/koja-k-mark.png")
+    }
 }
 
 /// The Kojalytics "K" mark: the launcher's app icon.
