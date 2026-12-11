@@ -53,7 +53,7 @@ const fn feature(title: &'static str, text: &'static str) -> Feature {
 pub const SCREENSHOTS_BASE: &str = "https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets";
 
 /// The tag of the pictures repository the launcher reads. Also part of the saved copies' path.
-pub const SCREENSHOTS_REV: &str = "v1";
+pub const SCREENSHOTS_REV: &str = "v2";
 
 /// The largest picture the launcher accepts. The real ones are 60 to 150 KB.
 pub const MAX_SCREENSHOT_BYTES: usize = 2 << 20;
@@ -404,7 +404,7 @@ pub const DETAILS: [AppDetails; 14] = [
     },
     AppDetails {
         id: "mailcraft",
-        headline: "Mail, calendar and contacts, in pure Rust.",
+        headline: "Email, calendar and contacts, in pure Rust.",
         about: "The mail program you already know how to use: the folder pane, the message list with its reading pane, \
                 conversations, flags, categories and rules, with a calendar, people and to-dos beside it. A native app \
                 that works offline, with no account and no telemetry. Early version.",
@@ -416,7 +416,11 @@ pub const DETAILS: [AppDetails; 14] = [
             feature("Servers", "IMAP and SMTP over TLS, JMAP, and Exchange servers of your own organisation."),
             feature("Your files", ".eml, .mbox, .ics and .vcf in and out, and an Outlook .pst file's mail, contacts and calendar."),
         ],
-        shots: &[],
+        shots: &[
+            shot("inbox", "The inbox with its reading pane"),
+            shot("calendar", "The calendar's week view"),
+            shot("compose", "Writing a reply"),
+        ],
         platforms: "macOS, Windows",
     },
 ];
@@ -465,7 +469,7 @@ mod tests {
         let page = AppDetails::by_id("photocraft").unwrap();
         assert_eq!(
             page.screenshot_url("demo").as_deref(),
-            Some("https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets/v1/photocraft/demo.jpg")
+            Some("https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets/v2/photocraft/demo.jpg")
         );
         for key in ["", "nope", "../vectorcraft/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
             assert_eq!(page.screenshot_url(key), None, "{key:?}");

@@ -1,4 +1,4 @@
-//! The Koja App Suite: the thirteen apps the launcher knows about.
+//! The Koja App Suite: the fourteen apps the launcher knows about.
 //!
 //! The list is data so a later version can fetch it from an API; [`SUITE`] is the built-in copy.
 //!
@@ -258,9 +258,9 @@ pub const SUITE: [CraftApp; 14] = [
     app(
         "mailcraft",
         "Koja Mail",
-        "Mail, calendar and contacts",
+        "Email, calendar and contacts",
         AppGroup::New,
-        [[0x55, 0x5f, 0xe6], [0x2f, 0x2a, 0xa6], [0x9e, 0xa8, 0xff]],
+        [[0x17, 0x9d, 0xc9], [0x0e, 0x6e, 0x8f], [0x5c, 0xc6, 0xec]],
         "Kojalytics/mailcraft",
     ),
 ];
