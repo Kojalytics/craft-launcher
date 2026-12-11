@@ -416,11 +416,7 @@ pub const DETAILS: [AppDetails; 14] = [
             feature("Servers", "IMAP and SMTP over TLS, JMAP, and Exchange servers of your own organisation."),
             feature("Your files", ".eml, .mbox, .ics and .vcf in and out, and an Outlook .pst file's mail, contacts and calendar."),
         ],
-        shots: &[
-            shot("inbox", "The inbox with its reading pane"),
-            shot("calendar", "The calendar's week view"),
-            shot("compose", "Writing a reply"),
-        ],
+        shots: &[shot("inbox", "The inbox with its reading pane"), shot("calendar", "The calendar's week view"), shot("compose", "Writing a reply")],
         platforms: "macOS, Windows",
     },
 ];

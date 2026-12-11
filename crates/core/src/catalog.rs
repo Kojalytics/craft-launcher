@@ -105,7 +105,7 @@ const fn app(
 /// Kojalytics release is published; the others stay hidden until then.
 pub const LISTED: &[&str] = &[
     "wordcraft", "gridcraft", "deckcraft", "pdfcraft", "photocraft", "lightcraft", "vectorcraft",
-    "designcraft", "figcraft", "filmcraft", "effectcraft", "soundcraft", "cadcraft",
+    "designcraft", "figcraft", "filmcraft", "effectcraft", "soundcraft", "cadcraft", "mailcraft",
 ];
 
 /// The Koja App Suite, in display order: the seven classic apps, then the seven new ones. The names
