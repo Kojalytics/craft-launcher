@@ -124,7 +124,7 @@ fn exe_candidates(app: &CraftApp, location: Option<&Path>, program_files: &[Path
 #[cfg_attr(not(any(target_os = "linux", target_os = "freebsd")), allow(dead_code))]
 fn parse_cli_version(line: &str, app: &CraftApp) -> Option<version::Version> {
     let line = line.trim();
-    for prefix in app.stems().chain(std::iter::once(app.name)) {
+    for prefix in app.stems().chain(app.names()) {
         if let Some(rest) = strip_cli_prefix(line, prefix)
             && let Some(tok) = rest.split_whitespace().next()
             && let Some(v) = version::parse(tok)
@@ -153,14 +153,12 @@ pub mod macos {
 
     use super::*;
 
-    /// Where a `.app` might be: the system and the user's Applications folders.
+    /// Where a `.app` might be: the system and the user's Applications folders, under the app's
+    /// name and then under the names it had before (`WordKoja.app` until it was `Koja Write.app`).
     pub fn candidates(app: &CraftApp) -> Vec<PathBuf> {
-        let bundle = format!("{}.app", app.name);
-        let mut out = vec![Path::new("/Applications").join(&bundle)];
-        if let Some(home) = dirs::home_dir() {
-            out.push(home.join("Applications").join(&bundle));
-        }
-        out
+        let mut dirs = vec![Path::new("/Applications").to_path_buf()];
+        dirs.extend(dirs::home_dir().map(|home| home.join("Applications")));
+        app.names().flat_map(|name| dirs.iter().map(move |d| d.join(format!("{name}.app")))).collect()
     }
 
     pub fn detect(app: &CraftApp) -> Option<Installed> {
@@ -176,9 +174,9 @@ pub mod macos {
         }
         // `<App>Version` carries the full version including a pre-release suffix;
         // CFBundleShortVersionString only has the numbers.
-        let full_key = format!("{}Version", app.name);
-        let text =
-            [full_key.as_str(), "CFBundleShortVersionString", "CFBundleVersion"].iter().find_map(|k| dict.get(k).and_then(plist::Value::as_string));
+        let full_keys: Vec<String> = app.names().map(|n| format!("{n}Version")).collect();
+        let keys = full_keys.iter().map(String::as_str).chain(["CFBundleShortVersionString", "CFBundleVersion"]);
+        let text = keys.into_iter().find_map(|k| dict.get(k).and_then(plist::Value::as_string));
         Some(Installed { version: text.and_then(version::parse), source: InstallSource::MacApp, location: path.display().to_string(), package: None })
     }
 }
@@ -244,8 +242,8 @@ pub mod windows {
     /// The folder the app's MSI remembers for its next upgrade, which is where it went when the
     /// launcher chose the folder.
     fn install_dir(app: &CraftApp) -> Option<PathBuf> {
-        [KEY_WOW64_64KEY, KEY_WOW64_32KEY].into_iter().find_map(|flags| {
-            let key = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(format!(r"SOFTWARE\{}", app.name), KEY_READ | flags).ok()?;
+        app.names().flat_map(|name| [KEY_WOW64_64KEY, KEY_WOW64_32KEY].map(|flags| (name, flags))).find_map(|(name, flags)| {
+            let key = RegKey::predef(HKEY_LOCAL_MACHINE).open_subkey_with_flags(format!(r"SOFTWARE\{name}"), KEY_READ | flags).ok()?;
             key.get_value::<String, _>("InstallDir").ok().filter(|d| !d.is_empty()).map(PathBuf::from)
         })
     }
@@ -622,12 +620,20 @@ mod tests {
         let roots = roots();
         let mut want = vec![location.join("pdfcraft.exe"), location.join("printcraft.exe")];
         for root in &roots {
-            for dir in ["PdfKoja", "PrintCraft"] {
+            for dir in ["Koja PDF", "PdfKoja", "PrintCraft"] {
                 want.push(root.join(dir).join("pdfcraft.exe"));
                 want.push(root.join(dir).join("printcraft.exe"));
             }
         }
         assert_eq!(exe_candidates(pdf, Some(&location), &roots), want);
+    }
+
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn a_mac_app_is_looked_for_under_its_name_then_under_the_names_it_had() {
+        let photo = CraftApp::by_id("photocraft").unwrap();
+        let found: Vec<PathBuf> = macos::candidates(photo).into_iter().filter(|p| p.starts_with("/Applications")).collect();
+        assert_eq!(found, [PathBuf::from("/Applications/Koja Photo.app"), PathBuf::from("/Applications/PhotoKoja.app")]);
     }
 
     #[test]
