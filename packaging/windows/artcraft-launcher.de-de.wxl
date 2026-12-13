@@ -9,7 +9,10 @@
 -->
 <WixLocalization Culture="de-DE" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
   <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Willkommen beim [ProductName] [KojalyticsLauncherVersion]" />
-  <String Id="WelcomeDlgDescription" Value="Der Kojalytics Launcher installiert, aktualisiert und öffnet die 13 Koja-Apps: PhotoKoja, VectorKoja, WordKoja und alle weiteren.&#13;&#10;&#13;&#10;Er wird nur für dich installiert, Administratorrechte brauchst du nicht. Klicke auf Weiter." />
+  <!-- The welcome page names every app as kojalytics.com does; its text box is taller for that
+       (see artcraft-launcher.en-us.wxl). -->
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Der Kojalytics Launcher installiert, aktualisiert und öffnet die 14 Koja-Apps: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion und Koja&#160;CAD.&#13;&#10;&#13;&#10;Er wird nur für dich installiert, Administratorrechte brauchst du nicht. Klicke auf Weiter." />
   <!-- The folder page (KojaInstallDirDlg). -->
   <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Speicherort wählen" />
   <String Id="InstallDirDlgDescription" Value="Klicke auf Weiter für den vorgeschlagenen Ordner oder auf Ändern für einen anderen." />
