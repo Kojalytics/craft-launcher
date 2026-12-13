@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   German texts for the setup wizard (WixUI's own strings come in German with -culture de-DE).
+  package.ps1 builds a German MSI with them only to turn it into a language transform of the English
+  one (artcraft-launcher.en-us.wxl), embedded as substorage 1031: German Windows shows these.
+  Both files must define the same strings.
   The pages name the version being installed ([KojalyticsLauncherVersion] is the full version,
   pre-release tag included, set in artcraft-launcher.wxs) and say what the launcher is for.
 -->
@@ -15,4 +18,11 @@
   <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Bereit zur Installation: [ProductName] [KojalyticsLauncherVersion]" />
   <!-- Also shown after a repair or removal from the same wizard, so it doesn't say "installed". -->
   <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: Assistent abgeschlossen" />
+  <!-- The Finish page's text and box; !(wix.KojaDisplayVersion) is the full version. -->
+  <String Id="KojaExitText" Value="Der Kojalytics Launcher !(wix.KojaDisplayVersion) ist installiert. Du findest ihn jederzeit im Startmenü. Mit ihm installierst und aktualisierst du die Koja-Apps." />
+  <String Id="KojaLaunchCheckbox" Value="Kojalytics Launcher starten" />
+  <!-- The shortcuts' tooltip and the package's description. -->
+  <String Id="KojaShortcutDescription" Value="Koja-Apps installieren und aktualisieren" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: Koja-Apps installieren und aktualisieren" />
+  <String Id="KojaDowngradeError" Value="Eine neuere Version des Kojalytics Launchers ist bereits installiert." />
 </WixLocalization>

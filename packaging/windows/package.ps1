@@ -4,7 +4,8 @@
 
 .DESCRIPTION
   Produces, in $env:DIST (default: dist/release):
-    artcraft-launcher-<version>-windows-<arch>.msi            per-user installer with a German setup wizard (WiX v5)
+    artcraft-launcher-<version>-windows-<arch>.msi            per-user installer (WiX v5); its setup wizard speaks English,
+                                                              and German on German Windows (embedded language transform)
     Kojalytics-Launcher.msi                                   the same MSI (x64) under the name kojalytics.com links to
     artcraft-launcher-<version>-windows-<arch>-portable.zip   artcraft-launcher.exe + portable.txt
 
@@ -174,19 +175,87 @@ New-InstallerArt $Banner $Dialog
 
 $Msi = Join-Path $Dist "$Pkg-$Version-windows-$Arch.msi"
 & (Join-Path $PSScriptRoot 'check-icons.ps1')
-Invoke-Native 'wix build' {
-  wix build (Join-Path $PSScriptRoot "$Pkg.wxs") -arch $Arch `
-    -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
-    -culture de-DE -loc (Join-Path $PSScriptRoot "$Pkg.de-de.wxl") `
-    -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root "assets\app-icon\$Pkg.ico")" `
-    -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
-    -o $Msi
+# One MSI that speaks English, and German on German Windows. The first culture is the MSI itself;
+# every further one is built only to become a language transform, stored inside the MSI as the
+# substorage named by its LCID, with all LCIDs in the Template summary property (x64;1033,1031).
+# Windows Installer then applies the transform matching the user's Windows language by itself
+# (embedded language transforms: undocumented, long relied on); every other language gets English.
+# The texts live in artcraft-launcher.<culture>.wxl.
+$Cultures = @(
+  @{ Culture = 'en-US'; Lcid = 1033 },
+  @{ Culture = 'de-DE'; Lcid = 1031 }
+)
+# All builds share one product code, so a transform changes texts and ProductLanguage only. A new
+# one per package run, like ProductCode="*": every build is a major upgrade of the one before.
+$ProductCode = [guid]::NewGuid().ToString('B').ToUpperInvariant()
+$CultureDir = Join-Path $Stage 'msi-cultures'
+New-Item -ItemType Directory -Force -Path $CultureDir | Out-Null
+foreach ($c in $Cultures) {
+  $c.Msi = if ($c.Lcid -eq $Cultures[0].Lcid) { $Msi } else { Join-Path $CultureDir "$($c.Culture).msi" }
+  Invoke-Native "wix build ($($c.Culture))" {
+    wix build (Join-Path $PSScriptRoot "$Pkg.wxs") -arch $Arch `
+      -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
+      -culture $c.Culture -loc (Join-Path $PSScriptRoot "$Pkg.$($c.Culture.ToLowerInvariant()).wxl") `
+      -d "ProductCode=$ProductCode" -d "ProductLanguage=$($c.Lcid)" `
+      -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root "assets\app-icon\$Pkg.ico")" `
+      -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
+      -o $c.Msi
+  }
+  # wix writes its debug symbols (.wixpdb) next to the MSI; keep them out of the release assets.
+  Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($c.Msi, '.wixpdb'))
 }
+
+# The transforms, through the Windows Installer API (as msitran.exe and the SDK's WiSubStg.vbs do).
+# Every handle is released before the next open and before signing, which needs the file unlocked.
+$Installer = New-Object -ComObject WindowsInstaller.Installer
+function Close-Msi { foreach ($o in $args) { if ($o) { [void][Runtime.InteropServices.Marshal]::ReleaseComObject($o) } } }
+foreach ($c in $Cultures | Select-Object -Skip 1) {
+  $mst = Join-Path $CultureDir "$($c.Lcid).mst"
+  Write-Output "==> language transform $($c.Lcid) ($($c.Culture))"
+  $baseDb = $Installer.OpenDatabase($Msi, 0)    # read-only
+  $langDb = $Installer.OpenDatabase($c.Msi, 0)
+  [void]$langDb.GenerateTransform($baseDb, $mst)
+  # Flags as `wix msi transform -t language` sets them: suppress the add/delete/update/code-page
+  # errors (0x3F) and apply only to this product code (msiTransformValidationProduct).
+  $langDb.CreateTransformSummaryInfo($baseDb, $mst, 0x3F, 0x2)
+  Close-Msi $langDb $baseDb
+  $db = $Installer.OpenDatabase($Msi, 1)        # transacted
+  $view = $db.OpenView('SELECT `Name`, `Data` FROM `_Storages`')
+  $view.Execute()
+  $rec = $Installer.CreateRecord(2)
+  $rec.StringData(1) = [string]$c.Lcid
+  $rec.SetStream(2, $mst)
+  $view.Modify(3, $rec)                         # msiViewModifyAssign
+  $view.Close()
+  $db.Commit()
+  Close-Msi $rec $view $db
+  Write-Output "embedded $($c.Lcid).mst ($((Get-Item $mst).Length) bytes)"
+}
+$db = $Installer.OpenDatabase($Msi, 1)
+$summary = $db.SummaryInformation(1)
+$Template = "$(($summary.Property(7) -split ';')[0]);$(($Cultures | ForEach-Object { $_.Lcid }) -join ',')"
+$summary.Property(7) = $Template
+$summary.Persist()
+$db.Commit()
+Close-Msi $summary $db
+# Read it back: the Template lists every language and every transform is there.
+$db = $Installer.OpenDatabase($Msi, 0)
+$summary = $db.SummaryInformation(0)
+$found = $summary.Property(7)
+$view = $db.OpenView('SELECT `Name` FROM `_Storages`')
+$view.Execute()
+$storages = @(while ($rec = $view.Fetch()) { $rec.StringData(1); Close-Msi $rec })
+$view.Close()
+Close-Msi $view $summary $db $Installer
+Write-Output "MSI Template: $found; substorages: $($storages -join ', ')"
+if ($found -ne $Template) { throw "MSI Template is '$found', expected '$Template'" }
+foreach ($c in $Cultures | Select-Object -Skip 1) {
+  if ($storages -notcontains [string]$c.Lcid) { throw "MSI has no substorage $($c.Lcid)" }
+}
+
 Invoke-Native 'MSI shortcut icon validation (ICE50)' {
   wix msi validate $Msi -ice ICE50 -intermediateFolder (Join-Path $Stage 'msi-validation')
 }
-# wix writes its debug symbols (.wixpdb) next to the MSI; keep them out of the release assets.
-Remove-Item -Force -ErrorAction SilentlyContinue ([IO.Path]::ChangeExtension($Msi, '.wixpdb'))
 & (Join-Path $PSScriptRoot 'sign.ps1') $Msi
 # kojalytics.com/download/windows points at releases/latest/download/Kojalytics-Launcher.msi.
 if ($Arch -eq 'x64') { Copy-Item $Msi (Join-Path $Dist 'Kojalytics-Launcher.msi') -Force }

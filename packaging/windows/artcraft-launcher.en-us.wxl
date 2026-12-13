@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  English texts for the setup wizard (WixUI's own strings come in English with -culture en-US).
+  English is the MSI's base language; artcraft-launcher.de-de.wxl holds the same strings in German,
+  which package.ps1 embeds as a language transform. Both files must define the same strings.
+  The pages name the version being installed ([KojalyticsLauncherVersion] is the full version,
+  pre-release tag included, set in artcraft-launcher.wxs) and say what the launcher is for.
+-->
+<WixLocalization Culture="en-US" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Welcome to [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher installs, updates and opens the 13 Koja apps: PhotoKoja, VectorKoja, WordKoja and all the others.&#13;&#10;&#13;&#10;It is installed for you only, so you don't need administrator rights. Click Next to continue." />
+  <!-- The folder page (KojaInstallDirDlg). -->
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Choose a location" />
+  <String Id="InstallDirDlgDescription" Value="Click Next to use the suggested folder, or Change to choose another one." />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher is installed for you only, without administrator rights, so choose a folder you can write to (not Program Files). Updates go to the same folder." />
+  <String Id="KojaDesktopShortcut" Value="Create a desktop shortcut" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Ready to install [ProductName] [KojalyticsLauncherVersion]" />
+  <!-- Also shown after a repair or removal from the same wizard, so it doesn't say "installed". -->
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: wizard completed" />
+  <!-- The Finish page's text and box; !(wix.KojaDisplayVersion) is the full version. -->
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) is installed. You'll find it in the Start menu at any time. Use it to install and update the Koja apps." />
+  <String Id="KojaLaunchCheckbox" Value="Start Kojalytics Launcher" />
+  <!-- The shortcuts' tooltip and the package's description. -->
+  <String Id="KojaShortcutDescription" Value="Install and update the Koja apps" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: install and update the Koja apps" />
+  <String Id="KojaDowngradeError" Value="A newer version of Kojalytics Launcher is already installed." />
+</WixLocalization>
