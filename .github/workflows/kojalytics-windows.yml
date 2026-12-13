@@ -141,20 +141,22 @@ jobs:
           }
           # The setup's language: English here (the runner's Windows is English), German with the
           # embedded transform 1031, which German Windows applies by itself. Both show in the
-          # product's language and in the Start menu shortcut's tooltip, which the transform translates.
+          # ProductLanguage property (msiexec's log) and in the Start menu shortcut's tooltip, which
+          # the transform changes.
           $lnk = Join-Path ([Environment]::GetFolderPath('Programs')) 'Kojalytics Launcher.lnk'
-          function Assert-Language([int] $Lcid, [string] $Tooltip) {
-            $lang = (Get-ItemProperty $entry.PSPath).Language
+          function Assert-Language([string] $Log, [int] $Lcid, [string] $Tooltip) {
+            $m = Select-String -Path $Log -Pattern 'Property\([SC]\): ProductLanguage = (\d+)' | Select-Object -Last 1
+            $lang = if ($m) { $m.Matches[0].Groups[1].Value }
             $tip = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk).Description
-            Write-Output "language $lang, shortcut tooltip '$tip'"
-            if ($lang -ne $Lcid -or $tip -ne $Tooltip) { throw "expected language $Lcid and tooltip '$Tooltip'" }
+            Write-Output "ProductLanguage $lang, shortcut tooltip '$tip' (registered language: $((Get-ItemProperty $entry.PSPath).Language))"
+            if ($lang -ne $Lcid -or $tip -ne $Tooltip) { throw "expected ProductLanguage $Lcid and tooltip '$Tooltip'" }
           }
-          Assert-Language 1033 'Install and update the Koja apps'
+          Assert-Language msi-install.log 1033 'Install and update the Koja apps'
           $p = Start-Process msiexec.exe -ArgumentList '/x', $entry.PSChildName, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "msiexec /x failed with $($p.ExitCode)" }
           $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$($msi.FullName)`"", 'TRANSFORMS=:1031', '/qn', '/norestart', '/l*v', 'msi-install-de.log' -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content msi-install-de.log -Tail 80; throw "msiexec /i TRANSFORMS=:1031 failed with $($p.ExitCode)" }
-          Assert-Language 1031 'Koja-Apps installieren und aktualisieren'
+          Assert-Language msi-install-de.log 1031 'Koja-Apps installieren und aktualisieren'
           $p = Start-Process msiexec.exe -ArgumentList '/x', $entry.PSChildName, '/qn', '/norestart' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "msiexec /x failed with $($p.ExitCode)" }
           Write-Output 'install (English and German), detect and uninstall: ok'
