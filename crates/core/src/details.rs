@@ -53,7 +53,7 @@ const fn feature(title: &'static str, text: &'static str) -> Feature {
 pub const SCREENSHOTS_BASE: &str = "https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets";
 
 /// The tag of the pictures repository the launcher reads. Also part of the saved copies' path.
-pub const SCREENSHOTS_REV: &str = "v1";
+pub const SCREENSHOTS_REV: &str = "v2";
 
 /// The largest picture the launcher accepts. The real ones are 60 to 150 KB.
 pub const MAX_SCREENSHOT_BYTES: usize = 2 << 20;
@@ -67,7 +67,7 @@ pub fn looks_like_jpeg(bytes: &[u8]) -> bool {
 /// Where every Craft App runs (kojalytics.com lists the same for each of them).
 const PLATFORMS: &str = "macOS, Windows, Linux, FreeBSD, web";
 
-pub const DETAILS: [AppDetails; 13] = [
+pub const DETAILS: [AppDetails; 14] = [
     AppDetails {
         id: "photocraft",
         headline: "The image editor you already know how to use.",
@@ -402,6 +402,23 @@ pub const DETAILS: [AppDetails; 13] = [
         shots: &[],
         platforms: PLATFORMS,
     },
+    AppDetails {
+        id: "mailcraft",
+        headline: "Email, calendar and contacts, in pure Rust.",
+        about: "The mail program you already know how to use: the folder pane, the message list with its reading pane, \
+                conversations, flags, categories and rules, with a calendar, people and to-dos beside it. A native app \
+                that works offline, with no account and no telemetry. Early version.",
+        features: &[
+            feature("Mail", "Nested folders, conversations, flags with due dates, colour categories, archive and junk, and a search language."),
+            feature("Writing", "Reply, Reply All and Forward, rich text, attachments, drafts, signatures and recipients suggested as you type."),
+            feature("Rules", "Conditions and exceptions on sender, subject, body, attachments or size; move, copy, flag or categorise."),
+            feature("Calendar", "Day, week and month views, meetings with attendees, recurring appointments and reminders."),
+            feature("Servers", "IMAP and SMTP over TLS, JMAP, and Exchange servers of your own organisation."),
+            feature("Your files", ".eml, .mbox, .ics and .vcf in and out, and an Outlook .pst file's mail, contacts and calendar."),
+        ],
+        shots: &[shot("inbox", "The inbox with its reading pane"), shot("calendar", "The calendar's week view"), shot("compose", "Writing a reply")],
+        platforms: "macOS, Windows",
+    },
 ];
 
 impl AppDetails {
@@ -448,7 +465,7 @@ mod tests {
         let page = AppDetails::by_id("photocraft").unwrap();
         assert_eq!(
             page.screenshot_url("demo").as_deref(),
-            Some("https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets/v1/photocraft/demo.jpg")
+            Some("https://raw.githubusercontent.com/Kojalytics/craft-launcher-assets/v2/photocraft/demo.jpg")
         );
         for key in ["", "nope", "../vectorcraft/neon", "demo/../masks", "demo.jpg", "/etc/passwd", "demo?x=1", "demo#"] {
             assert_eq!(page.screenshot_url(key), None, "{key:?}");

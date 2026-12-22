@@ -515,20 +515,29 @@ pub fn social_icons(ui: &mut Ui, size: f32) {
     }
 }
 
-/// An app's name as the site sets it: Archivo, with "Craft" in the app's colour.
+/// An app's name as kojalytics.com sets it (its `<AppName>`): the K mark of the Koja Office box,
+/// as tall as a capital letter and standing on the baseline, then the app's word in Archivo:
+/// "Koja Write" shows as K Write. Screen readers get the name in words.
 pub fn wordmark(ui: &mut Ui, app: &artcraft_launcher_core::CraftApp, size: f32) -> Response {
     let t = Tokens::get(ui.ctx());
-    let (prefix, craft) = app.name.strip_suffix("Craft").map_or((app.name, ""), |p| (p, "Craft"));
-    let mut job = egui::text::LayoutJob::default();
-    let format = |color| egui::TextFormat {
+    let word = app.name.strip_prefix("Koja ").unwrap_or(app.name);
+    let format = egui::TextFormat {
         font_id: egui::FontId::new(size, theme::display()),
-        color,
+        color: t.ink_strong,
         extra_letter_spacing: -0.03 * size,
         ..Default::default()
     };
-    job.append(prefix, 0.0, format(t.ink_strong));
-    job.append(craft, 0.0, format(t.app_ink(app)));
-    ui.add(egui::Label::new(job).selectable(false))
+    let galley = ui.painter().layout_job(egui::text::LayoutJob::single_section(word.to_owned(), format));
+    // The site's .kmark: 0.7em × 0.72em, then 0.24em of space before the word.
+    let (mark, gap) = (vec2(0.7 * size, 0.72 * size), 0.24 * size);
+    let (rect, resp) = ui.allocate_exact_size(vec2(mark.x + gap + galley.size().x, galley.size().y), Sense::hover());
+    let text_pos = egui::pos2(rect.left() + mark.x + gap, rect.top());
+    let baseline = galley.rows.first().and_then(|r| r.row.glyphs.first().map(|g| r.pos.y + g.pos.y)).unwrap_or(galley.size().y * 0.8);
+    let mark_rect = Rect::from_min_size(egui::pos2(rect.left(), rect.top() + baseline - mark.y), mark);
+    egui::Image::new(crate::icons::koja_k_mark(t.dark)).paint_at(ui, mark_rect);
+    ui.painter().galley(text_pos, galley, t.ink_strong);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, app.name));
+    resp
 }
 
 /// A heading in the display face, tracked in like the site's (`tracking-[-0.02em]`).

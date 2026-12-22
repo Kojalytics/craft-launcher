@@ -32,6 +32,7 @@ const APPS: &[(&str, &str)] = &[
     ("cadcraft", "CADCraft"),
     ("soundcraft", "SoundCraft"),
     ("figcraft", "FigCraft"),
+    ("mailcraft", "Koja Mail"),
 ];
 
 const DEFAULT_PORT: u16 = 8787;

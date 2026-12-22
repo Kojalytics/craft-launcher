@@ -22,8 +22,14 @@ use crate::release::{self, Asset, Release};
 use crate::time::parse_rfc3339;
 use crate::version;
 
-/// Where the feed lives.
-pub const FEED_URL: &str = "https://kojalytics.com/api/craft_apps/release_info";
+/// Where the feed lives. A Mac asks with `?platform=macos`: Kojalytics publishes an app's macOS
+/// build first (as a pre-release, free) and its Windows build only once its paid signature is
+/// approved, so until then the feed names a newer release for Macs than for everyone else.
+pub const FEED_URL: &str = if cfg!(target_os = "macos") {
+    "https://kojalytics.com/api/craft_apps/release_info?platform=macos"
+} else {
+    "https://kojalytics.com/api/craft_apps/release_info"
+};
 
 /// An app's entry is trusted for this long after storyteller-web fetched it.
 pub const MAX_AGE: i64 = 24 * 3600;
