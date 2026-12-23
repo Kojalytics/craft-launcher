@@ -1,14 +1,14 @@
 name: Kojalytics Koja Office (Windows)
 
 # Builds "Koja Office": one setup.exe (WiX v5 Burn bundle, packaging/windows/office/koja-office.wxs)
-# with the Kojalytics Launcher and all 13 Koja apps, for the Microsoft Store. Store policy 10.1.5
+# with the Kojalytics Launcher and all 14 Koja apps, for the Microsoft Store. Store policy 10.1.5
 # lets a product offer further apps only through the Store, so the Store gets one product that
 # brings every app along. Started by hand (Actions › Kojalytics Koja Office › Run workflow).
 #
 # It takes the newest published, signed MSI of the launcher and of every app, builds the bundle,
 # installs it silently on the runner (as the Store does), checks that every app is registered and
 # every installed exe/dll is signed, optionally takes screenshots, uninstalls it and checks that
-# nothing is left.
+# nothing is left. Then it installs the last published version and updates it with this one.
 # `sign`: signs the Burn engine and the setup (two paid eSigner signatures).
 # `release`: publishes the signed setup as release office-<version> of this repo, never marked
 # latest (the launcher's own updates read releases/latest, and "office-..." tags don't parse as
@@ -45,14 +45,16 @@ concurrency:
 
 env:
   VERSION: ${{ inputs.version }}
-  # repo:msi-stem:name shown in Windows (the launcher detects the apps by these names).
+  # repo:msi-stem:install folder:name shown in Windows (the launcher detects the apps by these names).
   PACKAGES: >-
-    craft-launcher:artcraft-launcher:Kojalytics_Launcher
-    wordcraft:wordcraft:WordKoja gridcraft:gridcraft:GridKoja deckcraft:deckcraft:DeckKoja
-    pdfcraft:pdfcraft:PdfKoja photocraft:photocraft:PhotoKoja vectorcraft:vectorcraft:VectorKoja
-    filmcraft:filmcraft:FilmKoja lightcraft:lightcraft:LightKoja effectcraft:effectcraft:EffectKoja
-    designcraft:designcraft:DesignKoja cadcraft:cadcraft:CADKoja soundcraft:soundcraft:SoundKoja
-    figcraft:figcraft:FigKoja
+    craft-launcher:artcraft-launcher:Kojalytics_Launcher:Kojalytics_Launcher
+    wordcraft:wordcraft:WordKoja:Koja_Write gridcraft:gridcraft:GridKoja:Koja_Tables
+    deckcraft:deckcraft:DeckKoja:Koja_Present mailcraft:mailcraft:Koja_Mail:Koja_Mail
+    pdfcraft:pdfcraft:PdfKoja:Koja_PDF photocraft:photocraft:PhotoKoja:Koja_Photo
+    vectorcraft:vectorcraft:VectorKoja:Koja_Vector filmcraft:filmcraft:FilmKoja:Koja_Video
+    lightcraft:lightcraft:LightKoja:Koja_RAW effectcraft:effectcraft:EffectKoja:Koja_Motion
+    designcraft:designcraft:DesignKoja:Koja_Layout cadcraft:cadcraft:CADKoja:Koja_CAD
+    soundcraft:soundcraft:SoundKoja:Koja_Audio figcraft:figcraft:FigKoja:Koja_Interface
 
 jobs:
   bundle:
@@ -91,9 +93,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p msi
-          printf 'Koja Office %s for Windows (x64): the Kojalytics Launcher and all 13 Koja apps in one setup.\n\nContents:\n' "$VERSION" > notes.md
+          printf 'Koja Office %s for Windows (x64): the Kojalytics Launcher and all 14 Koja apps in one setup.\n\nContents:\n' "$VERSION" > notes.md
           for p in $PACKAGES; do
-            IFS=: read -r repo stem name <<<"$p"
+            IFS=: read -r repo stem folder name <<<"$p"
             tag=$(gh release view -R "Kojalytics/$repo" --json tagName -q .tagName)
             dir="dl/$stem"; mkdir -p "$dir"
             gh release download "$tag" -R "Kojalytics/$repo" -p "$stem-*-windows-x64.msi" -D "$dir"
@@ -159,29 +161,7 @@ jobs:
           $setup = (Get-Item "dist\Koja-Office-Setup-$env:VERSION.exe").FullName
           $p = Start-Process $setup -ArgumentList '/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\install.log" -Wait -PassThru
           if ($p.ExitCode -notin 0, 3010) { Get-Content install.log -Tail 120; throw "setup /quiet failed with $($p.ExitCode)" }
-          $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
-          $ours = @($roots | ForEach-Object { Get-ChildItem $_ -ErrorAction SilentlyContinue } | Get-ItemProperty | Where-Object { $_.Publisher -eq 'Kojalytics' })
-          $ours | ForEach-Object { Write-Output ("entry: {0} {1} hidden={2} at {3}" -f $_.DisplayName, $_.DisplayVersion, [bool]$_.SystemComponent, $_.InstallLocation) }
-          $names = @('Koja Office') + ($env:PACKAGES -split '\s+' | Where-Object { $_ } | ForEach-Object { ($_ -split ':')[2] -replace '_', ' ' })
-          $missing = $names | Where-Object { $n = $_; -not ($ours | Where-Object { $_.DisplayName -eq $n }) }
-          if ($missing) { throw "not registered after install: $($missing -join ', ')" }
-          $visible = @($ours | Where-Object { -not $_.SystemComponent } | ForEach-Object DisplayName)
-          Write-Output "shown in Windows Settings: $($visible -join ', ')"
-          # Store policy: every PE file the product installs is signed.
-          $dirs = foreach ($e in $ours) {
-            foreach ($d in @($e.InstallLocation, (Join-Path $env:ProgramFiles $e.DisplayName), (Join-Path $env:LOCALAPPDATA "Programs\$($e.DisplayName)"))) {
-              if ($d -and (Test-Path $d)) { (Resolve-Path $d).Path }
-            }
-          }
-          $pe = @($dirs | Sort-Object -Unique | ForEach-Object { Get-ChildItem $_ -Recurse -File -Include *.exe, *.dll -ErrorAction SilentlyContinue })
-          $unsigned = @($pe | Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' } | ForEach-Object FullName)
-          Write-Output "$($pe.Count) exe/dll files installed, $($unsigned.Count) not validly signed"
-          $unsigned | ForEach-Object { Write-Output "  unsigned: $_" }
-          if ($unsigned) {
-            if ($env:STRICT -eq '1') { throw 'the Store requires every installed exe/dll to be signed' }
-            Write-Output '::warning::some installed exe/dll files are not signed (the Store requires signatures)'
-          }
-          Write-Output 'install: ok'
+          ./packaging/windows/office/check.ps1 -State installed
 
       - name: Screenshots
         if: inputs.screenshots
@@ -225,9 +205,9 @@ jobs:
           (New-Object -ComObject Shell.Application).MinimizeAll()
           $targets = @(, @('launcher', $launcher))
           foreach ($p in ($env:PACKAGES -split '\s+' | Where-Object { $_ -and $_ -notlike 'craft-launcher:*' })) {
-            $null, $stem, $n = $p -split ':'
-            $exe = Get-ChildItem (Join-Path $env:ProgramFiles $n) -Recurse -Filter "$stem.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($exe) { $targets += , @($n, $exe.FullName) } else { Write-Output "no $stem.exe under $($env:ProgramFiles)\$n" }
+            $null, $stem, $folder, $n = ($p -split ':') -replace '_', ' '
+            $exe = Get-ChildItem (Join-Path $env:ProgramFiles $folder) -Recurse -Filter "$stem.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($exe) { $targets += , @($n, $exe.FullName) } else { Write-Output "no $stem.exe under $($env:ProgramFiles)\$folder" }
           }
           foreach ($t in $targets) {
             if (-not (Test-Path $t[1])) { Write-Output "missing: $($t[1])"; continue }
@@ -253,10 +233,35 @@ jobs:
           $setup = (Get-Item "dist\Koja-Office-Setup-$env:VERSION.exe").FullName
           $p = Start-Process $setup -ArgumentList '/uninstall', '/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\uninstall.log" -Wait -PassThru
           if ($p.ExitCode -notin 0, 3010) { Get-Content uninstall.log -Tail 120; throw "setup /uninstall failed with $($p.ExitCode)" }
-          $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
-          $left = @($roots | ForEach-Object { Get-ChildItem $_ -ErrorAction SilentlyContinue } | Get-ItemProperty | Where-Object { $_.Publisher -eq 'Kojalytics' } | ForEach-Object DisplayName)
-          if ($left) { throw "still registered after uninstall: $($left -join ', ')" }
-          Write-Output 'uninstall: ok'
+          ./packaging/windows/office/check.ps1 -State gone
+
+      # A customer who has the Store's last version: that one first, then the launcher updates itself and
+      # one app (as it does from their MSIs), then this setup. Nothing old may stay behind.
+      - name: Update from the last published version and check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRICT: ${{ inputs.release && '1' || '' }}
+        run: |
+          $last = gh release list -R $env:GITHUB_REPOSITORY -L 100 --json tagName -q '[.[].tagName | select(startswith("office-"))][0]'
+          if (-not $last) { Write-Output 'no published version yet'; exit 0 }
+          $v = $last -replace '^office-', ''
+          gh release download $last -R $env:GITHUB_REPOSITORY -p "Koja-Office-Setup-$v.exe" -D old
+          if ($LASTEXITCODE -ne 0) { throw "download of $last failed" }
+          function Run([string] $file, [string[]] $arguments, [string] $what) {
+            $p = Start-Process $file -ArgumentList $arguments -Wait -PassThru
+            if ($p.ExitCode -notin 0, 3010) { Get-ChildItem *.log | ForEach-Object { Write-Output "== $($_.Name)"; Get-Content $_ -Tail 60 }; throw "$what failed with $($p.ExitCode)" }
+            Write-Output "${what}: ok"
+          }
+          Run (Get-Item "old\Koja-Office-Setup-$v.exe").FullName @('/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\update-old.log") "Koja Office $v"
+          foreach ($m in 'artcraft-launcher', 'wordcraft') {
+            Run 'msiexec.exe' @('/i', "`"$env:GITHUB_WORKSPACE\msi\$m.msi`"", '/qn', '/norestart', '/l*v', "`"$env:GITHUB_WORKSPACE\update-$m.log`"") "$m.msi"
+          }
+          $setup = (Get-Item "dist\Koja-Office-Setup-$env:VERSION.exe").FullName
+          Run $setup @('/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\update-new.log") "Koja Office $env:VERSION over $v"
+          ./packaging/windows/office/check.ps1 -State installed
+          Run $setup @('/uninstall', '/quiet', '/norestart', '/log', "$env:GITHUB_WORKSPACE\update-uninstall.log") 'uninstall'
+          ./packaging/windows/office/check.ps1 -State gone
 
       - name: Checksums
         shell: bash
@@ -275,6 +280,7 @@ jobs:
             notes.md
             install.log
             uninstall.log
+            update-*.log
             shots/*.png
           if-no-files-found: ignore
           retention-days: 14
