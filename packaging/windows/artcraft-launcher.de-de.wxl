@@ -15,7 +15,7 @@
   <String Id="WelcomeDlgDescription" Value="Der Kojalytics Launcher installiert, aktualisiert und öffnet die 14 Koja-Apps: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion und Koja&#160;CAD.&#13;&#10;&#13;&#10;Er wird nur für dich installiert, Administratorrechte brauchst du nicht. Klicke auf Weiter." />
   <!-- The folder page (KojaInstallDirDlg). -->
   <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Speicherort wählen" />
-  <String Id="InstallDirDlgDescription" Value="Klicke auf Weiter für den vorgeschlagenen Ordner oder auf Ändern für einen anderen." />
+  <String Id="InstallDirDlgDescription" Value="Klicke auf Weiter, oder auf Ändern für einen anderen Ordner." />
   <String Id="KojaInstallDirNote" Value="Der Kojalytics Launcher wird nur für dich installiert, ohne Administratorrechte. Wähle deshalb einen Ordner, in den du schreiben darfst (nicht Programme). Updates landen im selben Ordner." />
   <String Id="KojaDesktopShortcut" Value="Verknüpfung auf dem Desktop anlegen" />
   <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Bereit zur Installation: [ProductName] [KojalyticsLauncherVersion]" />

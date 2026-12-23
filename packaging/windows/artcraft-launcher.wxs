@@ -128,7 +128,7 @@
           <Publish Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1" />
           <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
         </Control>
-        <Control Id="PerUserNote" Type="Text" X="20" Y="146" Width="330" Height="24" NoPrefix="yes" Text="!(loc.KojaInstallDirNote)" />
+        <Control Id="PerUserNote" Type="Text" X="20" Y="146" Width="330" Height="36" NoPrefix="yes" Text="!(loc.KojaInstallDirNote)" />
 
         <Control Id="DesktopShortcut" Type="CheckBox" X="20" Y="186" Width="330" Height="17" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="!(loc.KojaDesktopShortcut)" />
       </Dialog>

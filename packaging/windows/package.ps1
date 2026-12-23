@@ -145,7 +145,7 @@ function New-InstallerArt([string] $BannerOut, [string] $DialogOut) {
           $brush = New-Object System.Drawing.SolidBrush $muted
           $x = 22.0
           foreach ($ch in 'LAUNCHER'.ToCharArray()) {
-            $g.DrawString([string]$ch, $labelFont, $brush, $x, 94, [System.Drawing.StringFormat]::GenericTypographic)
+            $g.DrawString([string]$ch, $labelFont, $brush, $x, 101, [System.Drawing.StringFormat]::GenericTypographic)
             $x += $g.MeasureString([string]$ch, $labelFont, 100, [System.Drawing.StringFormat]::GenericTypographic).Width + 1.35
           }
           $brush.Dispose()
