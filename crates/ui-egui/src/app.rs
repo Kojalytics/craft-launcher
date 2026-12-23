@@ -113,6 +113,9 @@ pub struct LauncherUi {
     restart_requested: bool,
     /// This machine's license, once the backend has said (never on the web).
     pub(crate) license: Option<LicenseStatus>,
+    /// The last of those that lasts (licensed, trial, ended, none): what still holds while a key
+    /// is being checked and after it was refused.
+    pub(crate) standing: Option<LicenseStatus>,
     /// The key typed into Settings › License.
     pub(crate) license_key: String,
     /// News from Kojalytics's release feed, shown inline until dismissed.
@@ -199,6 +202,7 @@ impl LauncherUi {
             launcher_job: None,
             restart_requested: false,
             license: None,
+            standing: None,
             license_key: String::new(),
             announcements: Vec::new(),
             alerts: Vec::new(),
@@ -341,8 +345,11 @@ impl LauncherUi {
             self.backend.send(Command::CheckForUpdates { force: false });
         }
         // The backend says once when the trial ends; a launcher left running in the tray gets there by itself.
-        if matches!(self.license, Some(LicenseStatus::Trial { expires }) if now >= expires) {
-            self.license = Some(LicenseStatus::TrialEnded);
+        if matches!(self.standing, Some(LicenseStatus::Trial { expires }) if now >= expires) {
+            self.standing = Some(LicenseStatus::TrialEnded);
+            if matches!(self.license, Some(LicenseStatus::Trial { .. })) {
+                self.license = self.standing.clone();
+            }
             self.ask_for_key();
         }
         let mut changed = false;
@@ -411,7 +418,11 @@ impl LauncherUi {
                 if matches!(self.license, Some(LicenseStatus::StartingTrial)) && matches!(status, LicenseStatus::Trial { .. }) {
                     self.toast(ctx, tl!("Your free 3-day trial has started. Install the apps you want."), false);
                 }
-                let ended = status == LicenseStatus::TrialEnded && self.license != Some(LicenseStatus::TrialEnded);
+                let lasts = !matches!(status, LicenseStatus::Activating | LicenseStatus::StartingTrial | LicenseStatus::Failed(_));
+                let ended = status == LicenseStatus::TrialEnded && self.standing != Some(LicenseStatus::TrialEnded);
+                if lasts {
+                    self.standing = Some(status.clone());
+                }
                 self.license = Some(status);
                 if ended {
                     self.ask_for_key();
@@ -565,7 +576,7 @@ impl LauncherUi {
     /// Opens the settings, where the license key goes, unless another dialog is open or this
     /// computer has a license or a running trial.
     pub fn ask_for_key(&mut self) {
-        let locked = matches!(self.license, Some(LicenseStatus::TrialEnded | LicenseStatus::Unlicensed));
+        let locked = matches!(self.standing, Some(LicenseStatus::TrialEnded | LicenseStatus::Unlicensed));
         if self.caps.manage_apps && locked && self.dialog.is_none() {
             self.dialog = Some(Dialog::Settings);
         }

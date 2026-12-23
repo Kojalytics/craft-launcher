@@ -312,7 +312,7 @@ impl LauncherUi {
             }
             status => {
                 // The free trial first: what a new customer came for.
-                match &status {
+                match &self.standing {
                     Some(LicenseStatus::Trial { expires }) => {
                         let date = crate::views::date_text(*expires);
                         ui.label(RichText::new(fmt(tl!("Free trial: all apps until {date}."), &[("date", &date)])).strong());

@@ -1739,6 +1739,18 @@ fn a_key_bought_during_the_trial_is_entered_from_the_start_page_and_sent_with_en
 }
 
 #[test]
+fn a_refused_key_after_the_trial_offers_no_second_trial() {
+    let mut ev = events();
+    ev.extend([LicenseStatus::TrialEnded, LicenseStatus::Activating, LicenseStatus::Failed("This license key is not valid.".into())].map(Event::License));
+    let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Light, true, 1.0);
+    h.run_steps(8);
+    snapshot(&mut h, "trial-ended-key-refused");
+    h.get_by_label("This license key is not valid.");
+    assert!(h.query_by_label("Start free 3-day trial").is_none());
+    assert!(h.query_all_by_label("Your free trial on this computer has ended.").count() >= 1);
+}
+
+#[test]
 fn a_locked_apps_button_leads_to_the_key_field_and_a_license_ends_the_asking() {
     let (mut h, _) = licensed_as(LicenseStatus::Unlicensed);
     assert!(h.query_by_label(KEY_HINT).is_none(), "a first start shows the apps");

@@ -262,7 +262,7 @@ impl LauncherUi {
     /// Until this computer has a license: how the trial stands, and the way to the key field.
     fn license_row(&mut self, ui: &mut Ui) {
         let t = Tokens::get(ui.ctx());
-        let (text, color) = match &self.license {
+        let (text, color) = match &self.standing {
             Some(LicenseStatus::Trial { expires }) => {
                 (fmt(tl!("Free trial: all apps until {date}."), &[("date", &date_text(*expires))]), t.ink_strong)
             }
