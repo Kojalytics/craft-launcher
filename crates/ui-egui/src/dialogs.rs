@@ -335,15 +335,20 @@ impl LauncherUi {
                 ui.add_space(4.0);
                 let busy = status == Some(LicenseStatus::Activating);
                 ui.horizontal(|ui| {
-                    ui.add_enabled(
+                    let field = ui.add_enabled(
                         !busy,
                         egui::TextEdit::singleline(&mut self.license_key)
                             .id_salt("license_key")
                             .hint_text("KOJA-XXXXX-XXXXX-XXXXX-XXXXX")
-                            .desired_width(300.0),
+                            .desired_width(300.0)
+                            .min_size(egui::vec2(0.0, theme::CONTROL_H))
+                            .vertical_align(egui::Align::Center)
+                            .margin(egui::vec2(10.0, 0.0)),
                     );
+                    let entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                     let label = if busy { tl!("Activating…") } else { tl!("Activate") };
-                    if widgets::button(ui, label, Kind::Primary, 0.0).clicked() && !busy && !self.license_key.trim().is_empty() {
+                    let clicked = widgets::button(ui, label, Kind::Primary, 0.0).clicked();
+                    if (clicked || entered) && !busy && !self.license_key.trim().is_empty() {
                         self.send(Command::Activate { key: self.license_key.trim().to_string() });
                     }
                 });

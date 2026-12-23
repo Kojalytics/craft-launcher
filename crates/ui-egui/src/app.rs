@@ -340,6 +340,11 @@ impl LauncherUi {
         {
             self.backend.send(Command::CheckForUpdates { force: false });
         }
+        // The backend says once when the trial ends; a launcher left running in the tray gets there by itself.
+        if matches!(self.license, Some(LicenseStatus::Trial { expires }) if now >= expires) {
+            self.license = Some(LicenseStatus::TrialEnded);
+            self.ask_for_key();
+        }
         let mut changed = false;
         for event in self.backend.poll() {
             changed |= self.handle(ctx, event);
@@ -406,7 +411,11 @@ impl LauncherUi {
                 if matches!(self.license, Some(LicenseStatus::StartingTrial)) && matches!(status, LicenseStatus::Trial { .. }) {
                     self.toast(ctx, tl!("Your free 3-day trial has started. Install the apps you want."), false);
                 }
+                let ended = status == LicenseStatus::TrialEnded && self.license != Some(LicenseStatus::TrialEnded);
                 self.license = Some(status);
+                if ended {
+                    self.ask_for_key();
+                }
                 false
             }
             Event::Notices { announcements, alerts } => {
@@ -550,6 +559,15 @@ impl LauncherUi {
                 self.auto_update_attempted.insert((id, v));
                 self.send(Command::UpdateLauncher);
             }
+        }
+    }
+
+    /// Opens the settings, where the license key goes, unless another dialog is open or this
+    /// computer has a license or a running trial.
+    pub fn ask_for_key(&mut self) {
+        let locked = matches!(self.license, Some(LicenseStatus::TrialEnded | LicenseStatus::Unlicensed));
+        if self.caps.manage_apps && locked && self.dialog.is_none() {
+            self.dialog = Some(Dialog::Settings);
         }
     }
 

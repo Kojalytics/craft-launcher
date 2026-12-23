@@ -3,7 +3,7 @@
 
 use artcraft_launcher_core::details::AppDetails;
 use artcraft_launcher_core::platform::pick_asset;
-use artcraft_launcher_core::protocol::{Command, JobPhase};
+use artcraft_launcher_core::protocol::{Command, JobPhase, LicenseStatus};
 use artcraft_launcher_core::status::AppStatus;
 use artcraft_launcher_core::{AppGroup, SUITE, time};
 use egui::{Color32, CornerRadius, FontId, Rect, RichText, Sense, Stroke, Ui, vec2};
@@ -195,6 +195,7 @@ impl LauncherUi {
                 });
             ui.add_space(14.0);
         }
+        self.license_row(ui);
         self.announcements(ui);
         ui.horizontal(|ui| {
             let updates = self.count(Filter::Updates);
@@ -256,6 +257,36 @@ impl LauncherUi {
                 }
             });
         });
+    }
+
+    /// Until this computer has a license: how the trial stands, and the way to the key field.
+    fn license_row(&mut self, ui: &mut Ui) {
+        let t = Tokens::get(ui.ctx());
+        let (text, color) = match &self.license {
+            Some(LicenseStatus::Trial { expires }) => {
+                (fmt(tl!("Free trial: all apps until {date}."), &[("date", &date_text(*expires))]), t.ink_strong)
+            }
+            Some(LicenseStatus::TrialEnded) => (tl!("Your free trial on this computer has ended.").to_string(), t.bad),
+            Some(LicenseStatus::Unlicensed) => (tl!("Start the free trial or enter your license key to install apps.").to_string(), t.ink_strong),
+            _ => return,
+        };
+        if !self.caps.manage_apps {
+            return;
+        }
+        egui::Frame::new().fill(t.sunken).stroke(t.hairline()).inner_margin(egui::Margin::symmetric(14, 8)).show(ui, |ui| {
+            // `horizontal` keeps the row one control high; `with_layout` alone would take the page.
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if widgets::button(ui, tl!("Enter license key"), Kind::Primary, 0.0).clicked() {
+                        self.dialog = Some(Dialog::Settings);
+                    }
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        ui.add(egui::Label::new(RichText::new(text).family(theme::medium()).color(color)).truncate());
+                    });
+                });
+            });
+        });
+        ui.add_space(8.0);
     }
 
     /// News from Kojalytics's release feed (and app renames), until the user dismisses each.
