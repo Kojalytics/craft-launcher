@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Koja Office: one setup.exe (WiX v5 Burn bundle) that installs the Kojalytics Launcher and all 13
+  Koja Office: one setup.exe (WiX v5 Burn bundle) that installs the Kojalytics Launcher and all 14
   Koja apps from their published, signed MSIs. It exists for the Microsoft Store: Store policy
   10.1.5 lets a product offer further apps only through the Store, so a launcher that downloads the
   apps would be refused; one product that brings every app along is allowed. Once installed, the
@@ -26,7 +26,7 @@
       Version="$(var.Version)"
       UpgradeCode="96FA3537-2D71-4F25-BA16-2C77D6F0D333"
       IconSourceFile="$(var.IconPath)"
-      AboutUrl="https://www.kojalytics.com/koja-apps"
+      AboutUrl="https://www.kojalytics.com/"
       HelpUrl="https://www.kojalytics.com/support">
 
     <!-- The licence link opens the terms in the setup's language: kojalytics.com/agb in German,
@@ -49,11 +49,13 @@
     <!-- "Launch" on the last page opens the launcher (its per-user MSI's default folder). -->
     <Variable Name="LaunchTarget" Value="[LocalAppDataFolder]Programs\Kojalytics Launcher\artcraft-launcher.exe" />
 
+    <!-- The Ids are internal and keep the apps' folder names; what Windows shows comes from each MSI. -->
     <Chain>
       <MsiPackage Id="KojalyticsLauncher" SourceFile="$(var.MsiDir)\artcraft-launcher.msi" />
       <MsiPackage Id="WordKoja" SourceFile="$(var.MsiDir)\wordcraft.msi" />
       <MsiPackage Id="GridKoja" SourceFile="$(var.MsiDir)\gridcraft.msi" />
       <MsiPackage Id="DeckKoja" SourceFile="$(var.MsiDir)\deckcraft.msi" />
+      <MsiPackage Id="KojaMail" SourceFile="$(var.MsiDir)\mailcraft.msi" />
       <MsiPackage Id="PdfKoja" SourceFile="$(var.MsiDir)\pdfcraft.msi" />
       <MsiPackage Id="PhotoKoja" SourceFile="$(var.MsiDir)\photocraft.msi" />
       <MsiPackage Id="VectorKoja" SourceFile="$(var.MsiDir)\vectorcraft.msi" />
