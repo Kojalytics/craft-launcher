@@ -44,8 +44,10 @@
       Codepage="1252">
     <SummaryInformation Description="!(loc.KojaPackageDescription)" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
-         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
-    <MajorUpgrade AllowSameVersionUpgrades="yes"
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3).
+         IgnoreLanguage: up to 0.5.0 the MSI was German (1031). Without it an update to the English
+         one (every Windows but German) leaves the old version registered beside the new. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" IgnoreLanguage="yes"
         DowngradeErrorMessage="!(loc.KojaDowngradeError)" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
