@@ -1,0 +1,149 @@
+name: Kojalytics sign an app
+
+# Signs the Windows build of a Kojalytics app whose own repository has no signing secrets (Koja Mail),
+# started by hand (Actions › Kojalytics sign an app › Run workflow). It takes the unsigned build that
+# the app's repository made and tested on its main branch (artifact windows-x64 of a run there),
+# signs the programs with this repository's SSL.com secrets, packages the MSI again with the app's
+# own packaging script (package.ps1 -SkipBuild -NoRun), installs it on the runner, checks what
+# Windows registered and the signatures, and keeps the result as an artifact. It publishes nothing.
+# Without `sign` it does the same unsigned, as a free test. Signatures are paid per signed file.
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App repository of Kojalytics"
+        type: choice
+        options: [mailcraft]
+        default: mailcraft
+      run:
+        description: "Run in that repository whose windows-x64 artifact to sign"
+        type: string
+        required: true
+      sign:
+        description: "Sign (paid per signed file). Off: free test, stays unsigned"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kojalytics-sign-app
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    env:
+      REPO: Kojalytics/${{ inputs.app }}
+      RUN: ${{ inputs.run }}
+    steps:
+      - name: The build to sign
+        id: build
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGN: ${{ inputs.sign }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN" =~ ^[0-9]+$ ]] || { echo "::error::'$RUN' is not a run id"; exit 1; }
+          run=$(gh api "repos/$REPO/actions/runs/$RUN")
+          get() { jq -r "$1" <<<"$run"; }
+          sha=$(get .head_sha)
+          echo "$REPO run $RUN: $(get .name), $(get .event) on $(get .head_branch), $sha"
+          [ "$(get .head_repository.full_name)" = "$REPO" ] || { echo "::error::The run was not built from $REPO itself"; exit 1; }
+          # Only what is on main gets a signature.
+          if [ "$SIGN" = true ] && [ "$(get .head_branch)" != main ]; then echo "::error::The run was not built from main"; exit 1; fi
+          artifact=$(gh api "repos/$REPO/actions/runs/$RUN/artifacts" --jq '[.artifacts[] | select(.name == "windows-x64" and .expired == false)][0] // empty')
+          [ -n "$artifact" ] || { echo "::error::The run has no windows-x64 artifact"; exit 1; }
+          gh api "repos/$REPO/actions/artifacts/$(jq -r .id <<<"$artifact")/zip" > build.zip
+          echo "$(jq -r '.digest | sub("sha256:"; "")' <<<"$artifact")  build.zip" | sha256sum -c -
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Kojalytics/${{ inputs.app }}
+          ref: ${{ steps.build.outputs.sha }}
+          path: app
+          persist-credentials: false
+
+      - name: WiX
+        shell: pwsh
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          "$env:USERPROFILE\.dotnet\tools" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+          & "$env:USERPROFILE\.dotnet\tools\wix.exe" extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw "wix extension add failed" }
+
+      - name: Programs from the build
+        shell: pwsh
+        env:
+          APP: ${{ inputs.app }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Expand-Archive build.zip built
+          $zip = @(Get-ChildItem built -Filter '*-windows-x64-portable.zip')
+          if ($zip.Count -ne 1) { throw "expected one portable zip in the build, found $($zip.Count)" }
+          Expand-Archive $zip[0].FullName portable
+          $bin = New-Item -ItemType Directory -Force 'app/target/x86_64-pc-windows-msvc/release'
+          foreach ($name in "$env:APP.exe", "$env:APP-cli.exe") {
+            $exe = @(Get-ChildItem portable -Recurse -Filter $name)
+            if ($exe.Count -ne 1) { throw "expected one $name in the build, found $($exe.Count)" }
+            Copy-Item $exe[0].FullName $bin
+            Write-Output "$name $((Get-FileHash $exe[0].FullName).Hash) $($exe[0].VersionInfo.ProductName) $($exe[0].VersionInfo.ProductVersion)"
+          }
+
+      - name: Sign, package
+        shell: pwsh
+        working-directory: app
+        env:
+          ES_USERNAME: ${{ inputs.sign && secrets.ES_USERNAME || '' }}
+          ES_PASSWORD: ${{ inputs.sign && secrets.ES_PASSWORD || '' }}
+          CREDENTIAL_ID: ${{ inputs.sign && secrets.CREDENTIAL_ID || '' }}
+          ES_TOTP_SECRET: ${{ inputs.sign && secrets.ES_TOTP_SECRET || '' }}
+        run: ./packaging/windows/package.ps1 -Arch x64 -SkipBuild -NoRun
+
+      # As in the apps' kojalytics-windows.yml: what the Kojalytics Launcher relies on.
+      - name: Install test
+        shell: pwsh
+        working-directory: app
+        env:
+          APP: ${{ inputs.app }}
+          APP_NAME: ${{ inputs.app == 'mailcraft' && 'Koja Mail' || '' }}
+          EXPECT_SIGNED: ${{ inputs.sign && '1' || '' }}
+        run: |
+          $msi = Get-ChildItem dist/release -Filter '*-windows-x64.msi' | Select-Object -First 1
+          if (-not $msi) { throw 'no *-windows-x64.msi in dist/release' }
+          $p = Start-Process msiexec.exe -ArgumentList '/i', "`"$($msi.FullName)`"", '/qn', '/norestart', '/l*v', 'msi-install.log' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content msi-install.log -Tail 80; throw "msiexec /i failed with $($p.ExitCode)" }
+          $roots = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'
+          $ours = @($roots | ForEach-Object { Get-ChildItem $_ -ErrorAction SilentlyContinue } | Get-ItemProperty | Where-Object { $_.Publisher -eq 'Kojalytics' })
+          foreach ($e in $ours) { Write-Output "entry $($e.PSChildName): $($e.DisplayName)"; if ($e.DisplayName -ne $env:APP_NAME) { throw "entry $($e.PSChildName) is named '$($e.DisplayName)', not '$env:APP_NAME'" } }
+          $entry = $ours | Where-Object { $_.PSChildName -like '{*}' } | Select-Object -First 1
+          if (-not $entry) { throw 'no Windows Installer entry ({product code}) with Publisher "Kojalytics"' }
+          Write-Output "registered: $($entry.DisplayName) $($entry.DisplayVersion), publisher $($entry.Publisher), product $($entry.PSChildName)"
+          $dirs = @($entry.InstallLocation, (Join-Path $env:ProgramFiles $entry.DisplayName), (Join-Path $env:LOCALAPPDATA "Programs\$($entry.DisplayName)")) | Where-Object { $_ }
+          $dir = $dirs | Where-Object { Test-Path (Join-Path $_ "$env:APP.exe") } | Select-Object -First 1
+          if (-not $dir) { throw "$env:APP.exe not found in $($dirs -join ', ')" }
+          $info = (Get-Item (Join-Path $dir "$env:APP.exe")).VersionInfo
+          Write-Output "exe: company $($info.CompanyName), product $($info.ProductName) $($info.ProductVersion)"
+          if ($info.CompanyName -ne 'Kojalytics') { throw "exe CompanyName is '$($info.CompanyName)', not Kojalytics" }
+          foreach ($f in @($msi.FullName) + @(Get-ChildItem $dir -Filter '*.exe' | ForEach-Object FullName)) {
+            $sig = Get-AuthenticodeSignature $f
+            Write-Output "signature of $(Split-Path -Leaf $f): $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($env:EXPECT_SIGNED -eq '1' -and $sig.Status -ne 'Valid') { throw "$(Split-Path -Leaf $f) is not validly signed ($($sig.Status))" }
+          }
+          $p = Start-Process msiexec.exe -ArgumentList '/x', $entry.PSChildName, '/qn', '/norestart' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "msiexec /x failed with $($p.ExitCode)" }
+          Write-Output "$($msi.Name) sha256 $((Get-FileHash $msi.FullName).Hash.ToLower())"
+          Write-Output 'install, detect and uninstall: ok'
+
+      # Kept even when the install test fails: the signatures are paid by then.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ inputs.app }}-windows-x64-${{ inputs.sign && 'signed' || 'unsigned-test' }}
+          path: app/dist/release/*.msi
+          retention-days: 14
