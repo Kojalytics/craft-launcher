@@ -812,7 +812,10 @@ impl LauncherUi {
                 }
             }
             Primary::Update(v) => {
-                if widgets::button(ui, &fmt(tl!("Update to {v}"), &[("v", &v)]), Kind::Primary, main_w).clicked() {
+                let full = fmt(tl!("Update to {v}"), &[("v", &v)]);
+                // Where it doesn't fit (the table) just "Update", so the menu stays in view.
+                let label = if widgets::button_width(ui, &full, 0.0) > main_w.max(0.0) { tl!("Update") } else { full.as_str() };
+                if widgets::button(ui, label, Kind::Primary, main_w).on_hover_text(&full).clicked() {
                     self.install_app(&id);
                 }
             }
