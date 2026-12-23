@@ -3,7 +3,7 @@
   German texts for the setup wizard (WixUI's own strings come in German with -culture de-DE).
   package.ps1 builds a German MSI with them only to turn it into a language transform of the English
   one (artcraft-launcher.en-us.wxl), embedded as substorage 1031: German Windows shows these.
-  Both files must define the same strings.
+  Both files must define the same strings, except the WixUI ones at the end.
   The pages name the version being installed ([KojalyticsLauncherVersion] is the full version,
   pre-release tag included, set in artcraft-launcher.wxs) and say what the launcher is for.
 -->
@@ -28,4 +28,14 @@
   <String Id="KojaShortcutDescription" Value="Koja-Apps installieren und aktualisieren" />
   <String Id="KojaPackageDescription" Value="Kojalytics Launcher: Koja-Apps installieren und aktualisieren" />
   <String Id="KojaDowngradeError" Value="Eine neuere Version des Kojalytics Launchers ist bereits installiert." />
+  <!-- WixUI's own German says "Sie"; the pages a customer meets say "du" like the rest. -->
+  <String Id="VerifyReadyDlgInstallText" Value="Klicke auf Installieren, um zu starten, oder auf Zurück, um noch etwas zu ändern." />
+  <String Id="ProgressDlgTextInstalling" Value="[ProductName] wird installiert. Einen Moment bitte." />
+  <String Id="ProgressDlgTextUpdating" Value="[ProductName] wird aktualisiert. Einen Moment bitte." />
+  <String Id="ExitDialogDescription" Value="Klicke auf Fertig stellen, um den Assistenten zu schließen." />
+  <String Id="CancelDlgText" Value="Möchtest du die Installation von [ProductName] wirklich abbrechen?" />
+  <String Id="UserExitDescription1" Value="Die Installation von [ProductName] wurde abgebrochen. An deinem Computer wurde nichts geändert. Du kannst sie jederzeit neu starten." />
+  <String Id="UserExitDescription2" Value="Klicke auf Fertig stellen, um den Assistenten zu schließen." />
+  <String Id="FatalErrorDescription1" Value="Die Installation von [ProductName] wurde wegen eines Fehlers beendet. An deinem Computer wurde nichts geändert. Starte sie bitte noch einmal." />
+  <String Id="FatalErrorDescription2" Value="Klicke auf Fertig stellen, um den Assistenten zu schließen." />
 </WixLocalization>
