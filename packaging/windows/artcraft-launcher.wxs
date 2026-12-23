@@ -5,8 +5,12 @@
   Built by package.ps1:
 
     wix build artcraft-launcher.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
-      -culture de-DE -loc artcraft-launcher.de-de.wxl -d Version=1.2.3 -d DisplayVersion=1.2.3-rc.1
+      -culture en-US -loc artcraft-launcher.en-us.wxl -d ProductLanguage=1033 -d ProductCode={GUID}
+      -d Version=1.2.3 -d DisplayVersion=1.2.3-rc.1
       -d BinDir=... -d IconPath=... -d BannerBmp=... -d DialogBmp=... -o out.msi
+
+  once per language (de-DE: artcraft-launcher.de-de.wxl, ProductLanguage=1031, the same ProductCode).
+  The English MSI is the one shipped; the German one becomes a language transform stored inside it.
 
   Per-user install (no UAC prompt), by default into %LOCALAPPDATA%\Programs\Kojalytics Launcher, so
   the launcher can update itself without elevation, plus a Start Menu shortcut. The shortcut
@@ -15,11 +19,13 @@
 
   Double-clicked, it opens a setup wizard that names the version: Welcome; a folder page to pick
   where it goes, with a "Create a desktop shortcut" box; Ready; a progress page; and a Finish page
-  with a ticked "Kojalytics Launcher starten" box. The wizard speaks German (de-DE). There is no licence page (the code is MIT OR
-  Apache-2.0; nothing to accept). The install folder and the desktop-shortcut choice are recorded
-  under HKCU and reused by later versions, so an update (the launcher's own self-update runs this
-  with /passive, which skips the wizard) lands in the same folder and keeps the user's choice; the
-  launcher reads the recorded folder to know it was installed by this MSI.
+  with a ticked "Start Kojalytics Launcher" box. The wizard speaks English, and German on German
+  Windows (the embedded 1031 transform; texts in artcraft-launcher.*.wxl, so this file has none).
+  There is no licence page (the code is MIT OR Apache-2.0; nothing to accept). The install folder
+  and the desktop-shortcut choice are recorded under HKCU and reused by later versions, so an
+  update (the launcher's own self-update runs this with /passive, which skips the wizard) lands in
+  the same folder and keeps the user's choice; the launcher reads the recorded folder to know it
+  was installed by this MSI.
 
   Per-user packages can't use a file as a component's KeyPath (ICE38), so each component is
   keyed on an HKCU value, and the folders we create are removed on uninstall (ICE64).
@@ -30,16 +36,19 @@
       Name="Kojalytics Launcher"
       Manufacturer="Kojalytics"
       Version="$(var.Version)"
+      ProductCode="$(var.ProductCode)"
       UpgradeCode="A7905C5F-2A81-5085-9DE9-9806C3A02609"
       Scope="perUser"
       Compressed="yes"
-      Language="1031"
+      Language="$(var.ProductLanguage)"
       Codepage="1252">
-    <SummaryInformation Description="Kojalytics Launcher: Koja-Apps installieren und aktualisieren" Manufacturer="Kojalytics" />
+    <SummaryInformation Description="!(loc.KojaPackageDescription)" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
-         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
-    <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="Eine neuere Version des Kojalytics Launchers ist bereits installiert." />
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3).
+         IgnoreLanguage: up to 0.5.0 the MSI was German (1031). Without it an update to the English
+         one (every Windows but German) leaves the old version registered beside the new. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" IgnoreLanguage="yes"
+        DowngradeErrorMessage="!(loc.KojaDowngradeError)" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- MSI caches this icon using its Id as the filename; keep the .exe extension (ICE50). -->
@@ -119,7 +128,7 @@
           <Publish Property="_BrowseProperty" Value="[WIXUI_INSTALLDIR]" Order="1" />
           <Publish Event="SpawnDialog" Value="BrowseDlg" Order="2" />
         </Control>
-        <Control Id="PerUserNote" Type="Text" X="20" Y="146" Width="330" Height="24" NoPrefix="yes" Text="!(loc.KojaInstallDirNote)" />
+        <Control Id="PerUserNote" Type="Text" X="20" Y="146" Width="330" Height="36" NoPrefix="yes" Text="!(loc.KojaInstallDirNote)" />
 
         <Control Id="DesktopShortcut" Type="CheckBox" X="20" Y="186" Width="330" Height="17" Property="INSTALLDESKTOPSHORTCUT" CheckBoxValue="1" Text="!(loc.KojaDesktopShortcut)" />
       </Dialog>
@@ -129,12 +138,14 @@
     <WixVariable Id="WixUIDialogBmp" Value="$(var.DialogBmp)" />
 
     <!-- The full version (Version is numeric, so it drops a pre-release tag), shown on the wizard's
-         pages through artcraft-launcher.de-de.wxl. -->
+         pages through artcraft-launcher.*.wxl: as a property in the dialogs, as a WiX variable in
+         the Finish page's text (WixUI shows that property's value as it is, without resolving it). -->
     <Property Id="KojalyticsLauncherVersion" Value="$(var.DisplayVersion)" />
+    <WixVariable Id="KojaDisplayVersion" Value="$(var.DisplayVersion)" />
 
     <!-- Finish page: say where to find the launcher, and offer to start it (ticked by default). -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Der Kojalytics Launcher $(var.DisplayVersion) ist installiert. Du findest ihn jederzeit im Startmenü. Mit ihm installierst und aktualisierst du die Koja-Apps." />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Kojalytics Launcher starten" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="!(loc.KojaExitText)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.KojaLaunchCheckbox)" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#KojalyticsLauncherExe]" />
     <!-- Runs in the wizard's own process, so the launcher starts as the user. -->
@@ -156,7 +167,7 @@
 
       <Component Id="KojalyticsLauncherShortcut" Directory="ProgramMenuFolder" Guid="3D4C5922-93CE-59A8-AB6F-D6A4ECC63253">
         <Shortcut Id="StartMenuShortcut" Name="Kojalytics Launcher"
-            Description="Koja-Apps installieren und aktualisieren"
+            Description="!(loc.KojaShortcutDescription)"
             Target="[#KojalyticsLauncherExe]" WorkingDirectory="INSTALLFOLDER"
             Icon="KojalyticsLauncherIcon.exe" IconIndex="0">
           <ShortcutProperty Key="System.AppUserModel.ID" Value="com.kojalytics.artcraft-launcher" />
@@ -168,7 +179,7 @@
       <Component Id="KojalyticsLauncherDesktopShortcut" Directory="DesktopFolder" Guid="E00C2CF5-3DA8-52EC-A3A7-2BBB587DBD49"
           Condition="INSTALLDESKTOPSHORTCUT = &quot;1&quot;">
         <Shortcut Id="DesktopShortcut" Name="Kojalytics Launcher"
-            Description="Koja-Apps installieren und aktualisieren"
+            Description="!(loc.KojaShortcutDescription)"
             Target="[#KojalyticsLauncherExe]" WorkingDirectory="INSTALLFOLDER"
             Icon="KojalyticsLauncherIcon.exe" IconIndex="0">
           <ShortcutProperty Key="System.AppUserModel.ID" Value="com.kojalytics.artcraft-launcher" />

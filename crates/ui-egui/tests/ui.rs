@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 use artcraft_launcher_core::details::AppDetails;
 use artcraft_launcher_core::protocol::{
-    Backend, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LatestRelease, Origin, PausedDownload, Source,
+    Backend, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LatestRelease, LicenseStatus, Origin, PausedDownload, Source,
 };
 use artcraft_launcher_core::release::{Asset, Release};
 use artcraft_launcher_core::status::InstallSource;
@@ -1688,4 +1688,79 @@ fn an_occupied_folder_asks_before_replacing_it() {
     h.run_steps(2);
     assert_eq!(*sent.borrow(), [Command::Replace { app: "photocraft".into() }]);
     assert!(h.query_by_label("Replace").is_none());
+}
+
+const KEY_HINT: &str = "Enter the license key from your purchase at kojalytics.com.";
+
+/// The launcher after the backend has said how this computer is licensed.
+fn licensed_as(status: LicenseStatus) -> (Harness<'static, Option<LauncherUi>>, Rc<RefCell<Vec<Command>>>) {
+    let mut ev = events();
+    ev.push(Event::License(status));
+    let (mut h, sent) = harness_with(ev, ViewMode::Grid, egui::Theme::Light, true, 1.0);
+    h.run_steps(8);
+    (h, sent)
+}
+
+#[test]
+fn the_key_field_opens_by_itself_once_the_trial_has_ended() {
+    // Ended before this start, and while the launcher was running (the backend says it only once).
+    for status in [LicenseStatus::TrialEnded, LicenseStatus::Trial { expires: NOW - 1 }] {
+        let (mut h, _) = licensed_as(status);
+        snapshot(&mut h, "trial-ended");
+        h.get_by_label(KEY_HINT);
+        // Closed, the start page still says why the apps are locked and leads back.
+        h.get_by_label("Done").click();
+        h.run_steps(4);
+        assert!(h.query_by_label(KEY_HINT).is_none());
+        snapshot(&mut h, "trial-ended-start-page");
+        h.get_by_label("Your free trial on this computer has ended.");
+        assert!(h.get_by_label("Update to 0.5.0").rect().top() < 500.0, "the apps stay in view under the row");
+        h.get_by_label("Enter license key").click();
+        h.run_steps(4);
+        h.get_by_label(KEY_HINT);
+    }
+}
+
+#[test]
+fn a_key_bought_during_the_trial_is_entered_from_the_start_page_and_sent_with_enter() {
+    let (mut h, sent) = licensed_as(LicenseStatus::Trial { expires: NOW + 86_400 });
+    assert!(h.query_by_label(KEY_HINT).is_none(), "a running trial opens nothing by itself");
+    snapshot(&mut h, "trial-start-page");
+    h.get_by_label("Enter license key").click();
+    h.run_steps(4);
+    let field = h.get_all_by_role(egui::accesskit::Role::TextInput).find(|n| (n.rect().width() - 300.0).abs() < 1.0).expect("the key field");
+    field.click();
+    field.type_text("KOJA-AAAAA-BBBBB-CCCCC-DDDDD");
+    h.run_steps(2);
+    snapshot(&mut h, "trial-key-typed");
+    h.key_press(egui::Key::Enter);
+    h.run_steps(2);
+    assert!(sent.borrow().contains(&Command::Activate { key: "KOJA-AAAAA-BBBBB-CCCCC-DDDDD".into() }), "{:?}", sent.borrow());
+}
+
+#[test]
+fn a_refused_key_after_the_trial_offers_no_second_trial() {
+    let mut ev = events();
+    ev.extend([LicenseStatus::TrialEnded, LicenseStatus::Activating, LicenseStatus::Failed("This license key is not valid.".into())].map(Event::License));
+    let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Light, true, 1.0);
+    h.run_steps(8);
+    snapshot(&mut h, "trial-ended-key-refused");
+    h.get_by_label("This license key is not valid.");
+    assert!(h.query_by_label("Start free 3-day trial").is_none());
+    assert!(h.query_all_by_label("Your free trial on this computer has ended.").count() >= 1);
+}
+
+#[test]
+fn a_locked_apps_button_leads_to_the_key_field_and_a_license_ends_the_asking() {
+    let (mut h, _) = licensed_as(LicenseStatus::Unlicensed);
+    assert!(h.query_by_label(KEY_HINT).is_none(), "a first start shows the apps");
+    h.state_mut().as_mut().unwrap().ask_for_key();
+    h.run_steps(4);
+    h.get_by_label(KEY_HINT);
+
+    let (mut h, _) = licensed_as(LicenseStatus::Licensed { hint: "DDDDD".into() });
+    h.state_mut().as_mut().unwrap().ask_for_key();
+    h.run_steps(4);
+    assert!(h.query_by_label("Enter license key").is_none());
+    assert!(h.query_by_label("Remove license from this computer").is_none());
 }

@@ -539,6 +539,8 @@ impl Launcher {
             // A newer launcher is starting and takes over once this one has quit.
             requests.push(Request::Quit);
         } else if !starts.is_empty() {
+            // A locked app's button lands here: straight to the key field.
+            self.ui.ask_for_key();
             requests.push(Request::Show);
         }
         let actions = self.tray.as_ref().map(tray::Tray::actions).unwrap_or_default();
