@@ -115,7 +115,7 @@ fn main() -> ExitCode {
                     Ok(Box::new(Shell::new(cc, launcher, hidden)))
                 });
                 #[cfg(target_os = "macos")]
-                let result = macos::run(native_options(hidden), creator, move || front.came_forward());
+                let result = macos::run(hidden, native_options(hidden), creator, move || front.came_forward());
                 #[cfg(not(target_os = "macos"))]
                 let result = eframe::run_native(TITLE, native_options(hidden), creator);
                 result

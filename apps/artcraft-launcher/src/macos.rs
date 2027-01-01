@@ -14,14 +14,16 @@ use objc2_foundation::{NSPoint, NSString};
 use winit::application::ApplicationHandler;
 use winit::event::{DeviceEvent, DeviceId, StartCause, WindowEvent};
 use winit::event_loop::{ActiveEventLoop, EventLoop};
+use winit::platform::macos::EventLoopBuilderExtMacOS;
 use winit::platform::run_on_demand::EventLoopExtRunOnDemand;
 use winit::window::WindowId;
 
 /// Runs the app as `eframe::run_native` does, and calls `came_forward` each time it becomes the
 /// active app: its Dock icon was clicked, or it was opened once more. winit says nothing of that,
 /// and with its window put away the launcher would just sit there.
-pub fn run(options: eframe::NativeOptions, creator: eframe::AppCreator<'_>, came_forward: impl Fn()) -> Result<(), eframe::Error> {
-    let mut event_loop = EventLoop::<eframe::UserEvent>::with_user_event().build()?;
+pub fn run(hidden: bool, options: eframe::NativeOptions, creator: eframe::AppCreator<'_>, came_forward: impl Fn()) -> Result<(), eframe::Error> {
+    // Started with the computer, it stays in the background: winit would bring it forward.
+    let mut event_loop = EventLoop::<eframe::UserEvent>::with_user_event().with_activate_ignoring_other_apps(!hidden).build()?;
     let app = eframe::create_native(crate::TITLE, options, creator, &event_loop);
     event_loop.run_app_on_demand(&mut Watched { app, active: false, came_forward })?;
     Ok(())
