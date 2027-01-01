@@ -1,8 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=ArtCraft Launcher
+Name=Kojalytics Launcher
 GenericName=App Launcher
-Comment=Install, update and launch the Craft App Suite
+Comment=Install, update and open the Koja apps
+Comment[de]=Koja-Apps installieren, aktualisieren und öffnen
 Exec=artcraft-launcher
 TryExec=artcraft-launcher
 Icon=com.kojalytics.artcraft-launcher
@@ -10,4 +11,4 @@ Terminal=false
 StartupNotify=true
 StartupWMClass=artcraft-launcher
 Categories=Utility;PackageManager;
-Keywords=artcraft;craft;launcher;installer;updater;photocraft;filmcraft;apps;
+Keywords=koja;kojalytics;office;launcher;installer;updater;apps;

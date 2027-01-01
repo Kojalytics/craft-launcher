@@ -5,7 +5,7 @@
   Built by package.ps1:
 
     wix build artcraft-launcher.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
-      -culture en-US -loc artcraft-launcher.en-us.wxl -d ProductLanguage=1033 -d ProductCode={GUID}
+      -culture en-US -loc artcraft-launcher.en-us.wxl -d ProductLanguage=1033 -d Codepage=1252 -d ProductCode={GUID}
       -d Version=1.2.3 -d DisplayVersion=1.2.3-rc.1
       -d BinDir=... -d IconPath=... -d BannerBmp=... -d DialogBmp=... -o out.msi
 
@@ -41,8 +41,8 @@
       Scope="perUser"
       Compressed="yes"
       Language="$(var.ProductLanguage)"
-      Codepage="1252">
-    <SummaryInformation Description="!(loc.KojaPackageDescription)" Manufacturer="Kojalytics" />
+      Codepage="$(var.Codepage)">
+    <SummaryInformation Codepage="$(var.Codepage)" Description="!(loc.KojaPackageDescription)" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3).
          IgnoreLanguage: up to 0.5.0 the MSI was German (1031). Without it an update to the English

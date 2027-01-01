@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="ja-JP" Codepage="932" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion] へようこそ" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher は、14 の Koja アプリ(Koja Write、Koja Tables、Koja Present、Koja Mail、Koja PDF、Koja Photo、Koja Video、Koja Audio、Koja Layout、Koja Interface、Koja Vector、Koja RAW、Koja Motion、Koja CAD)をインストール、更新し、開きます。&#13;&#10;&#13;&#10;このユーザーだけにインストールされるため、管理者権限は必要ありません。続けるには「次へ」をクリックしてください。" />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}場所の選択" />
+  <String Id="InstallDirDlgDescription" Value="「次へ」をクリックするか、別のフォルダーを選んでください。" />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher は管理者権限なしで、このユーザーだけにインストールされます。書き込みできるフォルダーを選んでください(Program Files は不可)。更新も同じフォルダーに入ります。" />
+  <String Id="KojaDesktopShortcut" Value="デスクトップにショートカットを作成する" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}[ProductName] [KojalyticsLauncherVersion] のインストール準備完了" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: ウィザードが完了しました" />
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) をインストールしました。いつでもスタート メニューから開けます。Koja アプリのインストールと更新に使います。" />
+  <String Id="KojaLaunchCheckbox" Value="Kojalytics Launcher を起動する" />
+  <String Id="KojaShortcutDescription" Value="Koja アプリのインストールと更新" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: Koja アプリのインストールと更新" />
+  <String Id="KojaDowngradeError" Value="新しいバージョンの Kojalytics Launcher が既にインストールされています。" />
+</WixLocalization>

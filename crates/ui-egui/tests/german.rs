@@ -194,10 +194,8 @@ fn german_switches_persists_and_keeps_install_actions() {
         for label in ["Back to the start page", "Settings", "Check for updates"] {
             let rect = web.get_by_label(artcraft_launcher_ui_egui::i18n::t(label)).rect();
             assert!(rect.left() >= 0.0 && rect.right() <= width, "{width}: {label} {rect:?}");
-            for label in ["Koja Office"] {
-                if let Some(text) = web.query_by_label(label) {
-                    assert!(!rect.intersects(text.rect()), "{width}: {label} overlaps {rect:?}");
-                }
+            if let Some(text) = web.query_by_label("Koja Office") {
+                assert!(!rect.intersects(text.rect()), "{width}: Koja Office overlaps {rect:?}");
             }
         }
     }

@@ -3,7 +3,7 @@
   German texts for the setup wizard (WixUI's own strings come in German with -culture de-DE).
   package.ps1 builds a German MSI with them only to turn it into a language transform of the English
   one (artcraft-launcher.en-us.wxl), embedded as substorage 1031: German Windows shows these.
-  Both files must define the same strings, except the WixUI ones at the end.
+  All languages' files must define the same strings, except the WixUI ones at the end.
   The pages name the version being installed ([KojalyticsLauncherVersion] is the full version,
   pre-release tag included, set in artcraft-launcher.wxs) and say what the launcher is for.
 -->

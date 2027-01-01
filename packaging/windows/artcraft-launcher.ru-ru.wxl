@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Russian texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="ru-RU" Codepage="1251" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Вас приветствует [ProductName] [KojalyticsLauncherVersion]" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher устанавливает, обновляет и открывает 14 приложений Koja: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion и Koja&#160;CAD.&#13;&#10;&#13;&#10;Установка только для вас, права администратора не нужны. Нажмите «Далее», чтобы продолжить." />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Выберите папку" />
+  <String Id="InstallDirDlgDescription" Value="Нажмите «Далее» или выберите другую папку." />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher устанавливается только для вас, без прав администратора. Поэтому выберите папку, в которую можно записывать (не Program Files). Обновления попадают в ту же папку." />
+  <String Id="KojaDesktopShortcut" Value="Создать ярлык на рабочем столе" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Всё готово к установке [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: работа мастера завершена" />
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) установлен. Вы всегда найдёте его в меню «Пуск». С его помощью устанавливаются и обновляются приложения Koja." />
+  <String Id="KojaLaunchCheckbox" Value="Запустить Kojalytics Launcher" />
+  <String Id="KojaShortcutDescription" Value="Установка и обновление приложений Koja" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: установка и обновление приложений Koja" />
+  <String Id="KojaDowngradeError" Value="Более новая версия Kojalytics Launcher уже установлена." />
+</WixLocalization>

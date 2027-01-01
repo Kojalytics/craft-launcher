@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Czech texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="cs-CZ" Codepage="1250" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Vítá vás [ProductName] [KojalyticsLauncherVersion]" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher instaluje, aktualizuje a otevírá 14 aplikací Koja: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion a Koja&#160;CAD.&#13;&#10;&#13;&#10;Nainstaluje se jen pro vás, práva správce nepotřebujete. Pokračujte tlačítkem Další." />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Zvolte umístění" />
+  <String Id="InstallDirDlgDescription" Value="Klikněte na Další, nebo zvolte jinou složku." />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher se instaluje jen pro vás, bez práv správce. Zvolte proto složku, do které můžete zapisovat (ne Program Files). Aktualizace se ukládají do stejné složky." />
+  <String Id="KojaDesktopShortcut" Value="Vytvořit zástupce na ploše" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Vše je připraveno k instalaci: [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: průvodce dokončen" />
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) je nainstalovaný. Kdykoli ho najdete v nabídce Start. Slouží k instalaci a aktualizaci aplikací Koja." />
+  <String Id="KojaLaunchCheckbox" Value="Spustit Kojalytics Launcher" />
+  <String Id="KojaShortcutDescription" Value="Instalace a aktualizace aplikací Koja" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: instalace a aktualizace aplikací Koja" />
+  <String Id="KojaDowngradeError" Value="Novější verze aplikace Kojalytics Launcher je už nainstalovaná." />
+</WixLocalization>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="fr-FR" Codepage="1252" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Bienvenue dans [ProductName] [KojalyticsLauncherVersion]" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher installe, met à jour et ouvre les 14 applications Koja&#160;: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion et Koja&#160;CAD.&#13;&#10;&#13;&#10;L’installation ne concerne que votre compte, aucun droit d’administrateur n’est nécessaire. Cliquez sur Suivant pour continuer." />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Choisir l’emplacement" />
+  <String Id="InstallDirDlgDescription" Value="Cliquez sur Suivant ou choisissez un autre dossier." />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher est installé pour vous seul, sans droits d’administrateur. Choisissez donc un dossier où vous pouvez écrire (pas Program Files). Les mises à jour vont dans le même dossier." />
+  <String Id="KojaDesktopShortcut" Value="Créer un raccourci sur le Bureau" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Prêt à installer [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]&#160;: assistant terminé" />
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) est installé. Vous le trouverez à tout moment dans le menu Démarrer. Il sert à installer et à mettre à jour les applications Koja." />
+  <String Id="KojaLaunchCheckbox" Value="Démarrer Kojalytics Launcher" />
+  <String Id="KojaShortcutDescription" Value="Installer et mettre à jour les applications Koja" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher : installer et mettre à jour les applications Koja" />
+  <String Id="KojaDowngradeError" Value="Une version plus récente de Kojalytics Launcher est déjà installée." />
+</WixLocalization>

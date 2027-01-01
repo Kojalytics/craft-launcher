@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="zh-CN" Codepage="936" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}欢迎使用 [ProductName] [KojalyticsLauncherVersion]" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher 用于安装、更新和打开 14 款 Koja 应用：Koja Write、Koja Tables、Koja Present、Koja Mail、Koja PDF、Koja Photo、Koja Video、Koja Audio、Koja Layout、Koja Interface、Koja Vector、Koja RAW、Koja Motion和Koja CAD。&#13;&#10;&#13;&#10;仅为你安装，无需管理员权限。单击“下一步”继续。" />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}选择位置" />
+  <String Id="InstallDirDlgDescription" Value="单击“下一步”，或选择其他文件夹。" />
+  <String Id="KojaInstallDirNote" Value="Kojalytics Launcher 仅为你安装，无需管理员权限，因此请选择你可以写入的文件夹（不要选 Program Files）。更新也会安装到同一文件夹。" />
+  <String Id="KojaDesktopShortcut" Value="创建桌面快捷方式" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}准备安装 [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]：向导已完成" />
+  <String Id="KojaExitText" Value="Kojalytics Launcher !(wix.KojaDisplayVersion) 已安装。你随时可以在“开始”菜单中找到它，用它安装和更新 Koja 应用。" />
+  <String Id="KojaLaunchCheckbox" Value="启动 Kojalytics Launcher" />
+  <String Id="KojaShortcutDescription" Value="安装和更新 Koja 应用" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher：安装和更新 Koja 应用" />
+  <String Id="KojaDowngradeError" Value="已安装更新版本的 Kojalytics Launcher。" />
+</WixLocalization>

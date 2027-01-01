@@ -175,15 +175,24 @@ New-InstallerArt $Banner $Dialog
 
 $Msi = Join-Path $Dist "$Pkg-$Version-windows-$Arch.msi"
 & (Join-Path $PSScriptRoot 'check-icons.ps1')
-# One MSI that speaks English, and German on German Windows. The first culture is the MSI itself;
+# One MSI that speaks the launcher's eleven languages. The first culture is the MSI itself;
 # every further one is built only to become a language transform, stored inside the MSI as the
-# substorage named by its LCID, with all LCIDs in the Template summary property (x64;1033,1031).
+# substorage named by its LCID, with all LCIDs in the Template summary property (x64;1033,1031,...).
 # Windows Installer then applies the transform matching the user's Windows language by itself
 # (embedded language transforms: undocumented, long relied on); every other language gets English.
 # The texts live in artcraft-launcher.<culture>.wxl.
 $Cultures = @(
-  @{ Culture = 'en-US'; Lcid = 1033 },
-  @{ Culture = 'de-DE'; Lcid = 1031 }
+  @{ Culture = 'en-US'; Lcid = 1033; Codepage = 1252 },
+  @{ Culture = 'de-DE'; Lcid = 1031; Codepage = 1252 },
+  @{ Culture = 'fr-FR'; Lcid = 1036; Codepage = 1252 },
+  @{ Culture = 'es-ES'; Lcid = 3082; Codepage = 1252 },
+  @{ Culture = 'pt-BR'; Lcid = 1046; Codepage = 1252 },
+  @{ Culture = 'cs-CZ'; Lcid = 1029; Codepage = 1250 },
+  @{ Culture = 'pl-PL'; Lcid = 1045; Codepage = 1250 },
+  @{ Culture = 'hu-HU'; Lcid = 1038; Codepage = 1250 },
+  @{ Culture = 'ru-RU'; Lcid = 1049; Codepage = 1251 },
+  @{ Culture = 'ja-JP'; Lcid = 1041; Codepage = 932 },
+  @{ Culture = 'zh-CN'; Lcid = 2052; Codepage = 936 }
 )
 # All builds share one product code, so a transform changes texts and ProductLanguage only. A new
 # one per package run, like ProductCode="*": every build is a major upgrade of the one before.
@@ -196,7 +205,7 @@ foreach ($c in $Cultures) {
     wix build (Join-Path $PSScriptRoot "$Pkg.wxs") -arch $Arch `
       -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
       -culture $c.Culture -loc (Join-Path $PSScriptRoot "$Pkg.$($c.Culture.ToLowerInvariant()).wxl") `
-      -d "ProductCode=$ProductCode" -d "ProductLanguage=$($c.Lcid)" `
+      -d "ProductCode=$ProductCode" -d "ProductLanguage=$($c.Lcid)" -d "Codepage=$($c.Codepage)" `
       -d "Version=$MsiVersion" -d "DisplayVersion=$Version" -d "BinDir=$Stage" -d "IconPath=$(Join-Path $Root "assets\app-icon\$Pkg.ico")" `
       -d "BannerBmp=$Banner" -d "DialogBmp=$Dialog" `
       -o $c.Msi

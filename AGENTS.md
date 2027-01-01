@@ -6,10 +6,13 @@ CADCraft, SoundCraft, FigCraft). It is written in **Rust only** (no JavaScript o
 app is native egui/eframe, and the web build is the same Rust compiled to WebAssembly (trunk +
 wasm-bindgen). **No Tauri, Electron or webview shells**, ever.
 
-The product name is always **ArtCraft Launcher** in user-facing text: UI, window titles, About,
-tray menu, notifications, installers, release names, docs prose. The suite is the **Craft App
-Suite**. Machine names stay lowercase: crates and binaries (`artcraft-launcher`,
-`artcraft-launcher-*`), file names, and the app id `ai.storyteller.artcraft-launcher`. Note the
+This is the Kojalytics edition. The product name is always **Kojalytics Launcher** in user-facing
+text: UI, window titles, About, tray menu, notifications, installers, release names. The suite is
+**Koja Office**, and each app carries its Koja name (`CraftApp::name`); no other product's name may
+show. Machine names stay lowercase: crates and binaries (`artcraft-launcher`,
+`artcraft-launcher-*`), file names, and the app id `com.kojalytics.artcraft-launcher`. It shares no
+port, registry key, folder or start-up entry with the launcher it was made from, so both can be
+installed side by side (`crates/native/src/single_instance.rs`). Note the
 GitHub repo is `storytold/craft-launcher`, while every file and package is `artcraft-launcher-*`.
 
 Standards and learnings shared across the Craft apps live in `../craftrules` (read its
@@ -30,8 +33,9 @@ apps/
 xtask/                                  cargo xtask ci | wasm | version | ico
 packaging/                              macOS, Windows, Linux, FreeBSD and web packaging scripts
 assets/app-icon/                        the launcher's own icon (master SVG, renders, tray icons)
-assets/app-icons/                       the Craft apps' icons, copied from each app's repo
-assets/fonts/                           Archivo, Inter, Geist Mono (OFL-1.1): getartcraft.com's faces
+assets/app-icons/                       the Koja apps' icons, as on kojalytics.com
+assets/icons/                           the interface's line icons
+assets/fonts/                           Archivo, Inter, Geist Mono (OFL-1.1)
 ```
 
 Layering: `core` depends on no other workspace crate and must build for `wasm32-unknown-unknown`.
@@ -75,10 +79,19 @@ settings file must produce an error the user can act on, never a panic. Shared s
 
 ### Look and feel
 
-The UI matches the apps page on getartcraft.com (`artcraft-website-next` in `artcraft-services`):
-hard square corners, 1 px hairlines instead of shadows, Archivo (620, 118 % width) for headings
-and app names, Inter for body text, upper-case Geist Mono labels and buttons, and the site's
-colour tokens by name (`theme::Tokens`). Build new UI from `widgets.rs`; never hard-code a colour.
+The Koja look: white or near-black pages, soft round surfaces, one violet, Archivo throughout, and
+the slanted stroke of the K on tiles and progress bars. Colours are tokens (`theme::Tokens`); never
+hard-code one. Build new UI from `widgets.rs`, and shapes egui doesn't have from `paint.rs`.
+
+- **Start page** (`start.rs`): a big tile per office app, a row of icons for the rest, a dark bar for
+  installs and updates. **List, header, menus**: `views.rs`.
+- **Blitz** (`blitz.rs`): the quick launcher, a window of its own that a click on the tray or menu-bar
+  icon opens. The shell places, shows and hides it (`apps/artcraft-launcher/src/quick.rs`).
+- **macOS only** (`apps/artcraft-launcher/src/macos.rs`): the window buttons in the header, the app
+  menu in the launcher's language, and the Dock icon bringing a put-away window back.
+
+`cargo test -p artcraft-launcher-ui-egui --test looks` draws every page; with
+`ARTCRAFT_LAUNCHER_SNAPSHOTS=<folder>` it saves the pictures.
 
 Animations follow the OS: with Windows' "Animation effects" off, macOS' "Reduce motion" on, a Linux
 desktop's animations off or a browser's `prefers-reduced-motion`, nothing fades, wipes or glides
@@ -92,26 +105,25 @@ Every user-facing string goes through `crates/ui-egui/src/i18n` (`tl!("…")` fo
 for `{placeholders}`, `tn` for counts). English in the code is the lookup key; adding a string
 means adding its row to every catalog marked `complete_menus` (the `*.tsv` files in
 `crates/ui-egui/src/i18n/`), which the i18n tests check. Translate clean-room from the meaning of
-the English text, never through another catalog. Product and app names (ArtCraft Launcher, Craft
-App Suite, PhotoCraft…) stay in English.
+the English text, never through another catalog. Product and app names (Kojalytics Launcher, Koja
+Office, Koja Photo…) stay as they are. The launcher starts in the computer's own language; the
+Windows setup wizard has the same languages (`packaging/windows/artcraft-launcher.*.wxl`).
 A CJK language is drawn with the system's own CJK font (`crates/ui-egui/src/cjk_font.rs`, desktop
 only; English where there is none): never bundle a CJK font, they are 10 MB and more.
 
 ### Other rules
 
 1. **Assets need attribution.** Every bundled asset gets a row in `ATTRIBUTION.md` (path, title,
-   author, source, license) in the same change. The ArtCraft name, logo and "A" mark in
-   `docs/brand/` (the header logo and the tray icon) are trademarks, **not MIT/Apache**
-   (`docs/brand/LICENSE-brand.txt`): use them exactly as supplied, never redraw or recolor them.
-2. **Icons are generated.** The app icon and the tray icon are the supplied ArtCraft "A" mark from
-   `docs/brand/` (a trademark, not MIT/Apache); never edit the renders by hand. Run `packaging/icons.sh` (needs `resvg`; runs on any OS) and commit the outputs.
-   `assets/app-icons/` is copied verbatim from each app's repo (`assets/app-icon/hicolor/128x128/apps/ai.storyteller.<app>.png`);
-   refresh it from there, never redraw.
+   author, source, license) in the same change. The Kojalytics name, logo and "K" mark in
+   `docs/brand/` are trademarks, **not MIT/Apache**: use them exactly as supplied.
+2. **Icons are generated.** The app icon and the tray icon are the Kojalytics "K" mark from
+   `docs/brand/`; never edit the renders by hand. Run `packaging/icons.sh` (needs `resvg`; runs on any OS) and commit the outputs.
+   `assets/app-icons/` holds kojalytics.com's icon of each app; refresh it from there, never redraw.
 3. **Never break wasm.** `cargo xtask wasm` must pass. File-system, process and OS code is
    `cfg(not(target_arch = "wasm32"))`.
 4. **Tests are the gate.** Release parsing and asset picking in `core` get unit tests with real
    GitHub release JSON fixtures (small, committed under `crates/core/tests/fixtures/`).
-5. When fetching anything, use a generic `ArtCraft-Launcher/<version>` User-Agent and never put
+5. When fetching anything, use a generic User-Agent with the launcher's name and version and never put
    a person's name, email or other personal details in requests.
 
 ## 3. Before you finish a task

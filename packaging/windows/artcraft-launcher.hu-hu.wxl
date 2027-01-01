@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hungarian texts for the setup wizard: see artcraft-launcher.de-de.wxl. -->
+<WixLocalization Culture="hu-HU" Codepage="1250" xmlns="http://wixtoolset.org/schemas/v4/wxl">
+  <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Üdvözli a [ProductName] [KojalyticsLauncherVersion]" />
+  <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
+  <String Id="WelcomeDlgDescription" Value="A Kojalytics Launcher telepíti, frissíti és megnyitja a 14 Koja alkalmazást: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion és Koja&#160;CAD.&#13;&#10;&#13;&#10;Csak az Ön számára települ, rendszergazdai jog nem szükséges. A folytatáshoz kattintson a Tovább gombra." />
+  <String Id="InstallDirDlgTitle" Value="{\WixUI_Font_Title}Hely kiválasztása" />
+  <String Id="InstallDirDlgDescription" Value="Kattintson a Tovább gombra, vagy válasszon másik mappát." />
+  <String Id="KojaInstallDirNote" Value="A Kojalytics Launcher csak az Ön számára települ, rendszergazdai jog nélkül. Ezért olyan mappát válasszon, amelybe írhat (ne a Program Files mappát). A frissítések ugyanide kerülnek." />
+  <String Id="KojaDesktopShortcut" Value="Parancsikon létrehozása az asztalon" />
+  <String Id="VerifyReadyDlgInstallTitle" Value="{\WixUI_Font_Title}Telepítésre kész: [ProductName] [KojalyticsLauncherVersion]" />
+  <String Id="ExitDialogTitle" Value="{\WixUI_Font_Bigger}[ProductName] [KojalyticsLauncherVersion]: a varázsló befejeződött" />
+  <String Id="KojaExitText" Value="A Kojalytics Launcher !(wix.KojaDisplayVersion) telepítve van. Bármikor megtalálja a Start menüben. Ezzel telepítheti és frissítheti a Koja alkalmazásokat." />
+  <String Id="KojaLaunchCheckbox" Value="A Kojalytics Launcher indítása" />
+  <String Id="KojaShortcutDescription" Value="Koja alkalmazások telepítése és frissítése" />
+  <String Id="KojaPackageDescription" Value="Kojalytics Launcher: Koja alkalmazások telepítése és frissítése" />
+  <String Id="KojaDowngradeError" Value="A Kojalytics Launcher újabb verziója már telepítve van." />
+</WixLocalization>

@@ -1567,9 +1567,7 @@ fn the_rate_limit_notice_never_runs_under_the_footer_links() {
         assert!(notice.width() >= 120.0 && notice.right() <= width, "{width}: notice {notice:?}");
         // Everything on the footer's right: the Website link and (when there's room) the platform.
         let mut right = Vec::new();
-        for label in ["Website"] {
-            right.extend(h.query_all_by_label(label).map(|n| n.rect()).filter(|r| (r.center().y - notice.center().y).abs() < 12.0));
-        }
+        right.extend(h.query_all_by_label("Website").map(|n| n.rect()).filter(|r| (r.center().y - notice.center().y).abs() < 12.0));
         assert_eq!(right.len(), 1, "{width}: {right:?}");
         let platform = h.query_by_label_contains("Installing for").map(|n| n.rect());
         // With only the Website link on the right, the platform label has room from 720 pt up.

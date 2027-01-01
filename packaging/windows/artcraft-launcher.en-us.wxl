@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   English texts for the setup wizard (WixUI's own strings come in English with -culture en-US).
-  English is the MSI's base language; artcraft-launcher.de-de.wxl holds the same strings in German,
-  which package.ps1 embeds as a language transform. Both files must define the same strings.
+  English is the MSI's base language; the other artcraft-launcher.*.wxl hold the same strings in the
+  launcher's other languages, which package.ps1 embeds as language transforms. All files must define
+  the same strings.
   The pages name the version being installed ([KojalyticsLauncherVersion] is the full version,
   pre-release tag included, set in artcraft-launcher.wxs) and say what the launcher is for.
 -->
@@ -10,7 +11,7 @@
   <String Id="WelcomeDlgTitle" Value="{\WixUI_Font_Bigger}Welcome to [ProductName] [KojalyticsLauncherVersion]" />
   <!-- The welcome page names every app as kojalytics.com does ("Koja" + word, kept on one line by
        non-breaking spaces). That takes 8 lines of the stock 6, so the text box is taller: 110
-       instead of 60 units, still well above the buttons' line (y 234). Same in both languages. -->
+       instead of 60 units, still well above the buttons' line (y 234). Same in all languages. -->
   <UI Dialog="WelcomeDlg" Control="Description" Height="110" />
   <String Id="WelcomeDlgDescription" Value="Kojalytics Launcher installs, updates and opens the 14 Koja apps: Koja&#160;Write, Koja&#160;Tables, Koja&#160;Present, Koja&#160;Mail, Koja&#160;PDF, Koja&#160;Photo, Koja&#160;Video, Koja&#160;Audio, Koja&#160;Layout, Koja&#160;Interface, Koja&#160;Vector, Koja&#160;RAW, Koja&#160;Motion and Koja&#160;CAD.&#13;&#10;&#13;&#10;It is installed for you only, so you don't need administrator rights. Click Next to continue." />
   <!-- The folder page (KojaInstallDirDlg). -->
