@@ -1,4 +1,4 @@
-//! Bundled images: each Craft App's icon and the launcher's own.
+//! Bundled images: each app's icon and the launcher's own.
 
 use egui::ImageSource;
 
@@ -21,6 +21,15 @@ pub fn app(id: &str) -> Option<ImageSource<'static>> {
         "mailcraft" => egui::include_image!("../../../assets/app-icons/mailcraft.png"),
         _ => return None,
     })
+}
+
+/// Starts decoding the app icons, so they are ready when the first window draws them.
+pub fn warm(ctx: &egui::Context) {
+    for app in &artcraft_launcher_core::SUITE {
+        if let Some(source) = self::app(app.id) {
+            let _ = egui::Image::new(source).load_for_size(ctx, egui::Vec2::splat(256.0));
+        }
+    }
 }
 
 /// The launcher's line symbols (`assets/icons`), white for tinting.

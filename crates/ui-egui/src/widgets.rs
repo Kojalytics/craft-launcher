@@ -135,8 +135,7 @@ pub fn focus_ring(ui: &Ui, resp: &Response, radius: CornerRadius) {
 }
 
 /// A search field with its symbol, as wide as `rect`. Returns the text field's response.
-pub fn search_field(ui: &mut Ui, rect: Rect, text: &mut String, font_size: f32, radius: CornerRadius) -> Response {
-    let t = Tokens::get(ui.ctx());
+pub fn search_field(ui: &mut Ui, rect: Rect, text: &mut String, font_size: f32, radius: CornerRadius, t: &Tokens) -> Response {
     ui.painter().rect_filled(rect, radius, t.sunken);
     let symbol = font_size * 1.2;
     let pad = (rect.height() - symbol) / 2.0;
@@ -144,7 +143,7 @@ pub fn search_field(ui: &mut Ui, rect: Rect, text: &mut String, font_size: f32, 
     let field = rect.with_min_x(rect.left() + symbol + 1.7 * pad).with_max_x(rect.right() - pad);
     let edit = egui::TextEdit::singleline(text)
         .id_salt("search")
-        .hint_text(RichText::new(tl!("Search apps")).color(t.faint))
+        .hint_text(RichText::new(tl!("Search apps")).size(font_size).family(theme::medium()).color(t.faint))
         .font(egui::FontId::new(font_size, theme::medium()))
         .frame(egui::Frame::NONE)
         .margin(egui::Margin::ZERO)

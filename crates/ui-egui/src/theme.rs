@@ -213,9 +213,11 @@ pub fn backdrop_ink(alpha: u8) -> Color32 {
     Color32::from_white_alpha(alpha)
 }
 
-fn visuals(t: &Tokens) -> Visuals {
+pub(crate) fn visuals(t: &Tokens) -> Visuals {
     let mut v = if t.dark { Visuals::dark() } else { Visuals::light() };
     v.panel_fill = t.bg;
+    // The pictures are in the program and there within a frame or two: no spinner flashes up.
+    v.image_loading_spinners = false;
     v.window_fill = t.bg;
     v.extreme_bg_color = t.sunken;
     v.text_edit_bg_color = Some(t.sunken);

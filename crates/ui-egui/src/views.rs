@@ -85,7 +85,7 @@ impl LauncherUi {
         let view = place(HEADER_CONTROL);
         // The K mark, then the product's name where the search leaves it room.
         let mark = vec2(26.0, 27.0);
-        let name = widgets::line(ui, "Koja Office", 17.0, theme::semibold(), -0.25, t.ink_strong, f32::INFINITY);
+        let name = widgets::line(ui, crate::app::SUITE_NAME, 17.0, theme::semibold(), -0.25, t.ink_strong, f32::INFINITY);
         let free = view.left() - 12.0 - left;
         let brand_w = mark.x + 12.0 + name.size().x + 20.0;
         let search_w = (free - brand_w).min(330.0);
@@ -105,7 +105,7 @@ impl LauncherUi {
         if icon_button(ui, view, icon, tip) {
             self.settings.view = other;
         }
-        let field = widgets::search_field(ui, search, &mut self.search, 15.0, theme::R_CONTROL);
+        let field = widgets::search_field(ui, search, &mut self.search, 15.0, theme::R_CONTROL, &t);
         self.search_entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && self.settings.view == ViewMode::Grid;
 
         let at = Rect::from_min_size(pos2(left, rect.center().y - mark.y / 2.0), mark);
@@ -117,7 +117,7 @@ impl LauncherUi {
             widgets::paint_left(ui, text, name, t.ink_strong);
         }
         let brand = ui.interact(brand, ui.id().with("brand"), Sense::hover());
-        brand.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, "Koja Office"));
+        brand.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, crate::app::SUITE_NAME));
     }
 
     /// What the user should know before anything else: a new launcher, the license, the news.

@@ -98,6 +98,12 @@ impl Dialog {
 }
 
 pub struct LauncherUi {
+    /// The quick launcher in the tray (`blitz`).
+    pub(crate) blitz: crate::blitz::Blitz,
+    /// When an app was last opened from it (Unix seconds).
+    pub(crate) blitz_opened: Option<i64>,
+    /// That app didn't open: the main window has to say so.
+    pub(crate) blitz_failed: bool,
     pub(crate) backend: Box<dyn Backend>,
     pub settings: Settings,
     pub(crate) entries: Vec<AppEntry>,
@@ -171,6 +177,12 @@ pub(crate) fn effective_lang(pref: &str) -> crate::i18n::Lang {
     if lang.needs_cjk_font() && !theme::cjk_font_available(lang) { crate::i18n::Lang::EN } else { lang }
 }
 
+/// The suite's name, as buyers know it.
+pub(crate) const SUITE_NAME: &str = "Koja Office";
+
+/// How long after a click in the quick launcher an error is about that click, in seconds.
+const BLITZ_ANSWERS_FOR: i64 = 15;
+
 /// How often to look again at what's installed, to notice apps installed or removed outside
 /// the launcher. A detection pass lists packages and reads a few files: cheap, but not free.
 const RESCAN_EVERY: i64 = 5 * 60;
@@ -191,9 +203,13 @@ impl LauncherUi {
         let cjk_font = lang.needs_cjk_font().then_some(lang);
         theme::install_fonts(ctx, cjk_font);
         egui_extras::install_image_loaders(ctx);
+        crate::icons::warm(ctx);
         let caps = backend.capabilities();
         let platform = backend.platform();
         Self {
+            blitz: crate::blitz::Blitz::default(),
+            blitz_opened: None,
+            blitz_failed: false,
             backend,
             settings,
             entries: SUITE.iter().map(AppEntry::new).collect(),
@@ -240,6 +256,7 @@ impl LauncherUi {
     pub fn attach(&mut self, ctx: &egui::Context) {
         theme::install_fonts(ctx, self.cjk_font);
         egui_extras::install_image_loaders(ctx);
+        crate::icons::warm(ctx);
         self.fonts_ready = false;
         self.applied_theme = None;
         self.applied_motion = None;
@@ -281,6 +298,10 @@ impl LauncherUi {
     }
 
     pub(crate) fn toast(&mut self, ctx: &egui::Context, text: impl Into<String>, error: bool) {
+        if error && self.blitz_opened.is_some_and(|at| self.backend.now() - at < BLITZ_ANSWERS_FOR) {
+            self.blitz_opened = None;
+            self.blitz_failed = true;
+        }
         let now = ctx.input(|i| i.time);
         self.toasts.push(Toast { text: text.into(), error, until: now + if error { 8.0 } else { 4.5 } });
         if self.toasts.len() > 4 {
@@ -374,6 +395,7 @@ impl LauncherUi {
             self.restart_requested = false;
             host.quit();
         }
+        self.refresh_blitz(ctx);
         // Wake up now and then for scheduled checks, even in the tray.
         ctx.request_repaint_after(Duration::from_secs(60));
     }
@@ -589,18 +611,22 @@ impl LauncherUi {
         }
     }
 
-    /// Draws the launcher.
-    pub fn ui(&mut self, ui: &mut egui::Ui, host: &mut dyn Host) {
-        let ctx = ui.ctx().clone();
-        // Set the current language for this frame based on settings.
+    /// Sets the language to draw in, and loads its font if it needs one of its own.
+    pub(crate) fn prepare(&mut self, ctx: &egui::Context) {
         let lang = effective_lang(&self.settings.language);
         set_current(lang);
         // `effective_lang` only picks a CJK language once its font has loaded.
         if lang.needs_cjk_font() && self.cjk_font != Some(lang) {
-            theme::install_fonts(&ctx, Some(lang));
+            theme::install_fonts(ctx, Some(lang));
             self.cjk_font = Some(lang);
             self.fonts_ready = false;
         }
+    }
+
+    /// Draws the launcher.
+    pub fn ui(&mut self, ui: &mut egui::Ui, host: &mut dyn Host) {
+        let ctx = ui.ctx().clone();
+        self.prepare(&ctx);
         if !self.fonts_ready {
             self.fonts_ready = true;
             ctx.request_repaint();

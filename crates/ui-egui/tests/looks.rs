@@ -1,22 +1,29 @@
 //! The launcher as buyers see it, in German, light and dark and at several window sizes.
 //! `ARTCRAFT_LAUNCHER_SNAPSHOTS=<dir>` saves the pictures (with `-- --test-threads=1`, see `ui.rs`).
 
+use std::sync::{Arc, Mutex};
+
 use artcraft_launcher_core::protocol::{Backend, Capabilities, Command, Event, JobPhase, LatestRelease, LicenseStatus, Origin, Source};
 use artcraft_launcher_core::release::{Asset, Release};
 use artcraft_launcher_core::status::InstallSource;
 use artcraft_launcher_core::{Arch, Installed, Os, Platform, SUITE, version};
 use artcraft_launcher_ui_egui::settings::ViewMode;
 use artcraft_launcher_ui_egui::theme::ThemeChoice;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings, TitleBar};
+use artcraft_launcher_ui_egui::{BlitzRequest, Host, LauncherUi, Settings, TitleBar};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
 
 const NOW: i64 = 1_798_800_000;
 
-struct Fake(Vec<Event>);
+/// What the launcher asked its backend for.
+type Sent = Arc<Mutex<Vec<Command>>>;
+
+struct Fake(Vec<Event>, Sent);
 
 impl Backend for Fake {
-    fn send(&mut self, _: Command) {}
+    fn send(&mut self, command: Command) {
+        self.1.lock().unwrap().push(command);
+    }
     fn poll(&mut self) -> Vec<Event> {
         std::mem::take(&mut self.0)
     }
@@ -82,7 +89,7 @@ type Launcher = Harness<'static, Option<LauncherUi>>;
 
 fn launcher(events: Vec<Event>, size: [f32; 2], dark: bool, view: ViewMode, bar: TitleBar) -> Launcher {
     artcraft_launcher_ui_egui::i18n::set_test_lang(artcraft_launcher_ui_egui::i18n::Lang::DE);
-    let mut backend = Some(Fake(events));
+    let mut backend = Some(Fake(events, Sent::default()));
     let theme = if dark { ThemeChoice::Dark } else { ThemeChoice::Light };
     let mut h = Harness::builder().with_size(size).with_pixels_per_point(2.0).build_ui_state(
         move |ui, state: &mut Option<LauncherUi>| {
@@ -146,7 +153,8 @@ fn the_list() {
     for dark in [false, true] {
         let mut h = launcher(events(&["gridcraft", "filmcraft"]), [1280.0, 820.0], dark, ViewMode::Table, TitleBar::MacOs);
         picture(&mut h, if dark { "liste-dunkel" } else { "liste-hell" });
-    }    for w in [720.0, 900.0] {
+    }
+    for w in [720.0, 900.0] {
         let mut h = launcher(events(&["gridcraft", "filmcraft"]), [w, 600.0], false, ViewMode::Table, TitleBar::Custom);
         picture(&mut h, &format!("liste-{w}"));
     }
@@ -168,4 +176,173 @@ fn a_page_and_the_settings() {
         h.run_steps(5);
         picture(&mut h, if dark { "einstellungen-dunkel" } else { "einstellungen-hell" });
     }
+}
+
+// ---- the quick launcher ------------------------------------------------------------------------
+
+/// The quick launcher's window, opened, with what it asked for.
+struct Quick {
+    h: Harness<'static, Option<LauncherUi>>,
+    sent: Sent,
+    asked: Arc<Mutex<Vec<BlitzRequest>>>,
+}
+
+impl Quick {
+    fn open(events: Vec<Event>) -> Self {
+        Self::open_in(events, artcraft_launcher_ui_egui::i18n::Lang::DE, None)
+    }
+
+    fn open_in(events: Vec<Event>, lang: artcraft_launcher_ui_egui::i18n::Lang, height: Option<f32>) -> Self {
+        let (sent, asked) = (Sent::default(), Arc::<Mutex<Vec<BlitzRequest>>>::default());
+        let mut backend = Some(Fake(events, sent.clone()));
+        let requests = asked.clone();
+        let settings = Settings { language: lang.code().into(), notify: false, ..Settings::default() };
+        let mut h = Harness::builder().with_size([476.0, 700.0]).with_pixels_per_point(2.0).build_ui_state(
+            move |ui, state: &mut Option<LauncherUi>| {
+                let ctx = ui.ctx().clone();
+                let Some(launcher) = state else {
+                    let mut launcher = LauncherUi::new(&ctx, Box::new(backend.take().unwrap()), settings.clone());
+                    launcher.logic(&ctx, &mut Window(TitleBar::MacOs));
+                    *state = Some(launcher);
+                    return;
+                };
+                launcher.logic(&ctx, &mut Window(TitleBar::MacOs));
+                launcher.blitz().ui(ui);
+                requests.lock().unwrap().extend(launcher.blitz_requests(&ctx));
+            },
+            None,
+        );
+        h.run_steps(2);
+        let ctx = h.ctx.clone();
+        let size = h.state_mut().as_mut().unwrap().open_blitz(&ctx);
+        // The harness keeps 8 points free on every side.
+        h.set_size(egui::vec2(size.x, height.unwrap_or(size.y)) + egui::Vec2::splat(16.0));
+        h.run_steps(4);
+        sent.lock().unwrap().clear();
+        Self { h, sent, asked }
+    }
+
+    fn key(&mut self, key: egui::Key) {
+        self.h.key_press(key);
+        self.h.run_steps(2);
+    }
+
+    fn asked(&self) -> Vec<BlitzRequest> {
+        std::mem::take(&mut self.asked.lock().unwrap())
+    }
+
+    fn sent(&self) -> Vec<Command> {
+        std::mem::take(&mut self.sent.lock().unwrap())
+    }
+
+    fn picture(&mut self, name: &str) {
+        picture(&mut self.h, name);
+    }
+}
+
+fn launch(id: &str) -> Command {
+    Command::Launch { app: id.into() }
+}
+
+#[test]
+fn the_quick_launcher_opens_apps_by_keyboard() {
+    let mut q = Quick::open(events(&[]));
+    q.h.get_by_label("Alle Apps sind aktuell");
+    q.picture("blitz-ruhig");
+    // The first app is chosen already.
+    q.key(egui::Key::Enter);
+    assert_eq!((q.sent(), q.asked()), (vec![launch("wordcraft")], vec![BlitzRequest::Hide]));
+    // One down, one to the right.
+    q.key(egui::Key::ArrowDown);
+    q.key(egui::Key::ArrowRight);
+    q.key(egui::Key::Enter);
+    assert_eq!(q.sent(), [launch("photocraft")]);
+    // A few letters find an app; the first one found is chosen.
+    q.h.event(egui::Event::Text("tab".into()));
+    q.h.run_steps(2);
+    q.picture("blitz-suche");
+    assert!(q.h.query_by_label_contains("Koja Write").is_none());
+    q.key(egui::Key::Enter);
+    assert_eq!(q.sent(), [launch("gridcraft")]);
+    q.asked();
+    // Esc empties the field first, then puts the window away.
+    q.key(egui::Key::Escape);
+    assert_eq!(q.asked(), []);
+    q.h.get_by_label_contains("Koja Write");
+    q.key(egui::Key::Escape);
+    assert_eq!(q.asked(), [BlitzRequest::Hide]);
+}
+
+#[test]
+fn the_quick_launcher_opens_apps_by_mouse() {
+    let mut q = Quick::open(events(&["gridcraft", "filmcraft"]));
+    q.picture("blitz-updates");
+    // An app with an update waiting still opens.
+    q.h.get_by_label_contains("Koja Video").click();
+    q.h.run_steps(3);
+    assert_eq!((q.sent(), q.asked()), (vec![launch("filmcraft")], vec![BlitzRequest::Hide]));
+    q.h.get_by_label("Jetzt aktualisieren").click();
+    q.h.run_steps(3);
+    assert_eq!(q.sent(), ["gridcraft", "filmcraft"].map(|id| Command::Install { app: id.into() }));
+    assert_eq!(q.asked(), [], "it stays to show how the updates go");
+}
+
+#[test]
+fn the_quick_launcher_hands_the_rest_to_the_main_window() {
+    for label in ["Koja Vector, Installieren", "Hauptfenster öffnen", "Einstellungen"] {
+        let mut q = Quick::open(events(&[]));
+        q.h.get_by_label(label).click();
+        q.h.run_steps(3);
+        assert_eq!(q.asked(), [BlitzRequest::Hide, BlitzRequest::ShowMain], "{label}");
+        assert_eq!(q.sent(), [], "{label}");
+    }
+}
+
+#[test]
+fn the_quick_launcher_shows_what_is_going_on() {
+    let mut all = events(&["gridcraft"]);
+    all.push(Event::Progress { app: "gridcraft".into(), phase: JobPhase::Downloading { done: 84 << 20, total: 131 << 20 } });
+    let mut q = Quick::open(all.clone());
+    q.h.get_by_label("Koja Tables wird aktualisiert");
+    q.h.get_by_label("Alle anderen Apps sind aktuell");
+    q.picture("blitz-laeuft");
+    all.push(Event::Progress { app: "vectorcraft".into(), phase: JobPhase::Waiting });
+    Quick::open(all).picture("blitz-laeuft-2");
+
+    let mut ended = events(&[]);
+    ended.push(Event::License(LicenseStatus::TrialEnded));
+    let mut q = Quick::open(ended);
+    q.picture("blitz-testzeit-vorbei");
+    q.h.get_by_label("Lizenz").click();
+    q.h.run_steps(3);
+    assert_eq!(q.asked(), [BlitzRequest::Hide, BlitzRequest::ShowMain]);
+}
+
+#[test]
+fn the_quick_launcher_goes_away_with_a_click_elsewhere() {
+    let mut q = Quick::open(events(&[]));
+    let focus = |q: &mut Quick, on: bool| {
+        q.h.input_mut().viewports.entry(egui::ViewportId::ROOT).or_default().focused = Some(on);
+        q.h.run_steps(2);
+    };
+    // Not before it had the keyboard: it opens without it.
+    focus(&mut q, false);
+    assert_eq!(q.asked(), []);
+    focus(&mut q, true);
+    focus(&mut q, false);
+    assert_eq!(q.asked(), [BlitzRequest::Hide], "once");
+}
+
+#[test]
+fn the_quick_launcher_speaks_every_language_and_fits_low_screens() {
+    for lang in artcraft_launcher_ui_egui::i18n::Lang::all() {
+        let mut q = Quick::open_in(events(&["gridcraft"]), lang, None);
+        q.picture(&format!("blitz-{}", lang.code()));
+    }
+    let mut q = Quick::open_in(events(&["gridcraft"]), artcraft_launcher_ui_egui::i18n::Lang::DE, Some(480.0));
+    for _ in 0..3 {
+        q.key(egui::Key::ArrowDown);
+    }
+    q.h.run_steps(20);
+    q.picture("blitz-niedrig");
 }
