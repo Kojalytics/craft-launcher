@@ -290,7 +290,6 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Features	功能特性
 	Latest release	最新发布
 	Version	版本
-	Platforms	平台
 	Enlarge picture	放大图片
 	Click to enlarge	点击放大
 	Previous picture (←)	上一张（←）
@@ -342,7 +341,7 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Your free 3-day trial has started. Install the apps you want.	你的 3 天免费试用已开始。请安装你需要的应用。
 	Start the free trial or enter your license key to install apps.	开始免费试用或输入许可证密钥以安装应用。
 	Waiting…	等待中…
-	Removing {name}	正在移除 {name}
+	Removing {name}	正在卸载 {name}
 	Updating {name}	正在更新 {name}
 	Installing {name}	正在安装 {name}
 	Texts and letters	文章与信函
@@ -368,3 +367,158 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Quit {name}	退出 {name}
 @plural	{n} update is ready|{n} updates are ready	{n} 个更新已就绪
 	{n}%	{n}%
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	照片和分层文件，随心处理。
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	用图层、蒙版和调整图层编辑照片与 PSD 文件。
+photocraft	Corrections that don't destroy anything	无损校正
+photocraft	PSD and PSB with layers	带图层的 PSD 和 PSB
+photocraft	Selections and masks	选区与蒙版
+photocraft	Layer styles, even on text	图层样式，文字也适用
+photocraft	Filters with live preview	实时预览滤镜
+photocraft	Color management up to 32-bit	最高 32 位的色彩管理
+photocraft	Curves and type layers	曲线与文字图层
+photocraft	Levels with a live histogram	色阶与实时直方图
+photocraft	Layer styles on live type	可编辑文字上的图层样式
+photocraft	Selections and masked adjustments	选区与蒙版调整
+vectorcraft	Logos, icons and illustrations.	徽标、图标和插画。
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	用钢笔工具、路径查找器和形状生成器绘图，所有效果均可再编辑。
+vectorcraft	Pen tool, Pathfinder, Shape Builder	钢笔工具、路径查找器、形状生成器
+vectorcraft	Effects that stay editable	效果可随时编辑
+vectorcraft	Turn images into vector paths	将图像转换为矢量路径
+vectorcraft	Drawing on a perspective grid	在透视网格上绘图
+vectorcraft	Smooth even with many shapes	图形再多也流畅
+vectorcraft	SVG and PDF, in and out	打开和保存 SVG 与 PDF
+vectorcraft	The Neon Drive poster	“Neon Drive”海报
+vectorcraft	Live blends	实时混合
+vectorcraft	A feature sheet and the Layers panel	产品参数页和图层面板
+vectorcraft	Pathfinder and exact booleans	路径查找器与精确布尔运算
+filmcraft	Edit, color and mix in one place.	剪辑、调色、混音，一处完成。
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	用源监视器、节目监视器和多轨时间轴剪辑、调色和混音。
+filmcraft	Multitrack timeline with every trim mode	支持所有修剪模式的多轨时间轴
+filmcraft	Color correction with scopes	借助示波器校色
+filmcraft	Keyframes with speed graph	带速度曲线的关键帧
+filmcraft	Titles and subtitles	标题与字幕
+filmcraft	Loudness to EBU R128	按 EBU R128 控制响度
+filmcraft	Export in the background	后台导出
+filmcraft	The Color workspace, with scopes	带示波器的“颜色”工作区
+filmcraft	The Assembly workspace	“组件”工作区
+filmcraft	Keyframes in Effect Controls	效果控件中的关键帧
+lightcraft	Your RAW photos, developed on your computer.	你的 RAW 照片，在你的电脑上冲印。
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	管理照片、处理 RAW 文件，原片绝不被改动。
+lightcraft	A library for large photo collections	适合大量照片的图库
+lightcraft	Color and color grading	颜色与颜色分级
+lightcraft	Masks for sky, subject and gradients	天空、主体和渐变蒙版
+lightcraft	Light, curves and effects	光线、曲线与效果
+lightcraft	Presets and copying settings	预设与设置复制
+lightcraft	Crop, retouch, HDR, panorama	裁剪、修饰、HDR、全景
+lightcraft	The Edit view	“编辑”视图
+lightcraft	The tone curve	色调曲线
+lightcraft	Color grading wheels	颜色分级色轮
+lightcraft	A radial mask over a sky mask	天空蒙版上的径向蒙版
+pdfcraft	Everything you do with PDFs.	处理 PDF，一应俱全。
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	阅读、整理、合并 PDF 并加密码保护，离线使用，无需账户。
+pdfcraft	Organize, rotate, delete pages	整理、旋转、删除页面
+pdfcraft	Merge and split PDFs	合并与拆分 PDF
+pdfcraft	Search as you type	边输入边搜索
+pdfcraft	Forms, comments, layers	表单、注释、图层
+pdfcraft	Password protection up to AES-256	最高 AES-256 密码保护
+pdfcraft	Original data stays intact	原始数据保持完整
+effectcraft	Titles, animations and effects.	标题、动画与特效。
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	用图层、关键帧和时间轴，让文字、图片和视频动起来。
+effectcraft	More than 250 effects	超过 250 种效果
+effectcraft	Keyframes and Graph Editor	关键帧与图表编辑器
+effectcraft	Real 3D with cameras and lights	带摄像机和灯光的真 3D
+effectcraft	Layers, text and shapes	图层、文本和形状
+effectcraft	Expressions in JavaScript	JavaScript 表达式
+effectcraft	Lottie for websites and apps	用于网站和应用的 Lottie
+effectcraft	An animated composition	动画合成
+effectcraft	The Graph Editor	图表编辑器
+effectcraft	Particles and Effect Controls	粒子与效果控件
+effectcraft	3D layers with cameras and lights	带摄像机和灯光的 3D 图层
+designcraft	Flyers, brochures and magazines.	传单、手册和杂志。
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	用主页和段落样式排版，导出即可印刷。
+designcraft	Print-ready PDF with bleed	带出血的印刷级 PDF
+designcraft	Spreads and master pages	跨页与主页
+designcraft	Text that flows across columns and pages	文本跨栏跨页串接
+designcraft	Paragraph and character styles	段落样式与字符样式
+designcraft	Open and export IDML files	打开和导出 IDML 文件
+designcraft	Footnotes, index and books	脚注、索引和书籍
+designcraft	A magazine spread with a threaded story	文本串接的杂志跨页
+wordcraft	Letters, reports and term papers.	信函、报告和学期论文。
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	用熟悉的功能区写作，直接编辑 .docx 文件。
+wordcraft	Open and save .docx	打开和保存 .docx
+wordcraft	Track and review changes	修订与审阅
+wordcraft	Tables of contents, footnotes, sources	目录、脚注、引文源
+wordcraft	Page layout and images	页面布局与图片
+wordcraft	Tables and mail merge	表格与邮件合并
+wordcraft	Spelling and grammar, offline	离线拼写和语法检查
+wordcraft	The Home tab and the Navigation pane	“开始”选项卡与导航窗格
+wordcraft	Track Changes and comments	修订与批注
+wordcraft	The Design tab	“设计”选项卡
+wordcraft	The Layout tab	“布局”选项卡
+deckcraft	Slides that hold attention.	抓住注意力的幻灯片。
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	打开、编辑和放映 PPTX 文件，支持 Morph 和演示者视图。
+deckcraft	Open and save PPTX	打开和保存 PPTX
+deckcraft	Presenting with Presenter View	用演示者视图放映
+deckcraft	Slide masters, layouts and themes	幻灯片母版、版式和主题
+deckcraft	More than 150 shapes and connectors	超过 150 种形状和连接线
+deckcraft	Transitions with Morph, and animations	切换（含 Morph）与动画
+deckcraft	Export as PDF, image and GIF	导出为 PDF、图片和 GIF
+deckcraft	Editing a slide, with sections and notes	编辑带节和备注的幻灯片
+deckcraft	The Shape Format tab	“形状格式”选项卡
+deckcraft	The slide sorter	幻灯片浏览视图
+deckcraft	The Format Shape pane	“设置形状格式”窗格
+gridcraft	Tables that do the math.	会自己计算的表格。
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	编辑带公式、数据透视表和图表的 XLSX 文件。
+gridcraft	More than 500 functions	超过 500 个函数
+gridcraft	PivotTables with a field list	带字段列表的数据透视表
+gridcraft	17 chart types	17 种图表类型
+gridcraft	Conditional formatting	条件格式
+gridcraft	Sort, filter, Flash Fill	排序、筛选、快速填充
+gridcraft	Printing and PDF export	打印与导出 PDF
+gridcraft	A quarterly sales dashboard	季度销售仪表板
+gridcraft	A household budget	家庭预算
+gridcraft	A pivot table	数据透视表
+gridcraft	Formatting a chart	设置图表格式
+cadcraft	Floor plans and technical drawings.	户型图与技术图纸。
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	用命令行、常用 CAD 命令别名和 DWG 导入，绘制精确的二维图纸。
+cadcraft	Command line with CAD aliases	支持 CAD 别名的命令行
+cadcraft	Precise with object snaps and grips	对象捕捉与夹点，精准绘图
+cadcraft	Technical drawings with dimensions	带尺寸标注的技术图纸
+cadcraft	Layers and properties	图层与特性
+cadcraft	Layouts and plotting to PDF	布局与打印到 PDF
+cadcraft	DXF and DWG files	DXF 和 DWG 文件
+cadcraft	An apartment floor plan	公寓户型图
+cadcraft	A mechanical bracket drawing	机械支架图纸
+cadcraft	A layout sheet	布局图纸
+soundcraft	Music and podcasts, edited and mixed.	音乐与播客的剪辑和混音。
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	在编辑窗口编排，在混音窗口平衡，并记录每一次推子动作。
+soundcraft	Recording with punch-in and loop recording	支持插录和循环录音
+soundcraft	Mixer with inserts, sends and VCAs	带插入、发送和 VCA 的调音台
+soundcraft	Live automation for every parameter	所有参数均可实时自动化
+soundcraft	Built-in and third-party plugins	内置和第三方插件
+soundcraft	MIDI, instruments and notation	MIDI、乐器和乐谱
+soundcraft	Loudness metering in LUFS	LUFS 响度计量
+soundcraft	The Edit window with a nine-track session	九轨工程的编辑窗口
+soundcraft	The Mix window	混音窗口
+soundcraft	Automation and memory locations	自动化与记忆位置
+soundcraft	The Score Editor	乐谱编辑器
+figcraft	App and web interfaces.	应用和网页界面。
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	用自动布局、组件和原型做设计，离线使用，无需账户。
+figcraft	Auto Layout and layout grids	自动布局与布局网格
+figcraft	Components with variants	带变体的组件
+figcraft	Variables with light and dark modes	支持浅色和深色模式的变量
+figcraft	Clickable prototypes	可点击的原型
+figcraft	Code for CSS, React and SwiftUI	CSS、React 和 SwiftUI 代码
+figcraft	Export at any size	任意尺寸导出
+mailcraft	Mail, calendar and contacts together.	邮件、日历、联系人合而为一。
+mailcraft	Your mail, appointments, contacts and tasks in one program.	邮件、约会、联系人和任务，尽在一个程序。
+mailcraft	Works with your mail provider over IMAP	通过 IMAP 使用你的邮箱
+mailcraft	Calendar with meetings and recurring events	支持会议和重复事件的日历
+mailcraft	Writing with signatures and spell check	带签名和拼写检查的写信
+mailcraft	Rules, search and tasks	规则、搜索和任务
+mailcraft	Bring .pst files along	带上你的 .pst 文件
+mailcraft	Sign and encrypt	签名与加密
+mailcraft	The inbox with its reading pane	带阅读窗格的收件箱
+mailcraft	The calendar's week view	日历的周视图
+mailcraft	Writing a reply	撰写回复

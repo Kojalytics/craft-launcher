@@ -94,8 +94,20 @@ const fn app(
 /// The apps the launcher shows: those with a released Koja version. Add an app's id here once its
 /// Kojalytics release is published; the others stay hidden until then.
 pub const LISTED: &[&str] = &[
-    "wordcraft", "gridcraft", "deckcraft", "pdfcraft", "photocraft", "lightcraft", "vectorcraft",
-    "designcraft", "figcraft", "filmcraft", "effectcraft", "soundcraft", "cadcraft", "mailcraft",
+    "wordcraft",
+    "gridcraft",
+    "deckcraft",
+    "pdfcraft",
+    "photocraft",
+    "lightcraft",
+    "vectorcraft",
+    "designcraft",
+    "figcraft",
+    "filmcraft",
+    "effectcraft",
+    "soundcraft",
+    "cadcraft",
+    "mailcraft",
 ];
 
 /// The Koja App Suite, in display order: the office apps, then photo, graphics, video and sound.

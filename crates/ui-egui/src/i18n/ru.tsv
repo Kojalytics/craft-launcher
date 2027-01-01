@@ -327,7 +327,6 @@ filter	Installed	Установлены
 	Features	Возможности
 	Latest release	Последний релиз
 	Version	Версия
-	Platforms	Платформы
 	Enlarge picture	Увеличить изображение
 	Click to enlarge	Нажмите, чтобы увеличить
 	Previous picture (←)	Предыдущее изображение (←)
@@ -396,3 +395,158 @@ filter	Installed	Установлены
 	Quit {name}	Завершить {name}
 @plural	{n} update is ready|{n} updates are ready	{n} обновление готово|{n} обновления готовы|{n} обновлений готово
 	{n}%	{n} %
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	Фото и файлы со слоями — точно так, как вы хотите.
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	Обрабатывайте фото и PSD-файлы со слоями, масками и корректирующими слоями.
+photocraft	Corrections that don't destroy anything	Неразрушающая коррекция
+photocraft	PSD and PSB with layers	PSD и PSB со слоями
+photocraft	Selections and masks	Выделения и маски
+photocraft	Layer styles, even on text	Стили слоёв, даже для текста
+photocraft	Filters with live preview	Фильтры с просмотром в реальном времени
+photocraft	Color management up to 32-bit	Управление цветом, до 32 бит
+photocraft	Curves and type layers	Кривые и текстовые слои
+photocraft	Levels with a live histogram	Уровни с живой гистограммой
+photocraft	Layer styles on live type	Стили слоёв на редактируемом тексте
+photocraft	Selections and masked adjustments	Выделения и коррекции по маске
+vectorcraft	Logos, icons and illustrations.	Логотипы, значки и иллюстрации.
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	Рисуйте пером, с обработкой контуров и созданием фигур — все эффекты редактируемы.
+vectorcraft	Pen tool, Pathfinder, Shape Builder	Перо, Обработка контуров, Создание фигур
+vectorcraft	Effects that stay editable	Эффекты остаются редактируемыми
+vectorcraft	Turn images into vector paths	Трассировка изображений в контуры
+vectorcraft	Drawing on a perspective grid	Рисование по сетке перспективы
+vectorcraft	Smooth even with many shapes	Плавно даже при множестве фигур
+vectorcraft	SVG and PDF, in and out	Открытие и сохранение SVG и PDF
+vectorcraft	The Neon Drive poster	Постер «Neon Drive»
+vectorcraft	Live blends	Живые переходы
+vectorcraft	A feature sheet and the Layers panel	Инфолист и панель «Слои»
+vectorcraft	Pathfinder and exact booleans	Обработка контуров и точные булевы операции
+filmcraft	Edit, color and mix in one place.	Монтаж, цвет и звук в одном месте.
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	Монтаж, цветокоррекция и сведение: мониторы источника и программы, многодорожечный таймлайн.
+filmcraft	Multitrack timeline with every trim mode	Многодорожечный таймлайн со всеми видами обрезки
+filmcraft	Color correction with scopes	Цветокоррекция со скопами
+filmcraft	Keyframes with speed graph	Ключевые кадры с графиком скорости
+filmcraft	Titles and subtitles	Титры и субтитры
+filmcraft	Loudness to EBU R128	Громкость по EBU R128
+filmcraft	Export in the background	Экспорт в фоне
+filmcraft	The Color workspace, with scopes	Рабочая среда «Цвет» со скопами
+filmcraft	The Assembly workspace	Рабочая среда «Сборка»
+filmcraft	Keyframes in Effect Controls	Ключевые кадры в «Элементах управления эффектами»
+lightcraft	Your RAW photos, developed on your computer.	Ваши RAW-фото, проявленные на вашем компьютере.
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	Управляйте фото и проявляйте RAW-файлы — оригиналы никогда не меняются.
+lightcraft	A library for large photo collections	Библиотека для больших фотоколлекций
+lightcraft	Color and color grading	Цвет и цветовая градация
+lightcraft	Masks for sky, subject and gradients	Маски неба, объекта и градиенты
+lightcraft	Light, curves and effects	Свет, кривые и эффекты
+lightcraft	Presets and copying settings	Пресеты и копирование настроек
+lightcraft	Crop, retouch, HDR, panorama	Кадрирование, ретушь, HDR, панорама
+lightcraft	The Edit view	Режим «Коррекция»
+lightcraft	The tone curve	Кривая тонов
+lightcraft	Color grading wheels	Цветовые круги градации
+lightcraft	A radial mask over a sky mask	Радиальная маска поверх маски неба
+pdfcraft	Everything you do with PDFs.	Всё, что вы делаете с PDF.
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	Чтение, упорядочение, объединение и защита PDF паролем — офлайн и без аккаунта.
+pdfcraft	Organize, rotate, delete pages	Упорядочение, поворот, удаление страниц
+pdfcraft	Merge and split PDFs	Объединение и разделение PDF
+pdfcraft	Search as you type	Поиск по мере ввода
+pdfcraft	Forms, comments, layers	Формы, комментарии, слои
+pdfcraft	Password protection up to AES-256	Защита паролем до AES-256
+pdfcraft	Original data stays intact	Исходные данные не меняются
+effectcraft	Titles, animations and effects.	Титры, анимация и эффекты.
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	Оживляйте текст, фото и видео: слои, ключевые кадры и таймлайн.
+effectcraft	More than 250 effects	Более 250 эффектов
+effectcraft	Keyframes and Graph Editor	Ключевые кадры и редактор графиков
+effectcraft	Real 3D with cameras and lights	Настоящее 3D с камерами и светом
+effectcraft	Layers, text and shapes	Слои, текст и фигуры
+effectcraft	Expressions in JavaScript	Выражения на JavaScript
+effectcraft	Lottie for websites and apps	Lottie для сайтов и приложений
+effectcraft	An animated composition	Анимированная композиция
+effectcraft	The Graph Editor	Редактор графиков
+effectcraft	Particles and Effect Controls	Частицы и элементы управления эффектами
+effectcraft	3D layers with cameras and lights	3D-слои с камерами и светом
+designcraft	Flyers, brochures and magazines.	Листовки, брошюры и журналы.
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	Верстайте с мастер-страницами и стилями абзацев и выводите готовое к печати.
+designcraft	Print-ready PDF with bleed	Готовый к печати PDF с вылетами
+designcraft	Spreads and master pages	Развороты и мастер-страницы
+designcraft	Text that flows across columns and pages	Перетекание текста по колонкам и страницам
+designcraft	Paragraph and character styles	Стили абзацев и символов
+designcraft	Open and export IDML files	Открытие и экспорт файлов IDML
+designcraft	Footnotes, index and books	Сноски, указатель и книги
+designcraft	A magazine spread with a threaded story	Разворот журнала со связанным текстом
+wordcraft	Letters, reports and term papers.	Письма, отчёты и курсовые.
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	Пишите с привычной лентой и редактируйте файлы .docx напрямую.
+wordcraft	Open and save .docx	Открытие и сохранение .docx
+wordcraft	Track and review changes	Исправления и рецензирование
+wordcraft	Tables of contents, footnotes, sources	Оглавления, сноски, источники
+wordcraft	Page layout and images	Макет страницы и рисунки
+wordcraft	Tables and mail merge	Таблицы и слияние
+wordcraft	Spelling and grammar, offline	Орфография и грамматика офлайн
+wordcraft	The Home tab and the Navigation pane	Вкладка «Главная» и область навигации
+wordcraft	Track Changes and comments	Исправления и примечания
+wordcraft	The Design tab	Вкладка «Конструктор»
+wordcraft	The Layout tab	Вкладка «Макет»
+deckcraft	Slides that hold attention.	Слайды, которые держат внимание.
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	Открывайте, правьте и показывайте PPTX-файлы — с Morph и режимом докладчика.
+deckcraft	Open and save PPTX	Открытие и сохранение PPTX
+deckcraft	Presenting with Presenter View	Показ в режиме докладчика
+deckcraft	Slide masters, layouts and themes	Образцы слайдов, макеты и темы
+deckcraft	More than 150 shapes and connectors	Более 150 фигур и соединительных линий
+deckcraft	Transitions with Morph, and animations	Переходы с Morph и анимация
+deckcraft	Export as PDF, image and GIF	Экспорт в PDF, изображения и GIF
+deckcraft	Editing a slide, with sections and notes	Правка слайда с разделами и заметками
+deckcraft	The Shape Format tab	Вкладка «Формат фигуры»
+deckcraft	The slide sorter	Сортировщик слайдов
+deckcraft	The Format Shape pane	Область «Формат фигуры»
+gridcraft	Tables that do the math.	Таблицы, которые считают сами.
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	Редактируйте XLSX-файлы с формулами, сводными таблицами и диаграммами.
+gridcraft	More than 500 functions	Более 500 функций
+gridcraft	PivotTables with a field list	Сводные таблицы со списком полей
+gridcraft	17 chart types	17 типов диаграмм
+gridcraft	Conditional formatting	Условное форматирование
+gridcraft	Sort, filter, Flash Fill	Сортировка, фильтр, мгновенное заполнение
+gridcraft	Printing and PDF export	Печать и экспорт в PDF
+gridcraft	A quarterly sales dashboard	Квартальный отчёт о продажах
+gridcraft	A household budget	Семейный бюджет
+gridcraft	A pivot table	Сводная таблица
+gridcraft	Formatting a chart	Форматирование диаграммы
+cadcraft	Floor plans and technical drawings.	Планы этажей и технические чертежи.
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	Точные 2D-чертежи: командная строка, привычные команды САПР и импорт DWG.
+cadcraft	Command line with CAD aliases	Командная строка с командами САПР
+cadcraft	Precise with object snaps and grips	Точность: объектные привязки и ручки
+cadcraft	Technical drawings with dimensions	Технические чертежи с размерами
+cadcraft	Layers and properties	Слои и свойства
+cadcraft	Layouts and plotting to PDF	Листы и печать в PDF
+cadcraft	DXF and DWG files	Файлы DXF и DWG
+cadcraft	An apartment floor plan	План квартиры
+cadcraft	A mechanical bracket drawing	Чертёж кронштейна
+cadcraft	A layout sheet	Лист макета
+soundcraft	Music and podcasts, edited and mixed.	Музыка и подкасты: монтаж и сведение.
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	Монтируйте в окне Edit, сводите в окне Mix и записывайте каждое движение фейдера.
+soundcraft	Recording with punch-in and loop recording	Запись с punch-in и по кругу
+soundcraft	Mixer with inserts, sends and VCAs	Микшер с инсертами, посылами и VCA
+soundcraft	Live automation for every parameter	Живая автоматизация любого параметра
+soundcraft	Built-in and third-party plugins	Встроенные и сторонние плагины
+soundcraft	MIDI, instruments and notation	MIDI, инструменты и ноты
+soundcraft	Loudness metering in LUFS	Измерение громкости в LUFS
+soundcraft	The Edit window with a nine-track session	Окно Edit с сессией из девяти дорожек
+soundcraft	The Mix window	Окно Mix
+soundcraft	Automation and memory locations	Автоматизация и позиции памяти
+soundcraft	The Score Editor	Нотный редактор
+figcraft	App and web interfaces.	Интерфейсы приложений и сайтов.
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	Дизайн с Auto Layout, компонентами и прототипами, офлайн и без аккаунта.
+figcraft	Auto Layout and layout grids	Auto Layout и сетки макета
+figcraft	Components with variants	Компоненты с вариантами
+figcraft	Variables with light and dark modes	Переменные со светлым и тёмным режимами
+figcraft	Clickable prototypes	Кликабельные прототипы
+figcraft	Code for CSS, React and SwiftUI	Код для CSS, React и SwiftUI
+figcraft	Export at any size	Экспорт в любом размере
+mailcraft	Mail, calendar and contacts together.	Почта, календарь и контакты вместе.
+mailcraft	Your mail, appointments, contacts and tasks in one program.	Почта, встречи, контакты и задачи в одной программе.
+mailcraft	Works with your mail provider over IMAP	Работает с вашей почтой по IMAP
+mailcraft	Calendar with meetings and recurring events	Календарь с собраниями и повторами
+mailcraft	Writing with signatures and spell check	Письма с подписью и проверкой орфографии
+mailcraft	Rules, search and tasks	Правила, поиск и задачи
+mailcraft	Bring .pst files along	Перенос файлов .pst
+mailcraft	Sign and encrypt	Подпись и шифрование
+mailcraft	The inbox with its reading pane	«Входящие» с областью чтения
+mailcraft	The calendar's week view	Неделя в календаре
+mailcraft	Writing a reply	Написание ответа

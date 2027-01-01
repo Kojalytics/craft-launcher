@@ -152,6 +152,34 @@ pub fn search_field(ui: &mut Ui, rect: Rect, text: &mut String, font_size: f32, 
     ui.put(field, edit)
 }
 
+/// A check box with its words: violet with a white tick when on.
+pub fn check_box(ui: &mut Ui, on: &mut bool, text: &str) -> Response {
+    const BOX: f32 = 20.0;
+    const GAP: f32 = 11.0;
+    let t = Tokens::get(ui.ctx());
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let words = ui.painter().layout(text.to_owned(), font, t.ink, (ui.available_width() - BOX - GAP).max(40.0));
+    let size = vec2(BOX + GAP + words.size().x, words.size().y.max(BOX) + 8.0);
+    let (rect, mut resp) = ui.allocate_exact_size(size, Sense::click());
+    if resp.clicked() {
+        *on = !*on;
+        resp.mark_changed();
+    }
+    let square = Rect::from_center_size(egui::pos2(rect.left() + BOX / 2.0, rect.center().y), vec2(BOX, BOX));
+    let round = CornerRadius::same(6);
+    if *on {
+        ui.painter().rect_filled(square, round, t.accent);
+        Icon::Check.paint(ui, square, 13.0, Color32::WHITE);
+    } else {
+        let edge = if resp.hovered() { t.accent_ink } else { t.faint };
+        ui.painter().rect_stroke(square, round, egui::Stroke::new(1.5, edge), egui::StrokeKind::Inside);
+    }
+    ui.painter().galley(egui::pos2(square.right() + GAP, rect.center().y - words.size().y / 2.0), words, t.ink);
+    focus_ring(ui, &resp, round);
+    resp.widget_info(|| egui::WidgetInfo::selected(egui::WidgetType::Checkbox, true, *on, text));
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// How far in from the window's edges a custom title bar's window resizes ([`window_edges`]).
 /// The title bar's own controls leave this band alone.
 const RESIZE_EDGE: f32 = 5.0;

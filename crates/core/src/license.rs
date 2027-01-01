@@ -15,8 +15,8 @@ use serde::Deserialize;
 
 /// Kojalytics' certificate-signing public key (Ed25519, raw).
 pub const PUBLIC_KEY: [u8; 32] = [
-    0x7a, 0x55, 0x81, 0x5a, 0xb1, 0xae, 0xda, 0xdc, 0xd7, 0x34, 0x0d, 0xcd, 0x52, 0xf4, 0x3a, 0x6c, 0xf9, 0x8d, 0x74, 0xcb, 0x7f, 0x7f,
-    0x64, 0xab, 0x0b, 0x1b, 0x16, 0x22, 0x00, 0xc2, 0xdc, 0x14,
+    0x7a, 0x55, 0x81, 0x5a, 0xb1, 0xae, 0xda, 0xdc, 0xd7, 0x34, 0x0d, 0xcd, 0x52, 0xf4, 0x3a, 0x6c, 0xf9, 0x8d, 0x74, 0xcb, 0x7f, 0x7f, 0x64, 0xab,
+    0x0b, 0x1b, 0x16, 0x22, 0x00, 0xc2, 0xdc, 0x14,
 ];
 
 /// Where keys are activated.
@@ -56,11 +56,14 @@ pub fn normalize_key(input: &str) -> Option<String> {
     if let Some(rest) = s.strip_prefix("KOJA") {
         s = rest.to_string();
     }
-    let s: String = s.chars().map(|c| match c {
-        'O' => '0',
-        'I' | 'L' => '1',
-        c => c,
-    }).collect();
+    let s: String = s
+        .chars()
+        .map(|c| match c {
+            'O' => '0',
+            'I' | 'L' => '1',
+            c => c,
+        })
+        .collect();
     (s.chars().count() == BODY_LENGTH && s.chars().all(|c| ALPHABET.contains(c))).then_some(s)
 }
 
@@ -153,7 +156,10 @@ mod tests {
         let t = verify_trial_with(&trial, "dev1", &public).unwrap();
         assert_eq!((t.starts, t.expires), (1792000000, 1792259200));
         assert!(verify_trial_with(&trial, "dev2", &public).is_err());
-        assert!(verify_trial_with(&signed(&SigningKey::from_bytes(&[8; 32]), r#"{"trial_device":"dev1","starts":1,"expires":2}"#), "dev1", &public).is_err());
+        assert!(
+            verify_trial_with(&signed(&SigningKey::from_bytes(&[8; 32]), r#"{"trial_device":"dev1","starts":1,"expires":2}"#), "dev1", &public)
+                .is_err()
+        );
         // Neither kind of certificate is accepted as the other.
         assert!(verify_with(&trial, "dev1", &public).is_err());
         assert!(verify_trial_with(&certificate(&signer, "dev1"), "dev1", &public).is_err());

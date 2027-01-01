@@ -279,6 +279,20 @@ pub fn apply(ctx: &egui::Context, choice: ThemeChoice) {
     });
 }
 
+/// A slim scroll bar that stays on screen where there is more below the fold (egui's own floating
+/// one is invisible until the pointer is over it).
+pub fn scroll_bar() -> egui::style::ScrollStyle {
+    egui::style::ScrollStyle {
+        foreground_color: true,
+        dormant_background_opacity: 0.0,
+        dormant_handle_opacity: 0.3,
+        active_handle_opacity: 0.45,
+        floating_allocated_width: 0.0,
+        content_margin: egui::Margin::ZERO,
+        ..egui::style::ScrollStyle::thin()
+    }
+}
+
 /// Height of buttons, inputs and filter cells.
 pub const CONTROL_H: f32 = 36.0;
 

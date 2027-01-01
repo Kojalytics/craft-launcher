@@ -75,8 +75,8 @@ impl LauncherUi {
         ui.horizontal(|ui| {
             if let Some(icon) = icon {
                 ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(52.0, 52.0)));
+                ui.add_space(4.0);
             }
-            ui.add_space(4.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 4.0;
                 ui.label(widgets::heading(title, 24.0, t.ink_strong));
@@ -241,7 +241,10 @@ impl LauncherUi {
             egui::TextEdit::singleline(folder)
                 .id_salt("install_folder")
                 .hint_text(default.unwrap_or(tl!("System default")))
-                .desired_width(f32::INFINITY),
+                .desired_width(f32::INFINITY)
+                .min_size(vec2(0.0, theme::CONTROL_H))
+                .vertical_align(egui::Align::Center)
+                .margin(vec2(12.0, 0.0)),
         )
         .labelled_by(label.id);
         ui.label(tl!("Apps are placed inside this folder."));
@@ -264,7 +267,7 @@ impl LauncherUi {
         // The area remembers its previous size. Reset the available height so the scroll area
         // measures against the viewport immediately, including on the first frame after a resize.
         ui.set_max_height((viewport.height() - 80.0).max(0.0));
-        ui.spacing_mut().scroll = egui::style::ScrollStyle { foreground_color: true, ..egui::style::ScrollStyle::solid() };
+        ui.spacing_mut().scroll = egui::style::ScrollStyle { floating_allocated_width: 16.0, ..theme::scroll_bar() };
         let title_top = ui.cursor().top();
         Self::title(ui, Some(crate::icons::kojalytics_mark()), tl!("Settings"), &format!("Kojalytics Launcher {}", env!("CARGO_PKG_VERSION")));
         let title_height = ui.cursor().top() - title_top;
@@ -393,6 +396,7 @@ impl LauncherUi {
         if self.caps.manage_apps {
             section(ui, tl!("License"));
             self.license_section(ui);
+            ui.add_space(18.0);
         }
 
         let mut lang_code = self.settings.language.clone();
@@ -428,13 +432,13 @@ impl LauncherUi {
         });
         self.settings.check_every = every;
         if self.caps.manage_apps
-            && ui.checkbox(&mut self.settings.auto_update, tl!("Automatically download and install updates")).changed()
+            && widgets::check_box(ui, &mut self.settings.auto_update, tl!("Automatically download and install updates")).changed()
             && self.settings.auto_update
         {
             self.trigger_auto_updates();
         }
-        ui.checkbox(&mut self.settings.notify, tl!("Notify me when an installed app has an update"));
-        ui.checkbox(&mut self.settings.prereleases, tl!("Include pre-releases (betas and release candidates)"));
+        widgets::check_box(ui, &mut self.settings.notify, tl!("Notify me when an installed app has an update"));
+        widgets::check_box(ui, &mut self.settings.prereleases, tl!("Include pre-releases (betas and release candidates)"));
 
         if self.caps.manage_apps {
             section(ui, tl!("Default install folder"));
@@ -511,14 +515,14 @@ impl LauncherUi {
         if self.caps.manage_apps {
             section(ui, tl!("Running in the background"));
             if host.has_tray() {
-                ui.checkbox(&mut self.settings.close_to_tray, tl!("Keep running in the tray when the window is closed"));
+                widgets::check_box(ui, &mut self.settings.close_to_tray, tl!("Keep running in the tray when the window is closed"));
             }
             if host.has_desktops() {
-                ui.checkbox(&mut self.settings.show_on_current_desktop, tl!("Show the window on the current desktop"))
+                widgets::check_box(ui, &mut self.settings.show_on_current_desktop, tl!("Show the window on the current desktop"))
                     .on_hover_text(tl!("When on, opening the launcher from the menu bar brings its window to the desktop you're on. When off, macOS switches you to the desktop the window was on."));
             }
             if let Some(mut on) = host.login_item()
-                && ui.checkbox(&mut on, tl!("Start Kojalytics Launcher when I log in")).changed()
+                && widgets::check_box(ui, &mut on, tl!("Start Kojalytics Launcher when I log in")).changed()
                 && let Err(e) = host.set_login_item(on)
             {
                 let ctx = ui.ctx().clone();

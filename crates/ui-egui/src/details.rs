@@ -133,10 +133,10 @@ impl LauncherUi {
 
             ui.set_min_size(panel.size());
             ui.set_max_size(panel.size());
-            // A bar that stays on screen says there is more below the fold. egui's default one is
-            // floating and invisible until the pointer is over it, so the drawer uses the solid style.
-            ui.spacing_mut().scroll = egui::style::ScrollStyle::solid();
-            egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            // The bar keeps clear of the panel's round corners.
+            ui.spacing_mut().scroll = theme::scroll_bar();
+            let bar = panel.shrink2(vec2(3.0, f32::from(theme::R_DIALOG.nw)));
+            egui::ScrollArea::vertical().auto_shrink([false, false]).scroll_bar_rect(bar).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing.y = 8.0;
                 self.details_hero(ui, &entry, details, panel);
@@ -148,7 +148,7 @@ impl LauncherUi {
                     ui.add_space(18.0);
                     features(ui, details, entry.app, &t);
                     ui.add_space(18.0);
-                    self.release_section(ui, &entry, details, &t);
+                    self.release_section(ui, &entry, &t);
                 });
             });
         });
@@ -251,7 +251,7 @@ impl LauncherUi {
     }
 
     /// The facts of the latest release in cells, then its notes.
-    fn release_section(&self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, t: &Tokens) {
+    fn release_section(&self, ui: &mut Ui, entry: &AppEntry, t: &Tokens) {
         widgets::section(ui, tl!("Latest release"));
         ui.add_space(4.0);
         let Some(r) = entry.release() else {
@@ -266,23 +266,20 @@ impl LauncherUi {
             (tl!("Version"), Some(r.version.as_ref().map_or_else(|| r.tag.clone(), |v| v.to_string()))),
             (tl!("Released"), r.published_at.map(date_text)),
             (tl!("Download"), size),
-            (tl!("Platforms"), Some(details.platforms.to_string())),
         ]
         .into_iter()
         .filter_map(|(label, value)| value.map(|v| (label, v)))
         .collect();
-        for pair in facts.chunks(2) {
-            ui.columns(2, |cols| {
-                for (col, (label, value)) in cols.iter_mut().zip(pair) {
-                    egui::Frame::new().fill(t.sunken).corner_radius(theme::R_CONTROL).inner_margin(Margin::symmetric(14, 11)).show(col, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.spacing_mut().item_spacing.y = 2.0;
-                        widgets::small(ui, label, t.muted);
-                        ui.add(egui::Label::new(RichText::new(value).size(15.0).family(theme::medium()).color(t.ink_strong)).wrap());
-                    });
-                }
-            });
-        }
+        ui.columns(facts.len(), |cols| {
+            for (col, (label, value)) in cols.iter_mut().zip(&facts) {
+                egui::Frame::new().fill(t.sunken).corner_radius(theme::R_CONTROL).inner_margin(Margin::symmetric(14, 11)).show(col, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    widgets::small(ui, label, t.muted);
+                    ui.add(egui::Label::new(RichText::new(value).size(15.0).family(theme::medium()).color(t.ink_strong)).truncate());
+                });
+            }
+        });
         ui.add_space(8.0);
         crate::notes::show(ui, &r.notes);
     }
@@ -435,24 +432,38 @@ fn drawer_area(ctx: &egui::Context) -> Rect {
     Rect::from_min_max(pos2(full.left(), top), pos2(full.right(), bottom))
 }
 
-/// What the app can do, one card each.
+/// What the app can do, in two columns of cards.
 fn features(ui: &mut Ui, details: &AppDetails, app: &CraftApp, t: &Tokens) {
+    const PAD_X: f32 = 14.0;
+    const MARK: egui::Vec2 = vec2(15.0, 12.0);
     widgets::section(ui, tl!("Features"));
     ui.add_space(4.0);
-    for f in details.features {
-        egui::Frame::new().fill(t.sunken).corner_radius(theme::R_CARD).inner_margin(Margin::symmetric(18, 14)).show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 3.0;
-            ui.horizontal(|ui| {
-                // The K's stroke in the app's colour.
-                let (mark, _) = ui.allocate_exact_size(vec2(16.0, 13.0), Sense::hover());
-                let points = vec![mark.left_top(), pos2(mark.left() + 7.5, mark.top()), mark.right_bottom(), pos2(mark.right() - 7.5, mark.bottom())];
-                ui.painter().add(egui::Shape::convex_polygon(points, rgb(app.color), Stroke::NONE));
-                let title = RichText::new(tr_ctx(current(), details.id, f.title)).size(15.5).family(theme::semibold()).color(t.ink_strong);
-                ui.add(egui::Label::new(title).wrap());
-            });
-            ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, f.text)).color(t.muted)).wrap());
-        });
+    for pair in details.features.chunks(2) {
+        let gap = ui.spacing().item_spacing.x;
+        let w = (ui.available_width() - gap) / 2.0;
+        let text_w = w - 2.0 * PAD_X - MARK.x - 9.0;
+        let texts: Vec<_> = pair
+            .iter()
+            .map(|f| {
+                let text = tr_ctx(current(), details.id, f).to_owned();
+                ui.painter().layout(text, egui::FontId::new(14.5, theme::medium()), t.ink_strong, text_w)
+            })
+            .collect();
+        // Both cards of a row are as tall as the taller one.
+        let h = texts.iter().map(|g| g.size().y).fold(0.0, f32::max) + 24.0;
+        let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
+        for (i, text) in texts.into_iter().enumerate() {
+            let card = Rect::from_min_size(row.min + vec2(i as f32 * (w + gap), 0.0), vec2(w, h));
+            ui.painter().rect_filled(card, theme::R_CONTROL, t.sunken);
+            // The K's stroke in the app's colour.
+            let mark = Rect::from_min_size(pos2(card.left() + PAD_X, card.center().y - MARK.y / 2.0), MARK);
+            let points = vec![mark.left_top(), pos2(mark.left() + 7.0, mark.top()), mark.right_bottom(), pos2(mark.right() - 7.0, mark.bottom())];
+            ui.painter().add(egui::Shape::convex_polygon(points, rgb(app.color), Stroke::NONE));
+            let at = pos2(mark.right() + 9.0, card.center().y - text.size().y / 2.0);
+            ui.interact(card, ui.id().with(("feature", pair[i])), Sense::hover())
+                .widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text.text()));
+            ui.painter().galley(at, text.clone(), t.ink_strong);
+        }
     }
 }
 

@@ -264,7 +264,6 @@ filter	Installed	Telepítve
 	Features	Funkciók
 	Latest release	Legújabb kiadás
 	Version	Verzió
-	Platforms	Platformok
 	Enlarge picture	Kép nagyítása
 	Click to enlarge	Kattints a nagyításhoz
 	Previous picture (←)	Előző kép (←)
@@ -379,7 +378,7 @@ filter	Installed	Telepítve
 	Updating {name}	{name} frissítése
 	Installing {name}	{name} telepítése
 	Texts and letters	Szövegek és levelek
-	Tables and sums	Táblák és számítások
+	Tables and sums	Táblázatok és számítások
 	Presentations	Bemutatók
 	Email and calendar	E-mail és naptár
 	Read and edit	Olvasás, szerkesztés
@@ -389,7 +388,7 @@ filter	Installed	Telepítve
 	All apps as a list	Minden alkalmazás listában
 	Back to the start page	Vissza a kezdőlapra
 	All apps	Minden alkalmazás
-	Every Koja app	Minden Koja alkalmazás
+	Every Koja app	Minden Koja-alkalmazás
 	All apps are up to date	Minden alkalmazás naprakész
 	All other apps are up to date	A többi alkalmazás naprakész
 	Open the main window	Főablak megnyitása
@@ -401,3 +400,158 @@ filter	Installed	Telepítve
 	Quit {name}	Kilépés: {name}
 @plural	{n} update is ready|{n} updates are ready	{n} frissítés érhető el|{n} frissítés érhető el
 	{n}%	{n}%
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	Fotók és réteges fájlok, pontosan úgy, ahogy szeretnéd.
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	Szerkessz fotókat és PSD-fájlokat rétegekkel, maszkokkal és korrekciós rétegekkel.
+photocraft	Corrections that don't destroy anything	Korrekciók, amelyek semmit sem rontanak el
+photocraft	PSD and PSB with layers	PSD és PSB rétegekkel
+photocraft	Selections and masks	Kijelölések és maszkok
+photocraft	Layer styles, even on text	Rétegstílusok, szövegen is
+photocraft	Filters with live preview	Szűrők élő előnézettel
+photocraft	Color management up to 32-bit	Színkezelés 32 bitig
+photocraft	Curves and type layers	Görbék és szövegrétegek
+photocraft	Levels with a live histogram	Szintek élő hisztogrammal
+photocraft	Layer styles on live type	Rétegstílusok szerkeszthető szövegen
+photocraft	Selections and masked adjustments	Kijelölések és maszkolt korrekciók
+vectorcraft	Logos, icons and illustrations.	Logók, ikonok és illusztrációk.
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	Rajzolj Tollal, Útvonalkezelővel és Alakzatépítővel. Minden effektus szerkeszthető marad.
+vectorcraft	Pen tool, Pathfinder, Shape Builder	Toll, Útvonalkezelő, Alakzatépítő
+vectorcraft	Effects that stay editable	Szerkeszthető marad minden effektus
+vectorcraft	Turn images into vector paths	Képek átalakítása vektoros útvonalakká
+vectorcraft	Drawing on a perspective grid	Rajzolás perspektivikus rácson
+vectorcraft	Smooth even with many shapes	Sok alakzattal is gördülékeny
+vectorcraft	SVG and PDF, in and out	SVG és PDF megnyitása és mentése
+vectorcraft	The Neon Drive poster	A „Neon Drive” plakát
+vectorcraft	Live blends	Élő átmenetek
+vectorcraft	A feature sheet and the Layers panel	Egy adatlap és a Rétegek panel
+vectorcraft	Pathfinder and exact booleans	Útvonalkezelő és pontos logikai műveletek
+filmcraft	Edit, color and mix in one place.	Vágás, színek és hang egy helyen.
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	Vágd, színezd és keverd a videóidat forrás- és programmonitorral, többsávos idővonalon.
+filmcraft	Multitrack timeline with every trim mode	Többsávos idővonal minden trimmelési móddal
+filmcraft	Color correction with scopes	Színkorrekció szkópokkal
+filmcraft	Keyframes with speed graph	Kulcskockák sebességgörbével
+filmcraft	Titles and subtitles	Címek és feliratok
+filmcraft	Loudness to EBU R128	Hangosság az EBU R128 szerint
+filmcraft	Export in the background	Exportálás a háttérben
+filmcraft	The Color workspace, with scopes	A Szín munkaterület szkópokkal
+filmcraft	The Assembly workspace	Az Összeállítás munkaterület
+filmcraft	Keyframes in Effect Controls	Kulcskockák az Effektusvezérlőkben
+lightcraft	Your RAW photos, developed on your computer.	RAW-fotóid a saját gépeden előhívva.
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	Kezeld a fotóidat, és hívd elő a RAW-fájlokat úgy, hogy az eredetik sosem változnak.
+lightcraft	A library for large photo collections	Könyvtár nagy fotógyűjteményekhez
+lightcraft	Color and color grading	Szín és color grading
+lightcraft	Masks for sky, subject and gradients	Maszkok égre, témára és átmenetekre
+lightcraft	Light, curves and effects	Fény, görbék és effektusok
+lightcraft	Presets and copying settings	Presetek és beállítások átmásolása
+lightcraft	Crop, retouch, HDR, panorama	Vágás, retusálás, HDR, panoráma
+lightcraft	The Edit view	A Szerkesztés nézet
+lightcraft	The tone curve	A tónusgörbe
+lightcraft	Color grading wheels	Color grading kerekek
+lightcraft	A radial mask over a sky mask	Sugaras maszk egy égmaszk fölött
+pdfcraft	Everything you do with PDFs.	Minden, amit PDF-ekkel csinálsz.
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	PDF-ek olvasása, rendezése, egyesítése és jelszavas védelme, offline, fiók nélkül.
+pdfcraft	Organize, rotate, delete pages	Oldalak rendezése, forgatása, törlése
+pdfcraft	Merge and split PDFs	PDF-ek egyesítése és felosztása
+pdfcraft	Search as you type	Keresés gépelés közben
+pdfcraft	Forms, comments, layers	Űrlapok, megjegyzések, rétegek
+pdfcraft	Password protection up to AES-256	Jelszavas védelem AES-256-ig
+pdfcraft	Original data stays intact	Az eredeti adatok sértetlenek maradnak
+effectcraft	Titles, animations and effects.	Címek, animációk és effektusok.
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	Keltsd életre a szöveget, képet és videót rétegekkel, kulcskockákkal és idővonallal.
+effectcraft	More than 250 effects	Több mint 250 effektus
+effectcraft	Keyframes and Graph Editor	Kulcskockák és Grafikonszerkesztő
+effectcraft	Real 3D with cameras and lights	Valódi 3D kamerákkal és fényekkel
+effectcraft	Layers, text and shapes	Rétegek, szöveg és alakzatok
+effectcraft	Expressions in JavaScript	Kifejezések JavaScriptben
+effectcraft	Lottie for websites and apps	Lottie weboldalakhoz és appokhoz
+effectcraft	An animated composition	Egy animált kompozíció
+effectcraft	The Graph Editor	A Grafikonszerkesztő
+effectcraft	Particles and Effect Controls	Részecskék és Effektusvezérlők
+effectcraft	3D layers with cameras and lights	3D rétegek kamerákkal és fényekkel
+designcraft	Flyers, brochures and magazines.	Szórólapok, brosúrák és magazinok.
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	Tördelj oldalakat mesteroldalakkal és bekezdésstílusokkal, és exportáld nyomdakészen.
+designcraft	Print-ready PDF with bleed	Nyomdakész PDF kifutóval
+designcraft	Spreads and master pages	Oldalpárok és mesteroldalak
+designcraft	Text that flows across columns and pages	Hasábokon és oldalakon átfolyó szöveg
+designcraft	Paragraph and character styles	Bekezdés- és karakterstílusok
+designcraft	Open and export IDML files	IDML-fájlok megnyitása és exportálása
+designcraft	Footnotes, index and books	Lábjegyzetek, tárgymutató és könyvek
+designcraft	A magazine spread with a threaded story	Magazin-oldalpár láncolt szöveggel
+wordcraft	Letters, reports and term papers.	Levelek, jelentések és dolgozatok.
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	Írj a már ismert menüszalaggal, és szerkeszd közvetlenül a .docx-fájlokat.
+wordcraft	Open and save .docx	.docx megnyitása és mentése
+wordcraft	Track and review changes	Változások követése és véleményezése
+wordcraft	Tables of contents, footnotes, sources	Tartalomjegyzék, lábjegyzet, források
+wordcraft	Page layout and images	Oldalelrendezés és képek
+wordcraft	Tables and mail merge	Táblázatok és körlevél
+wordcraft	Spelling and grammar, offline	Helyesírás és nyelvtan, offline
+wordcraft	The Home tab and the Navigation pane	A Kezdőlap lap és a Navigációs ablak
+wordcraft	Track Changes and comments	Változások követése és megjegyzések
+wordcraft	The Design tab	A Tervezés lap
+wordcraft	The Layout tab	Az Elrendezés lap
+deckcraft	Slides that hold attention.	Diák, amelyek lekötik a figyelmet.
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	PPTX-fájlok megnyitása, szerkesztése és vetítése, Morph és előadói nézet.
+deckcraft	Open and save PPTX	PPTX megnyitása és mentése
+deckcraft	Presenting with Presenter View	Vetítés előadói nézettel
+deckcraft	Slide masters, layouts and themes	Diaminták, elrendezések és témák
+deckcraft	More than 150 shapes and connectors	Több mint 150 alakzat és összekötő
+deckcraft	Transitions with Morph, and animations	Áttűnések Morph-fal és animációk
+deckcraft	Export as PDF, image and GIF	Exportálás PDF-be, képbe és GIF-be
+deckcraft	Editing a slide, with sections and notes	Dia szerkesztése szakaszokkal és jegyzetekkel
+deckcraft	The Shape Format tab	Az Alakzatformátum lap
+deckcraft	The slide sorter	A diarendező
+deckcraft	The Format Shape pane	Az Alakzat formázása ablaktábla
+gridcraft	Tables that do the math.	Táblázatok, amelyek helyetted számolnak.
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	Szerkessz XLSX-fájlokat képletekkel, kimutatásokkal és diagramokkal.
+gridcraft	More than 500 functions	Több mint 500 függvény
+gridcraft	PivotTables with a field list	Kimutatások mezőlistával
+gridcraft	17 chart types	17 diagramtípus
+gridcraft	Conditional formatting	Feltételes formázás
+gridcraft	Sort, filter, Flash Fill	Rendezés, szűrés, Villámkitöltés
+gridcraft	Printing and PDF export	Nyomtatás és PDF-exportálás
+gridcraft	A quarterly sales dashboard	Negyedéves értékesítési irányítópult
+gridcraft	A household budget	Háztartási költségvetés
+gridcraft	A pivot table	Egy kimutatás
+gridcraft	Formatting a chart	Diagram formázása
+cadcraft	Floor plans and technical drawings.	Alaprajzok és műszaki rajzok.
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	Készíts pontos 2D-rajzokat parancssorral, gyakori CAD-rövidítésekkel és DWG-importtal.
+cadcraft	Command line with CAD aliases	Parancssor CAD-rövidítésekkel
+cadcraft	Precise with object snaps and grips	Pontosság tárgyraszterrel és fogókkal
+cadcraft	Technical drawings with dimensions	Műszaki rajzok méretezéssel
+cadcraft	Layers and properties	Fóliák és tulajdonságok
+cadcraft	Layouts and plotting to PDF	Elrendezések és plottolás PDF-be
+cadcraft	DXF and DWG files	DXF- és DWG-fájlok
+cadcraft	An apartment floor plan	Egy lakás alaprajza
+cadcraft	A mechanical bracket drawing	Egy tartókonzol rajza
+cadcraft	A layout sheet	Egy elrendezéslap
+soundcraft	Music and podcasts, edited and mixed.	Zene és podcastok, vágva és keverve.
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	Rendezz az Edit ablakban, keverj a Mix ablakban, és vedd fel minden csúszkamozdulatot.
+soundcraft	Recording with punch-in and loop recording	Felvétel punch-innel és ciklusban
+soundcraft	Mixer with inserts, sends and VCAs	Keverő insertekkel, sendekkel és VCA-kkal
+soundcraft	Live automation for every parameter	Élő automatizálás minden paraméterhez
+soundcraft	Built-in and third-party plugins	Beépített és külső bővítmények
+soundcraft	MIDI, instruments and notation	MIDI, hangszerek és kotta
+soundcraft	Loudness metering in LUFS	Hangosságmérés LUFS-ban
+soundcraft	The Edit window with a nine-track session	Az Edit ablak kilencsávos projekttel
+soundcraft	The Mix window	A Mix ablak
+soundcraft	Automation and memory locations	Automatizálás és memóriahelyek
+soundcraft	The Score Editor	A kottaszerkesztő
+figcraft	App and web interfaces.	App- és webes felületek.
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	Tervezz Auto Layouttal, komponensekkel és prototípusokkal, offline, fiók nélkül.
+figcraft	Auto Layout and layout grids	Auto Layout és elrendezési rácsok
+figcraft	Components with variants	Komponensek változatokkal
+figcraft	Variables with light and dark modes	Változók világos és sötét móddal
+figcraft	Clickable prototypes	Kattintható prototípusok
+figcraft	Code for CSS, React and SwiftUI	Kód CSS-hez, Reacthez és SwiftUI-hoz
+figcraft	Export at any size	Exportálás bármilyen méretben
+mailcraft	Mail, calendar and contacts together.	E-mail, naptár és névjegyek együtt.
+mailcraft	Your mail, appointments, contacts and tasks in one program.	Leveleid, időpontjaid, névjegyeid és feladataid egyetlen programban.
+mailcraft	Works with your mail provider over IMAP	Működik az e-mail-szolgáltatóddal IMAP-on
+mailcraft	Calendar with meetings and recurring events	Naptár értekezletekkel és ismétlődéssel
+mailcraft	Writing with signatures and spell check	Írás aláírással és helyesírás-ellenőrzéssel
+mailcraft	Rules, search and tasks	Szabályok, keresés és feladatok
+mailcraft	Bring .pst files along	Hozd magaddal a .pst-fájlokat
+mailcraft	Sign and encrypt	Aláírás és titkosítás
+mailcraft	The inbox with its reading pane	A beérkezett üzenetek olvasóablakkal
+mailcraft	The calendar's week view	A naptár heti nézete
+mailcraft	Writing a reply	Válasz írása

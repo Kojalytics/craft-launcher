@@ -266,7 +266,6 @@ filter	Installed	インストール済み
 	Features	機能
 	Latest release	最新リリース
 	Version	バージョン
-	Platforms	対応プラットフォーム
 	Enlarge picture	画像を拡大
 	Click to enlarge	クリックして拡大
 	Previous picture (←)	前の画像 (←)
@@ -377,7 +376,7 @@ filter	Installed	インストール済み
 	Your free 3-day trial has started. Install the apps you want.	3 日間の無料試用が始まりました。必要なアプリをインストールしてください。
 	Start the free trial or enter your license key to install apps.	アプリをインストールするには、無料試用を開始するか、ライセンスキーを入力してください。
 	Waiting…	待機中…
-	Removing {name}	{name} を削除しています
+	Removing {name}	{name} をアンインストールしています
 	Updating {name}	{name} を更新しています
 	Installing {name}	{name} をインストールしています
 	Texts and letters	文章と手紙
@@ -394,7 +393,7 @@ filter	Installed	インストール済み
 	Every Koja app	すべての Koja アプリ
 	All apps are up to date	すべてのアプリは最新です
 	All other apps are up to date	ほかのアプリは最新です
-	Open the main window	メインウインドウを開く
+	Open the main window	メインウィンドウを開く
 	About {name}	{name} について
 	Services	サービス
 	Hide {name}	{name} を非表示
@@ -403,3 +402,158 @@ filter	Installed	インストール済み
 	Quit {name}	{name} を終了
 @plural	{n} update is ready|{n} updates are ready	{n} 件の更新があります
 	{n}%	{n}%
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	写真もレイヤーファイルも、思いどおりに。
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	レイヤー、マスク、調整レイヤーで写真と PSD ファイルを編集します。
+photocraft	Corrections that don't destroy anything	非破壊の補正
+photocraft	PSD and PSB with layers	レイヤー付きの PSD と PSB
+photocraft	Selections and masks	選択範囲とマスク
+photocraft	Layer styles, even on text	テキストにもレイヤースタイル
+photocraft	Filters with live preview	ライブプレビュー付きフィルター
+photocraft	Color management up to 32-bit	32 bit までのカラーマネジメント
+photocraft	Curves and type layers	トーンカーブとテキストレイヤー
+photocraft	Levels with a live histogram	ライブヒストグラムでレベル補正
+photocraft	Layer styles on live type	編集可能な文字にレイヤースタイル
+photocraft	Selections and masked adjustments	選択範囲とマスク付きの補正
+vectorcraft	Logos, icons and illustrations.	ロゴ、アイコン、イラスト。
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	ペンツール、パスファインダー、シェイプ形成で描画。効果はすべて再編集できます。
+vectorcraft	Pen tool, Pathfinder, Shape Builder	ペンツール、パスファインダー、シェイプ形成
+vectorcraft	Effects that stay editable	再編集できる効果
+vectorcraft	Turn images into vector paths	画像をベクターパスに変換
+vectorcraft	Drawing on a perspective grid	遠近グリッドでの描画
+vectorcraft	Smooth even with many shapes	図形が多くても滑らか
+vectorcraft	SVG and PDF, in and out	SVG と PDF の読み込みと書き出し
+vectorcraft	The Neon Drive poster	「Neon Drive」のポスター
+vectorcraft	Live blends	ライブブレンド
+vectorcraft	A feature sheet and the Layers panel	製品シートとレイヤーパネル
+vectorcraft	Pathfinder and exact booleans	パスファインダーと正確なブール演算
+filmcraft	Edit, color and mix in one place.	編集、カラー、ミックスをひとつに。
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	ソース/プログラムモニターとマルチトラックのタイムラインで、編集、グレーディング、ミックス。
+filmcraft	Multitrack timeline with every trim mode	全トリムモード対応のマルチトラックタイムライン
+filmcraft	Color correction with scopes	スコープを使ったカラー補正
+filmcraft	Keyframes with speed graph	速度グラフ付きキーフレーム
+filmcraft	Titles and subtitles	タイトルと字幕
+filmcraft	Loudness to EBU R128	EBU R128 準拠のラウドネス
+filmcraft	Export in the background	バックグラウンドで書き出し
+filmcraft	The Color workspace, with scopes	スコープのあるカラーワークスペース
+filmcraft	The Assembly workspace	アセンブリワークスペース
+filmcraft	Keyframes in Effect Controls	エフェクトコントロールのキーフレーム
+lightcraft	Your RAW photos, developed on your computer.	あなたの RAW 写真を、あなたのパソコンで現像。
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	写真を管理して RAW を現像。元のファイルは一切変更されません。
+lightcraft	A library for large photo collections	大量の写真に対応するライブラリ
+lightcraft	Color and color grading	カラーとカラーグレーディング
+lightcraft	Masks for sky, subject and gradients	空、被写体、グラデーションのマスク
+lightcraft	Light, curves and effects	ライト、カーブ、効果
+lightcraft	Presets and copying settings	プリセットと設定のコピー
+lightcraft	Crop, retouch, HDR, panorama	切り抜き、レタッチ、HDR、パノラマ
+lightcraft	The Edit view	編集ビュー
+lightcraft	The tone curve	トーンカーブ
+lightcraft	Color grading wheels	カラーグレーディングのホイール
+lightcraft	A radial mask over a sky mask	空のマスクに重ねた円形マスク
+pdfcraft	Everything you do with PDFs.	PDF の作業を、すべてここで。
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	PDF の閲覧、整理、結合、パスワード保護。オフラインで、アカウントも不要です。
+pdfcraft	Organize, rotate, delete pages	ページの整理、回転、削除
+pdfcraft	Merge and split PDFs	PDF の結合と分割
+pdfcraft	Search as you type	入力しながら検索
+pdfcraft	Forms, comments, layers	フォーム、注釈、レイヤー
+pdfcraft	Password protection up to AES-256	AES-256 までのパスワード保護
+pdfcraft	Original data stays intact	元のデータはそのまま
+effectcraft	Titles, animations and effects.	タイトル、アニメーション、エフェクト。
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	レイヤー、キーフレーム、タイムラインで、文字、画像、動画に動きを。
+effectcraft	More than 250 effects	250 種類以上のエフェクト
+effectcraft	Keyframes and Graph Editor	キーフレームとグラフエディター
+effectcraft	Real 3D with cameras and lights	カメラとライトで本格 3D
+effectcraft	Layers, text and shapes	レイヤー、テキスト、シェイプ
+effectcraft	Expressions in JavaScript	JavaScript のエクスプレッション
+effectcraft	Lottie for websites and apps	Web サイトやアプリ向けの Lottie
+effectcraft	An animated composition	アニメーションのコンポジション
+effectcraft	The Graph Editor	グラフエディター
+effectcraft	Particles and Effect Controls	パーティクルとエフェクトコントロール
+effectcraft	3D layers with cameras and lights	カメラとライトを使う 3D レイヤー
+designcraft	Flyers, brochures and magazines.	チラシ、パンフレット、雑誌。
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	親ページと段落スタイルでレイアウトし、印刷用データとして書き出します。
+designcraft	Print-ready PDF with bleed	裁ち落とし付きの印刷用 PDF
+designcraft	Spreads and master pages	見開きと親ページ
+designcraft	Text that flows across columns and pages	段やページをまたいで流れるテキスト
+designcraft	Paragraph and character styles	段落スタイルと文字スタイル
+designcraft	Open and export IDML files	IDML ファイルの読み込みと書き出し
+designcraft	Footnotes, index and books	脚注、索引、ブック
+designcraft	A magazine spread with a threaded story	テキストが連結した雑誌の見開き
+wordcraft	Letters, reports and term papers.	手紙、報告書、レポート。
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	使い慣れたリボンで文書を作成し、.docx ファイルを直接編集します。
+wordcraft	Open and save .docx	.docx を開いて保存
+wordcraft	Track and review changes	変更履歴の記録と校閲
+wordcraft	Tables of contents, footnotes, sources	目次、脚注、引用文献
+wordcraft	Page layout and images	ページレイアウトと画像
+wordcraft	Tables and mail merge	表と差し込み印刷
+wordcraft	Spelling and grammar, offline	オフラインのスペルチェックと文章校正
+wordcraft	The Home tab and the Navigation pane	［ホーム］タブとナビゲーションウィンドウ
+wordcraft	Track Changes and comments	変更履歴とコメント
+wordcraft	The Design tab	［デザイン］タブ
+wordcraft	The Layout tab	［レイアウト］タブ
+deckcraft	Slides that hold attention.	注目を引きつけるスライド。
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	PPTX ファイルを開いて編集、発表。Morph と発表者ビューに対応します。
+deckcraft	Open and save PPTX	PPTX を開いて保存
+deckcraft	Presenting with Presenter View	発表者ビューで発表
+deckcraft	Slide masters, layouts and themes	スライドマスター、レイアウト、テーマ
+deckcraft	More than 150 shapes and connectors	150 種類以上の図形とコネクタ
+deckcraft	Transitions with Morph, and animations	Morph などの画面切り替えとアニメーション
+deckcraft	Export as PDF, image and GIF	PDF、画像、GIF に書き出し
+deckcraft	Editing a slide, with sections and notes	セクションとノートのあるスライド編集
+deckcraft	The Shape Format tab	［図形の書式］タブ
+deckcraft	The slide sorter	スライド一覧
+deckcraft	The Format Shape pane	［図形の書式設定］ウィンドウ
+gridcraft	Tables that do the math.	計算してくれる表。
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	数式、ピボットテーブル、グラフを使った XLSX ファイルを編集します。
+gridcraft	More than 500 functions	500 以上の関数
+gridcraft	PivotTables with a field list	フィールドリスト付きピボットテーブル
+gridcraft	17 chart types	17 種類のグラフ
+gridcraft	Conditional formatting	条件付き書式
+gridcraft	Sort, filter, Flash Fill	並べ替え、フィルター、フラッシュフィル
+gridcraft	Printing and PDF export	印刷と PDF 出力
+gridcraft	A quarterly sales dashboard	四半期の売上ダッシュボード
+gridcraft	A household budget	家計の予算表
+gridcraft	A pivot table	ピボットテーブル
+gridcraft	Formatting a chart	グラフの書式設定
+cadcraft	Floor plans and technical drawings.	間取り図と技術図面。
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	コマンドライン、一般的な CAD エイリアス、DWG 読み込みで、正確な 2D 図面を作成。
+cadcraft	Command line with CAD aliases	CAD エイリアスが使えるコマンドライン
+cadcraft	Precise with object snaps and grips	オブジェクトスナップとグリップで正確に
+cadcraft	Technical drawings with dimensions	寸法入りの技術図面
+cadcraft	Layers and properties	画層とプロパティ
+cadcraft	Layouts and plotting to PDF	レイアウトと PDF への印刷
+cadcraft	DXF and DWG files	DXF と DWG ファイル
+cadcraft	An apartment floor plan	マンションの間取り図
+cadcraft	A mechanical bracket drawing	機械部品ブラケットの図面
+cadcraft	A layout sheet	レイアウトシート
+soundcraft	Music and podcasts, edited and mixed.	音楽とポッドキャストの編集とミックス。
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	編集ウィンドウで構成し、ミックスウィンドウで調整。フェーダー操作はすべて記録できます。
+soundcraft	Recording with punch-in and loop recording	パンチインとループ録音に対応
+soundcraft	Mixer with inserts, sends and VCAs	インサート、センド、VCA 対応のミキサー
+soundcraft	Live automation for every parameter	全パラメーターのライブオートメーション
+soundcraft	Built-in and third-party plugins	内蔵プラグインと他社製プラグイン
+soundcraft	MIDI, instruments and notation	MIDI、インストゥルメント、譜面
+soundcraft	Loudness metering in LUFS	LUFS によるラウドネス測定
+soundcraft	The Edit window with a nine-track session	9 トラックの編集ウィンドウ
+soundcraft	The Mix window	ミックスウィンドウ
+soundcraft	Automation and memory locations	オートメーションとメモリーロケーション
+soundcraft	The Score Editor	スコアエディター
+figcraft	App and web interfaces.	アプリと Web の画面デザイン。
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	オートレイアウト、コンポーネント、プロトタイプでデザイン。オフライン、アカウント不要。
+figcraft	Auto Layout and layout grids	オートレイアウトとレイアウトグリッド
+figcraft	Components with variants	バリアント付きコンポーネント
+figcraft	Variables with light and dark modes	ライトとダークのモードを持つ変数
+figcraft	Clickable prototypes	クリックできるプロトタイプ
+figcraft	Code for CSS, React and SwiftUI	CSS、React、SwiftUI のコード
+figcraft	Export at any size	好きなサイズで書き出し
+mailcraft	Mail, calendar and contacts together.	メール、予定表、連絡先をひとつに。
+mailcraft	Your mail, appointments, contacts and tasks in one program.	メール、予定、連絡先、タスクをひとつのアプリで。
+mailcraft	Works with your mail provider over IMAP	お使いのメールを IMAP で利用
+mailcraft	Calendar with meetings and recurring events	会議と定期的な予定に対応した予定表
+mailcraft	Writing with signatures and spell check	署名とスペルチェックでメール作成
+mailcraft	Rules, search and tasks	ルール、検索、タスク
+mailcraft	Bring .pst files along	.pst ファイルを引き継ぎ
+mailcraft	Sign and encrypt	署名と暗号化
+mailcraft	The inbox with its reading pane	閲覧ウィンドウのある受信トレイ
+mailcraft	The calendar's week view	予定表の週表示
+mailcraft	Writing a reply	返信の作成

@@ -29,10 +29,14 @@ const TILE_GAP: f32 = 16.0;
 const TILE_MIN_W: f32 = 168.0;
 const TILE_MIN_H: f32 = 196.0;
 const TILE_MAX_H: f32 = 340.0;
+/// On a wide window tiles grow with their width, up to this tall.
+const TILE_LARGE_H: f32 = 450.0;
 /// The size the tiles are drawn for; text and marks shrink with smaller ones.
 const TILE_DESIGN_H: f32 = 326.0;
 
 const ICON_MAX: f32 = 98.0;
+/// The same on a wide window (the pictures are 256 px wide: sharp up to here on a fine screen).
+const ICON_LARGE: f32 = 126.0;
 /// An icon's cell is never narrower than this.
 const CELL_MIN_W: f32 = 104.0;
 /// From an icon to its name, and the name's own line.
@@ -157,16 +161,19 @@ impl LauncherUi {
         let cell_cols = ((width / CELL_MIN_W).floor() as usize).max(1);
         let cells = rows_of(studio.len(), cell_cols);
         let cell_w = width / cells.first().copied().unwrap_or(1).max(1) as f32;
-        let icon = (cell_w * 0.74).clamp(60.0, ICON_MAX);
-        let cell_h = icon + ICON_NAME_GAP + ICON_NAME_H;
-        let studio_h = if studio.is_empty() { 0.0 } else { 78.0 + cells.len() as f32 * (cell_h + ICON_ROW_GAP) };
-
         let tile_cols = (((width + TILE_GAP) / (TILE_MIN_W + TILE_GAP)).floor() as usize).max(1);
         let tiles = rows_of(office.len(), tile_cols);
+        // A very large window gets larger icons and tiles instead of empty space.
+        let studio_height = |icon: f32| 88.0 + cells.len() as f32 * (icon + ICON_NAME_GAP + ICON_NAME_H + ICON_ROW_GAP);
+        let spare = bottom - ui.cursor().top() - studio_height(ICON_MAX) - tiles.len() as f32 * TILE_MAX_H;
+        let icon = (cell_w * 0.74).clamp(60.0, egui::lerp(ICON_MAX..=ICON_LARGE, (spare / 200.0).clamp(0.0, 1.0)));
+        let studio_h = if studio.is_empty() { 0.0 } else { studio_height(icon) };
         if !tiles.is_empty() {
             let rows = tiles.len() as f32;
             let left = bottom - ui.cursor().top() - studio_h;
-            let h = ((left - (rows - 1.0) * TILE_GAP) / rows).clamp(TILE_MIN_H, TILE_MAX_H).round();
+            let tile_w = (width + TILE_GAP) / tiles[0] as f32 - TILE_GAP;
+            let tile_max = (tile_w * 1.3).clamp(TILE_MAX_H, TILE_LARGE_H);
+            let h = ((left - (rows - 1.0) * TILE_GAP) / rows).clamp(TILE_MIN_H, tile_max).round();
             let mut ids = office.iter();
             for (row, n) in tiles.iter().enumerate() {
                 if row > 0 {

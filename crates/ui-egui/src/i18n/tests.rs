@@ -187,6 +187,18 @@ fn complete_catalogs_translate_every_tagline() {
 }
 
 #[test]
+fn every_catalog_translates_the_product_pages() {
+    for lang in catalogs() {
+        let catalog = Catalog::parse(lang.source);
+        for page in &artcraft_launcher_core::details::DETAILS {
+            for text in page.texts() {
+                assert!(catalog.contextual(page.id, text).is_some(), "{}: {}: {text}", lang.code, page.id);
+            }
+        }
+    }
+}
+
+#[test]
 fn product_names_stay_in_english() {
     for lang in Lang::all() {
         for name in ["Kojalytics Launcher", "Koja App Suite", "Launcher"] {
@@ -269,6 +281,34 @@ fn locale_tags_resolve() {
     assert_eq!(lang_from_tag("xx-XX"), None);
     assert_eq!(lang_from_tag(""), None);
     assert_eq!(super::detect::first_supported(["xx-XX", "ru-RU", "en-US"]), Some(Lang::RU));
+}
+
+/// What the systems themselves report for a computer set up in a language: the launcher opens in
+/// that language, or in the next one of the person's list it speaks, or in English.
+#[test]
+fn the_launcher_speaks_the_computers_language() {
+    for (reported, lang) in [
+        // macOS: the list under "Language & Region", with the region of the computer.
+        (&["de-DE", "en-DE"][..], Lang::DE),
+        (&["en-DE", "de-DE"], Lang::EN),
+        (&["en-GB"], Lang::EN),
+        (&["fr-DE", "de-DE"], Lang::FR),
+        (&["zh-Hans-DE", "de-DE"], Lang::ZH_CN),
+        (&["es-419", "en-US"], Lang::ES),
+        (&["ja-JP"], Lang::JA),
+        // Windows: the display languages.
+        (&["de-DE", "de", "en-US", "en"], Lang::DE),
+        (&["de-AT"], Lang::DE),
+        (&["pt-PT", "en-US"], Lang::PT_BR),
+        // Linux.
+        (&["pl_PL.UTF-8"], Lang::PL),
+        // A language the launcher doesn't speak: the person's next one, else English.
+        (&["it-IT", "de-DE", "en-US"], Lang::DE),
+        (&["tr-TR", "en-US"], Lang::EN),
+    ] {
+        assert_eq!(super::detect::first_supported(reported.iter().copied()), Some(lang), "{reported:?}");
+    }
+    assert_eq!(super::detect::first_supported(["tr-TR"]), None, "English then");
 }
 
 #[test]

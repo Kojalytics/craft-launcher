@@ -265,7 +265,6 @@ filter	Installed	Zainstalowane
 	Features	Funkcje
 	Latest release	Najnowsze wydanie
 	Version	Wersja
-	Platforms	Platformy
 	Enlarge picture	Powiększ obraz
 	Click to enlarge	Kliknij, aby powiększyć
 	Previous picture (←)	Poprzedni obraz (←)
@@ -383,10 +382,10 @@ filter	Installed	Zainstalowane
 	Tables and sums	Tabele i obliczenia
 	Presentations	Prezentacje
 	Email and calendar	Poczta i kalendarz
-	Read and edit	Czytaj i edytuj
+	Read and edit	Czytanie i edycja
 	Where do you want to start?	Od czego zaczynasz?
 	Photo, graphics, video and sound	Zdjęcia, grafika, wideo i dźwięk
-	Update now	Aktualizuj teraz
+	Update now	Zaktualizuj teraz
 	All apps as a list	Wszystkie aplikacje jako lista
 	Back to the start page	Wróć do strony głównej
 	All apps	Wszystkie aplikacje
@@ -402,3 +401,158 @@ filter	Installed	Zainstalowane
 	Quit {name}	Zakończ {name}
 @plural	{n} update is ready|{n} updates are ready	{n} aktualizacja jest gotowa|{n} aktualizacje są gotowe|{n} aktualizacji jest gotowych
 	{n}%	{n}%
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	Zdjęcia i pliki z warstwami, dokładnie tak, jak chcesz.
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	Edytuj zdjęcia i pliki PSD z warstwami, maskami i warstwami dopasowania.
+photocraft	Corrections that don't destroy anything	Korekty, które niczego nie niszczą
+photocraft	PSD and PSB with layers	PSD i PSB z warstwami
+photocraft	Selections and masks	Zaznaczenia i maski
+photocraft	Layer styles, even on text	Style warstw, także na tekście
+photocraft	Filters with live preview	Filtry z podglądem na żywo
+photocraft	Color management up to 32-bit	Zarządzanie kolorem do 32 bitów
+photocraft	Curves and type layers	Krzywe i warstwy tekstowe
+photocraft	Levels with a live histogram	Poziomy z histogramem na żywo
+photocraft	Layer styles on live type	Style warstw na edytowalnym tekście
+photocraft	Selections and masked adjustments	Zaznaczenia i korekty z maskami
+vectorcraft	Logos, icons and illustrations.	Logo, ikony i ilustracje.
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	Rysuj Piórem, Odnajdywaniem ścieżek i Generatorem kształtów. Każdy efekt da się edytować.
+vectorcraft	Pen tool, Pathfinder, Shape Builder	Pióro, Odnajdywanie ścieżek, Generator kształtów
+vectorcraft	Effects that stay editable	Efekty, które pozostają edytowalne
+vectorcraft	Turn images into vector paths	Zamiana obrazów w ścieżki wektorowe
+vectorcraft	Drawing on a perspective grid	Rysowanie na siatce perspektywy
+vectorcraft	Smooth even with many shapes	Płynnie nawet przy wielu kształtach
+vectorcraft	SVG and PDF, in and out	Otwieranie i zapis SVG oraz PDF
+vectorcraft	The Neon Drive poster	Plakat „Neon Drive”
+vectorcraft	Live blends	Aktywne przejścia
+vectorcraft	A feature sheet and the Layers panel	Karta produktu i panel Warstwy
+vectorcraft	Pathfinder and exact booleans	Odnajdywanie ścieżek i dokładne operacje logiczne
+filmcraft	Edit, color and mix in one place.	Montaż, kolor i dźwięk w jednym miejscu.
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	Montuj, koloruj i miksuj wideo z monitorami źródła i programu oraz wielościeżkową osią czasu.
+filmcraft	Multitrack timeline with every trim mode	Wielościeżkowa oś czasu z każdym trybem przycinania
+filmcraft	Color correction with scopes	Korekcja koloru z oscyloskopami
+filmcraft	Keyframes with speed graph	Klatki kluczowe z wykresem szybkości
+filmcraft	Titles and subtitles	Tytuły i napisy
+filmcraft	Loudness to EBU R128	Głośność wg EBU R128
+filmcraft	Export in the background	Eksport w tle
+filmcraft	The Color workspace, with scopes	Obszar roboczy Kolor z oscyloskopami
+filmcraft	The Assembly workspace	Obszar roboczy Zestawienie
+filmcraft	Keyframes in Effect Controls	Klatki kluczowe w Ustawieniach efektów
+lightcraft	Your RAW photos, developed on your computer.	Twoje zdjęcia RAW, wywołane na twoim komputerze.
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	Zarządzaj zdjęciami i wywołuj pliki RAW bez żadnych zmian w oryginałach.
+lightcraft	A library for large photo collections	Biblioteka dla dużych zbiorów zdjęć
+lightcraft	Color and color grading	Kolor i gradacja barwna
+lightcraft	Masks for sky, subject and gradients	Maski nieba, obiektu i gradienty
+lightcraft	Light, curves and effects	Światło, krzywe i efekty
+lightcraft	Presets and copying settings	Presety i kopiowanie ustawień
+lightcraft	Crop, retouch, HDR, panorama	Kadrowanie, retusz, HDR, panorama
+lightcraft	The Edit view	Widok edycji
+lightcraft	The tone curve	Krzywa tonalna
+lightcraft	Color grading wheels	Koła gradacji barwnej
+lightcraft	A radial mask over a sky mask	Maska radialna na masce nieba
+pdfcraft	Everything you do with PDFs.	Wszystko, co robisz z plikami PDF.
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	Czytaj, porządkuj, łącz i chroń hasłem pliki PDF, offline i bez konta.
+pdfcraft	Organize, rotate, delete pages	Porządkuj, obracaj i usuwaj strony
+pdfcraft	Merge and split PDFs	Łączenie i dzielenie PDF
+pdfcraft	Search as you type	Wyszukiwanie podczas pisania
+pdfcraft	Forms, comments, layers	Formularze, komentarze, warstwy
+pdfcraft	Password protection up to AES-256	Ochrona hasłem do AES-256
+pdfcraft	Original data stays intact	Oryginalne dane pozostają nienaruszone
+effectcraft	Titles, animations and effects.	Tytuły, animacje i efekty.
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	Ożyw tekst, zdjęcia i wideo dzięki warstwom, klatkom kluczowym i osi czasu.
+effectcraft	More than 250 effects	Ponad 250 efektów
+effectcraft	Keyframes and Graph Editor	Klatki kluczowe i Edytor wykresów
+effectcraft	Real 3D with cameras and lights	Prawdziwe 3D z kamerami i światłami
+effectcraft	Layers, text and shapes	Warstwy, tekst i kształty
+effectcraft	Expressions in JavaScript	Wyrażenia w JavaScript
+effectcraft	Lottie for websites and apps	Lottie na strony i do aplikacji
+effectcraft	An animated composition	Animowana kompozycja
+effectcraft	The Graph Editor	Edytor wykresów
+effectcraft	Particles and Effect Controls	Cząsteczki i Ustawienia efektów
+effectcraft	3D layers with cameras and lights	Warstwy 3D z kamerami i światłami
+designcraft	Flyers, brochures and magazines.	Ulotki, broszury i magazyny.
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	Składaj strony ze stronami wzorcowymi i stylami akapitowymi i eksportuj je gotowe do druku.
+designcraft	Print-ready PDF with bleed	PDF gotowy do druku, ze spadami
+designcraft	Spreads and master pages	Rozkładówki i strony wzorcowe
+designcraft	Text that flows across columns and pages	Tekst płynący przez łamy i strony
+designcraft	Paragraph and character styles	Style akapitowe i znakowe
+designcraft	Open and export IDML files	Otwieranie i eksport plików IDML
+designcraft	Footnotes, index and books	Przypisy, indeks i książki
+designcraft	A magazine spread with a threaded story	Rozkładówka magazynu z wątkiem tekstu
+wordcraft	Letters, reports and term papers.	Listy, raporty i prace zaliczeniowe.
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	Pisz ze Wstążką, którą już znasz, i edytuj bezpośrednio pliki .docx.
+wordcraft	Open and save .docx	Otwieranie i zapisywanie .docx
+wordcraft	Track and review changes	Śledzenie i recenzja zmian
+wordcraft	Tables of contents, footnotes, sources	Spisy treści, przypisy, źródła
+wordcraft	Page layout and images	Układ strony i obrazy
+wordcraft	Tables and mail merge	Tabele i korespondencja seryjna
+wordcraft	Spelling and grammar, offline	Pisownia i gramatyka, offline
+wordcraft	The Home tab and the Navigation pane	Karta Narzędzia główne i okienko Nawigacja
+wordcraft	Track Changes and comments	Śledzenie zmian i komentarze
+wordcraft	The Design tab	Karta Projektowanie
+wordcraft	The Layout tab	Karta Układ
+deckcraft	Slides that hold attention.	Slajdy, które przyciągają uwagę.
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	Otwieraj, edytuj i pokazuj pliki PPTX, z Morph i widokiem prezentera.
+deckcraft	Open and save PPTX	Otwieranie i zapisywanie PPTX
+deckcraft	Presenting with Presenter View	Pokaz z widokiem prezentera
+deckcraft	Slide masters, layouts and themes	Wzorce slajdów, układy i motywy
+deckcraft	More than 150 shapes and connectors	Ponad 150 kształtów i łączników
+deckcraft	Transitions with Morph, and animations	Przejścia z Morph i animacje
+deckcraft	Export as PDF, image and GIF	Eksport do PDF, obrazu i GIF
+deckcraft	Editing a slide, with sections and notes	Edycja slajdu z sekcjami i notatkami
+deckcraft	The Shape Format tab	Karta Formatowanie kształtu
+deckcraft	The slide sorter	Sortowanie slajdów
+deckcraft	The Format Shape pane	Okienko Formatowanie kształtu
+gridcraft	Tables that do the math.	Tabele, które liczą za ciebie.
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	Edytuj pliki XLSX z formułami, tabelami przestawnymi i wykresami.
+gridcraft	More than 500 functions	Ponad 500 funkcji
+gridcraft	PivotTables with a field list	Tabele przestawne z listą pól
+gridcraft	17 chart types	17 typów wykresów
+gridcraft	Conditional formatting	Formatowanie warunkowe
+gridcraft	Sort, filter, Flash Fill	Sortowanie, filtry, Wypełnianie błyskawiczne
+gridcraft	Printing and PDF export	Drukowanie i eksport do PDF
+gridcraft	A quarterly sales dashboard	Kwartalny pulpit sprzedaży
+gridcraft	A household budget	Budżet domowy
+gridcraft	A pivot table	Tabela przestawna
+gridcraft	Formatting a chart	Formatowanie wykresu
+cadcraft	Floor plans and technical drawings.	Rzuty i rysunki techniczne.
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	Twórz precyzyjne rysunki 2D z wierszem poleceń, popularnymi aliasami CAD i importem DWG.
+cadcraft	Command line with CAD aliases	Wiersz poleceń z aliasami CAD
+cadcraft	Precise with object snaps and grips	Precyzja dzięki lokalizacji i uchwytom
+cadcraft	Technical drawings with dimensions	Rysunki techniczne z wymiarami
+cadcraft	Layers and properties	Warstwy i właściwości
+cadcraft	Layouts and plotting to PDF	Arkusze i kreślenie do PDF
+cadcraft	DXF and DWG files	Pliki DXF i DWG
+cadcraft	An apartment floor plan	Rzut mieszkania
+cadcraft	A mechanical bracket drawing	Rysunek uchwytu mechanicznego
+cadcraft	A layout sheet	Arkusz wydruku
+soundcraft	Music and podcasts, edited and mixed.	Muzyka i podcasty: montaż i miks.
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	Aranżuj w oknie Edit, miksuj w oknie Mix i nagrywaj każdy ruch suwaka.
+soundcraft	Recording with punch-in and loop recording	Nagrywanie z punch-in i w pętli
+soundcraft	Mixer with inserts, sends and VCAs	Mikser z insertami, wysyłkami i VCA
+soundcraft	Live automation for every parameter	Automatyka na żywo każdego parametru
+soundcraft	Built-in and third-party plugins	Wtyczki wbudowane i innych firm
+soundcraft	MIDI, instruments and notation	MIDI, instrumenty i notacja
+soundcraft	Loudness metering in LUFS	Pomiar głośności w LUFS
+soundcraft	The Edit window with a nine-track session	Okno Edit z sesją na dziewięć ścieżek
+soundcraft	The Mix window	Okno Mix
+soundcraft	Automation and memory locations	Automatyka i lokalizacje pamięci
+soundcraft	The Score Editor	Edytor nutowy
+figcraft	App and web interfaces.	Interfejsy aplikacji i stron.
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	Projektuj z Auto Layout, komponentami i prototypami, offline i bez konta.
+figcraft	Auto Layout and layout grids	Auto Layout i siatki układu
+figcraft	Components with variants	Komponenty z wariantami
+figcraft	Variables with light and dark modes	Zmienne z trybem jasnym i ciemnym
+figcraft	Clickable prototypes	Klikalne prototypy
+figcraft	Code for CSS, React and SwiftUI	Kod dla CSS, React i SwiftUI
+figcraft	Export at any size	Eksport w dowolnym rozmiarze
+mailcraft	Mail, calendar and contacts together.	Poczta, kalendarz i kontakty razem.
+mailcraft	Your mail, appointments, contacts and tasks in one program.	Twoja poczta, terminy, kontakty i zadania w jednym programie.
+mailcraft	Works with your mail provider over IMAP	Działa z twoją pocztą przez IMAP
+mailcraft	Calendar with meetings and recurring events	Kalendarz ze spotkaniami i cyklami
+mailcraft	Writing with signatures and spell check	Pisanie z podpisem i pisownią
+mailcraft	Rules, search and tasks	Reguły, wyszukiwanie i zadania
+mailcraft	Bring .pst files along	Zabierz ze sobą pliki .pst
+mailcraft	Sign and encrypt	Podpisywanie i szyfrowanie
+mailcraft	The inbox with its reading pane	Skrzynka odbiorcza z okienkiem odczytu
+mailcraft	The calendar's week view	Widok tygodnia w kalendarzu
+mailcraft	Writing a reply	Pisanie odpowiedzi

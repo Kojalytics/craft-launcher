@@ -240,7 +240,6 @@ filter	Installed	Nainstalováno
 	Features	Funkce
 	Latest release	Nejnovější verze
 	Version	Verze
-	Platforms	Platformy
 	Enlarge picture	Zvětšit obrázek
 	Click to enlarge	Kliknutím zvětšíte
 	Previous picture (←)	Předchozí obrázek (←)
@@ -350,7 +349,7 @@ filter	Installed	Nainstalováno
 	Presentations	Prezentace
 	Email and calendar	E-mail a kalendář
 	Read and edit	Čtení a úpravy
-	Where do you want to start?	Čím začneš?
+	Where do you want to start?	Čím začnete?
 	Photo, graphics, video and sound	Fotky, grafika, video a zvuk
 	Update now	Aktualizovat
 	All apps as a list	Všechny aplikace jako seznam
@@ -368,3 +367,158 @@ filter	Installed	Nainstalováno
 	Quit {name}	Ukončit {name}
 @plural	{n} update is ready|{n} updates are ready	{n} aktualizace je připravena|{n} aktualizace jsou připraveny|{n} aktualizací je připraveno
 	{n}%	{n} %
+# Product pages: headline, description, features and captions of each app.
+photocraft	Photos and layered files, exactly how you want them.	Fotky a soubory s vrstvami, přesně jak je chcete.
+photocraft	Edit photos and PSD files with layers, masks and adjustment layers.	Upravujte fotky a soubory PSD s vrstvami, maskami a vrstvami úprav.
+photocraft	Corrections that don't destroy anything	Korekce, které nic nezničí
+photocraft	PSD and PSB with layers	PSD a PSB s vrstvami
+photocraft	Selections and masks	Výběry a masky
+photocraft	Layer styles, even on text	Styly vrstev, i na textu
+photocraft	Filters with live preview	Filtry s živým náhledem
+photocraft	Color management up to 32-bit	Správa barev až do 32 bitů
+photocraft	Curves and type layers	Křivky a textové vrstvy
+photocraft	Levels with a live histogram	Úrovně s živým histogramem
+photocraft	Layer styles on live type	Styly vrstev na editovatelném textu
+photocraft	Selections and masked adjustments	Výběry a maskované úpravy
+vectorcraft	Logos, icons and illustrations.	Loga, ikony a ilustrace.
+vectorcraft	Draw with the Pen tool, Pathfinder and Shape Builder, and keep every effect editable.	Kreslete Perem, Cestářem a Tvorbou tvarů. Každý efekt zůstává upravitelný.
+vectorcraft	Pen tool, Pathfinder, Shape Builder	Pero, Cestář, Tvorba tvarů
+vectorcraft	Effects that stay editable	Efekty, které zůstávají upravitelné
+vectorcraft	Turn images into vector paths	Převod obrázků na vektorové cesty
+vectorcraft	Drawing on a perspective grid	Kreslení v perspektivní mřížce
+vectorcraft	Smooth even with many shapes	Plynulé i s mnoha tvary
+vectorcraft	SVG and PDF, in and out	Otevírá a ukládá SVG i PDF
+vectorcraft	The Neon Drive poster	Plakát „Neon Drive“
+vectorcraft	Live blends	Živé přechody
+vectorcraft	A feature sheet and the Layers panel	Produktový list a panel Vrstvy
+vectorcraft	Pathfinder and exact booleans	Cestář a přesné logické operace
+filmcraft	Edit, color and mix in one place.	Střih, barvy a zvuk na jednom místě.
+filmcraft	Edit, grade and mix videos with Source and Program Monitors and a multitrack timeline.	Stříhejte, kolorujte a míchejte videa se zdrojovým a programovým monitorem a vícestopou časovou osou.
+filmcraft	Multitrack timeline with every trim mode	Vícestopá časová osa se všemi režimy trimu
+filmcraft	Color correction with scopes	Korekce barev se scopy
+filmcraft	Keyframes with speed graph	Klíčové snímky s grafem rychlosti
+filmcraft	Titles and subtitles	Titulky a popisky
+filmcraft	Loudness to EBU R128	Hlasitost podle EBU R128
+filmcraft	Export in the background	Export na pozadí
+filmcraft	The Color workspace, with scopes	Pracovní plocha Barvy se scopy
+filmcraft	The Assembly workspace	Pracovní plocha Sestavení
+filmcraft	Keyframes in Effect Controls	Klíčové snímky v Ovládání efektů
+lightcraft	Your RAW photos, developed on your computer.	Vaše fotky RAW, vyvolané na vašem počítači.
+lightcraft	Manage your photos and develop RAW files without your originals ever being changed.	Spravujte fotky a vyvolávejte soubory RAW, aniž by se originály jakkoli změnily.
+lightcraft	A library for large photo collections	Knihovna pro velké sbírky fotek
+lightcraft	Color and color grading	Barvy a color grading
+lightcraft	Masks for sky, subject and gradients	Masky pro oblohu, objekt a přechody
+lightcraft	Light, curves and effects	Světlo, křivky a efekty
+lightcraft	Presets and copying settings	Presety a kopírování nastavení
+lightcraft	Crop, retouch, HDR, panorama	Ořez, retuš, HDR, panorama
+lightcraft	The Edit view	Zobrazení úprav
+lightcraft	The tone curve	Tónová křivka
+lightcraft	Color grading wheels	Kola pro color grading
+lightcraft	A radial mask over a sky mask	Radiální maska na masce oblohy
+pdfcraft	Everything you do with PDFs.	Všechno, co děláte se soubory PDF.
+pdfcraft	Read, organize, merge and password-protect PDFs, offline and without an account.	Čtěte, uspořádejte, slučujte a chraňte heslem soubory PDF, offline a bez účtu.
+pdfcraft	Organize, rotate, delete pages	Řazení, otáčení a mazání stránek
+pdfcraft	Merge and split PDFs	Slučování a rozdělování PDF
+pdfcraft	Search as you type	Hledání během psaní
+pdfcraft	Forms, comments, layers	Formuláře, komentáře, vrstvy
+pdfcraft	Password protection up to AES-256	Ochrana heslem až AES-256
+pdfcraft	Original data stays intact	Původní data zůstávají nedotčená
+effectcraft	Titles, animations and effects.	Titulky, animace a efekty.
+effectcraft	Bring text, pictures and video to life, with layers, keyframes and a timeline.	Rozhýbejte text, obrázky a video pomocí vrstev, klíčových snímků a časové osy.
+effectcraft	More than 250 effects	Více než 250 efektů
+effectcraft	Keyframes and Graph Editor	Klíčové snímky a Editor grafů
+effectcraft	Real 3D with cameras and lights	Skutečné 3D s kamerami a světly
+effectcraft	Layers, text and shapes	Vrstvy, text a tvary
+effectcraft	Expressions in JavaScript	Výrazy v jazyce JavaScript
+effectcraft	Lottie for websites and apps	Lottie pro weby a aplikace
+effectcraft	An animated composition	Animovaná kompozice
+effectcraft	The Graph Editor	Editor grafů
+effectcraft	Particles and Effect Controls	Částice a Ovládání efektů
+effectcraft	3D layers with cameras and lights	3D vrstvy s kamerami a světly
+designcraft	Flyers, brochures and magazines.	Letáky, brožury a časopisy.
+designcraft	Lay out pages with master pages and paragraph styles, and export them ready for print.	Sázejte stránky se vzorovými stránkami a styly odstavců a exportujte je připravené pro tisk.
+designcraft	Print-ready PDF with bleed	PDF pro tisk se spadávkou
+designcraft	Spreads and master pages	Dvoustrany a vzorové stránky
+designcraft	Text that flows across columns and pages	Text plynoucí přes sloupce a strany
+designcraft	Paragraph and character styles	Styly odstavců a znaků
+designcraft	Open and export IDML files	Otevírání a export souborů IDML
+designcraft	Footnotes, index and books	Poznámky pod čarou, rejstřík a knihy
+designcraft	A magazine spread with a threaded story	Časopisová dvoustrana se zřetězeným textem
+wordcraft	Letters, reports and term papers.	Dopisy, zprávy a seminární práce.
+wordcraft	Write with the Ribbon you already know, and edit .docx files directly.	Pište s pásem karet, který už znáte, a upravujte přímo soubory .docx.
+wordcraft	Open and save .docx	Otevírání a ukládání .docx
+wordcraft	Track and review changes	Sledování a revize změn
+wordcraft	Tables of contents, footnotes, sources	Obsahy, poznámky pod čarou, zdroje
+wordcraft	Page layout and images	Rozložení stránky a obrázky
+wordcraft	Tables and mail merge	Tabulky a hromadná korespondence
+wordcraft	Spelling and grammar, offline	Pravopis a gramatika, offline
+wordcraft	The Home tab and the Navigation pane	Karta Domů a navigační podokno
+wordcraft	Track Changes and comments	Sledování změn a komentáře
+wordcraft	The Design tab	Karta Návrh
+wordcraft	The Layout tab	Karta Rozložení
+deckcraft	Slides that hold attention.	Snímky, které zaujmou.
+deckcraft	Open, edit and present PPTX files, with Morph and Presenter View.	Otevírejte, upravujte a promítejte soubory PPTX s Morph a zobrazením prezentujícího.
+deckcraft	Open and save PPTX	Otevírání a ukládání PPTX
+deckcraft	Presenting with Presenter View	Promítání se zobrazením prezentujícího
+deckcraft	Slide masters, layouts and themes	Předlohy snímků, rozložení a motivy
+deckcraft	More than 150 shapes and connectors	Přes 150 tvarů a spojnic
+deckcraft	Transitions with Morph, and animations	Přechody s Morph a animace
+deckcraft	Export as PDF, image and GIF	Export do PDF, obrázku a GIF
+deckcraft	Editing a slide, with sections and notes	Úprava snímku s oddíly a poznámkami
+deckcraft	The Shape Format tab	Karta Formát obrazce
+deckcraft	The slide sorter	Řazení snímků
+deckcraft	The Format Shape pane	Podokno Formát obrazce
+gridcraft	Tables that do the math.	Tabulky, které počítají za vás.
+gridcraft	Edit XLSX files with formulas, PivotTables and charts.	Upravujte soubory XLSX se vzorci, kontingenčními tabulkami a grafy.
+gridcraft	More than 500 functions	Více než 500 funkcí
+gridcraft	PivotTables with a field list	Kontingenční tabulky se seznamem polí
+gridcraft	17 chart types	17 typů grafů
+gridcraft	Conditional formatting	Podmíněné formátování
+gridcraft	Sort, filter, Flash Fill	Řazení, filtry, Dynamické doplňování
+gridcraft	Printing and PDF export	Tisk a export do PDF
+gridcraft	A quarterly sales dashboard	Čtvrtletní přehled prodeje
+gridcraft	A household budget	Rozpočet domácnosti
+gridcraft	A pivot table	Kontingenční tabulka
+gridcraft	Formatting a chart	Formátování grafu
+cadcraft	Floor plans and technical drawings.	Půdorysy a technické výkresy.
+cadcraft	Create precise 2D drawings with a command line, common CAD aliases and DWG import.	Vytvářejte přesné 2D výkresy s příkazovým řádkem, běžnými aliasy CAD a importem DWG.
+cadcraft	Command line with CAD aliases	Příkazový řádek s aliasy CAD
+cadcraft	Precise with object snaps and grips	Přesnost díky uchopení objektů a uzlům
+cadcraft	Technical drawings with dimensions	Technické výkresy s kótami
+cadcraft	Layers and properties	Hladiny a vlastnosti
+cadcraft	Layouts and plotting to PDF	Rozvržení a vykreslení do PDF
+cadcraft	DXF and DWG files	Soubory DXF a DWG
+cadcraft	An apartment floor plan	Půdorys bytu
+cadcraft	A mechanical bracket drawing	Výkres mechanického držáku
+cadcraft	A layout sheet	List rozvržení
+soundcraft	Music and podcasts, edited and mixed.	Hudba a podcasty, sestříhané a smíchané.
+soundcraft	Arrange in the Edit window, balance in the Mix window, and record every fader move.	Aranžujte v okně Edit, míchejte v okně Mix a nahrajte každý pohyb faderu.
+soundcraft	Recording with punch-in and loop recording	Nahrávání s punch-in a ve smyčce
+soundcraft	Mixer with inserts, sends and VCAs	Mixážní pult s inserty, sendy a VCA
+soundcraft	Live automation for every parameter	Živá automatizace všech parametrů
+soundcraft	Built-in and third-party plugins	Vestavěné pluginy i od jiných firem
+soundcraft	MIDI, instruments and notation	MIDI, nástroje a notace
+soundcraft	Loudness metering in LUFS	Měření hlasitosti v LUFS
+soundcraft	The Edit window with a nine-track session	Okno Edit s relací o devíti stopách
+soundcraft	The Mix window	Okno Mix
+soundcraft	Automation and memory locations	Automatizace a paměťové pozice
+soundcraft	The Score Editor	Notový editor
+figcraft	App and web interfaces.	Rozhraní aplikací a webů.
+figcraft	Design with Auto Layout, components and prototypes, offline and without an account.	Navrhujte s Auto Layout, komponentami a prototypy, offline a bez účtu.
+figcraft	Auto Layout and layout grids	Auto Layout a mřížky rozvržení
+figcraft	Components with variants	Komponenty s variantami
+figcraft	Variables with light and dark modes	Proměnné se světlým a tmavým režimem
+figcraft	Clickable prototypes	Klikací prototypy
+figcraft	Code for CSS, React and SwiftUI	Kód pro CSS, React a SwiftUI
+figcraft	Export at any size	Export v libovolné velikosti
+mailcraft	Mail, calendar and contacts together.	E-mail, kalendář a kontakty pohromadě.
+mailcraft	Your mail, appointments, contacts and tasks in one program.	Vaše e-maily, schůzky, kontakty a úkoly v jednom programu.
+mailcraft	Works with your mail provider over IMAP	Funguje s tvým e-mailem přes IMAP
+mailcraft	Calendar with meetings and recurring events	Kalendář se schůzkami a opakováním
+mailcraft	Writing with signatures and spell check	Psaní s podpisem a kontrolou pravopisu
+mailcraft	Rules, search and tasks	Pravidla, hledání a úkoly
+mailcraft	Bring .pst files along	Vezmi si s sebou soubory .pst
+mailcraft	Sign and encrypt	Podepisování a šifrování
+mailcraft	The inbox with its reading pane	Doručená pošta s podoknem čtení
+mailcraft	The calendar's week view	Týdenní zobrazení kalendáře
+mailcraft	Writing a reply	Psaní odpovědi

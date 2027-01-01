@@ -1295,7 +1295,7 @@ fn an_apps_page_opens_with_its_pictures() {
     h.run_steps(8);
     open_page(&mut h, "Koja Photo");
     snapshot(&mut h, "details-dark");
-    h.get_by_label_contains("The image editor you already know how to use");
+    h.get_by_label_contains("Photos and layered files, exactly how you want them");
     h.get_by_label_contains("Curves and type layers · 1/4");
     // The page links to the Kojalytics website, and to no GitHub page.
     assert!(h.query_by_label("Website").is_some());
@@ -1310,7 +1310,7 @@ fn an_apps_page_opens_with_its_pictures() {
     // Esc closes it and the page is gone once it has slid out.
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    assert!(h.query_by_label_contains("The image editor you already know").is_none());
+    assert!(h.query_by_label_contains("Photos and layered files").is_none());
 }
 
 #[test]
@@ -1319,7 +1319,7 @@ fn details_drawer_in_the_light_theme() {
     h.run_steps(8);
     open_page(&mut h, "Koja Photo");
     snapshot(&mut h, "details-light");
-    h.get_by_label_contains("The image editor you already know how to use");
+    h.get_by_label_contains("Photos and layered files, exactly how you want them");
 }
 
 fn fetches(sent: &Rc<RefCell<Vec<Command>>>, app: &str) -> usize {
@@ -1361,7 +1361,7 @@ fn a_frame_stands_in_for_the_pictures_until_they_arrive() {
     h.get_by_label("Loading pictures…");
     assert!(h.query_by_label("Enlarge picture").is_none(), "there is nothing to enlarge yet");
     // The rest of the page is there, and the arrows work on the frames.
-    h.get_by_label_contains("The image editor you already know how to use");
+    h.get_by_label_contains("Photos and layered files, exactly how you want them");
     h.get_by_label("Next picture (→)").click();
     h.run_steps(3);
     h.get_by_label_contains("Levels with a live histogram · 2/4");
@@ -1383,7 +1383,7 @@ fn offline_the_frame_says_so_and_opening_the_page_again_retries() {
     h.get_by_label("Pictures couldn't be loaded. Reopen this page to try again.");
     assert!(h.query_by_label("Loading pictures…").is_none());
     assert!(h.query_by_label("Enlarge picture").is_none());
-    h.get_by_label_contains("The image editor you already know how to use");
+    h.get_by_label_contains("Photos and layered files, exactly how you want them");
     // Back online: the page is closed and opened again, which asks again.
     pictures.set(Pictures::Online);
     h.key_press(egui::Key::Escape);
@@ -1420,7 +1420,7 @@ fn a_page_without_pictures_has_no_gallery() {
     // Koja PDF's screenshots still show its old name (PrintCraft), so its page has none for now.
     open_page(&mut h, "Koja PDF");
     snapshot(&mut h, "details-no-pictures-dark");
-    h.get_by_label_contains("The open-source PDF workbench.");
+    h.get_by_label_contains("Everything you do with PDFs.");
     h.get_by_label_contains("Search as you type");
     assert!(h.query_by_label("Enlarge picture").is_none());
     assert!(h.query_by_label("Next picture (→)").is_none());
@@ -1445,10 +1445,10 @@ fn the_lead_picture_can_be_enlarged() {
     h.key_press(egui::Key::Escape);
     h.run_steps(4);
     assert_eq!(h.query_all_by_label("Close (Esc)").count(), 1);
-    h.get_by_label_contains("The image editor you already know how to use");
+    h.get_by_label_contains("Photos and layered files, exactly how you want them");
     h.key_press(egui::Key::Escape);
     h.run_steps(10);
-    assert!(h.query_by_label_contains("The image editor you already know").is_none());
+    assert!(h.query_by_label_contains("Photos and layered files").is_none());
 }
 
 /// Every page, whatever it holds: no pictures (Koja PDF), one (Koja Layout) or several. The arrow keys are
@@ -1519,7 +1519,7 @@ fn the_drawer_and_the_enlarged_picture_survive_any_window_size() {
             h.key_press(egui::Key::Escape);
             h.run_steps(3);
         }
-        h.get_by_label_contains("The image editor you already know how to use");
+        h.get_by_label_contains("Photos and layered files, exactly how you want them");
     }
 }
 
