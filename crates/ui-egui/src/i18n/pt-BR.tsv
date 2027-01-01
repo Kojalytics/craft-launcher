@@ -387,3 +387,4 @@ filter	Installed	Instalados
 	Show All	Mostrar Tudo
 	Quit {name}	Encerrar {name}
 @plural	{n} update is ready|{n} updates are ready	{n} atualização pronta|{n} atualizações prontas
+	{n}%	{n}%

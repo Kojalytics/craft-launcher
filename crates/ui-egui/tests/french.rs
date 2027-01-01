@@ -84,7 +84,7 @@ fn harness(view: ViewMode) -> Harness<'static, Option<LauncherUi>> {
     let mut backend = Some(Fake { events: events(), clock: Rc::new(Cell::new(NOW)) });
     let settings =
         Settings { view, notify: false, language: "fr".into(), theme: artcraft_launcher_ui_egui::theme::ThemeChoice::Dark, ..Settings::default() };
-    Harness::builder().with_size(egui::vec2(1180.0, 900.0)).with_theme(egui::Theme::Dark).build_ui_state(
+    Harness::builder().with_size(egui::vec2(1180.0, 1400.0)).with_theme(egui::Theme::Dark).build_ui_state(
         move |ui, state: &mut Option<LauncherUi>| {
             if state.is_none()
                 && let Some(b) = backend.take()
@@ -111,19 +111,20 @@ fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
 fn french_ui_translates_labels_dates_and_messages() {
     let mut h = harness(ViewMode::Grid);
     h.run_steps(8);
-    snapshot(&mut h, "grid-fr-dark");
+    snapshot(&mut h, "start-fr-dark");
     // Product names stay in English.
-    h.get_by_label("Launcher");
-    h.get_by_label("Koja App Suite");
+    h.get_by_label("Koja Office");
+    h.get_by_label("Par quoi commencer ?");
+
+    let mut h = harness(ViewMode::Table);
+    h.run_steps(8);
     h.get_by_label("Retouche d'images");
     h.get_by_label("Mettre à jour vers 0.5.0");
     h.get_by_label_contains("Vérification de la somme de contrôle…");
     h.get_by_label_contains("Vérifié il y a 3 min · via Kojalytics API");
     h.get_by_label("LightKoja mis à jour vers 0.5.0");
 
-    let mut table = harness(ViewMode::Table);
-    table.run_steps(8);
-    snapshot(&mut table, "table-fr-dark");
-    table.get_by_label("Installée");
-    assert!(table.query_all_by_label_contains("août 2026").count() >= 1);
+    snapshot(&mut h, "list-fr-dark");
+    h.get_by_label("Installée");
+    assert!(h.query_all_by_label_contains("août 2026").count() >= 1);
 }

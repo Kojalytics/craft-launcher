@@ -165,12 +165,16 @@ fn german_switches_persists_and_keeps_install_actions() {
     assert_eq!(restored.language, "de");
     h.get_by_label("Fertig").click();
     h.run_steps(3);
+    h.get_by_label("Womit fängst du an?");
+    snapshot(&mut h, "start-de-dark");
+    h.get_by_label("Alle Apps als Liste").click();
+    h.run_steps(4);
     h.get_by_label("Bildbearbeitung");
     h.get_by_label_contains("Zuletzt geprüft: vor 3 Min. · über Kojalytics API");
     h.get_by_label("Auf 0.5.0 aktualisieren");
     // Product names stay in English.
-    h.get_by_label("Launcher");
-    snapshot(&mut h, "grid-de-dark");
+    h.get_by_label("Koja Office");
+    snapshot(&mut h, "list-de-dark");
     h.get_by_label("Alle aktualisieren (2)").click();
     h.run_steps(2);
     let installs: Vec<_> = sent.borrow().iter().filter_map(|c| if let Command::Install { app } = c { Some(app.clone()) } else { None }).collect();
@@ -180,17 +184,17 @@ fn german_switches_persists_and_keeps_install_actions() {
     table.run_steps(6);
     table.get_by_label("Datum");
     assert!(table.query_all_by_label_contains(". Okt. 2026").count() >= 1);
-    snapshot(&mut table, "table-de-light");
-    let (mut web, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, false, &restored.language);
+    snapshot(&mut table, "list-de-light");
+    let (mut web, _) = harness_language(ViewMode::Table, egui::Theme::Dark, false, &restored.language);
     web.run_steps(6);
     assert!(web.query_all_by_label("Für macOS herunterladen").count() >= 3);
     for width in [720.0, 800.0, 1180.0] {
         web.set_size(egui::vec2(width, 900.0));
         web.run_steps(6);
-        for label in ["Grid", "Table", "Settings", "Check for updates"] {
+        for label in ["Back to the start page", "Settings", "Check for updates"] {
             let rect = web.get_by_label(artcraft_launcher_ui_egui::i18n::t(label)).rect();
             assert!(rect.left() >= 0.0 && rect.right() <= width, "{width}: {label} {rect:?}");
-            for label in ["Launcher", "Koja App Suite"] {
+            for label in ["Koja Office"] {
                 if let Some(text) = web.query_by_label(label) {
                     assert!(!rect.intersects(text.rect()), "{width}: {label} overlaps {rect:?}");
                 }

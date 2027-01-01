@@ -367,3 +367,4 @@ filter	Installed	Nainstalováno
 	Show All	Zobrazit vše
 	Quit {name}	Ukončit {name}
 @plural	{n} update is ready|{n} updates are ready	{n} aktualizace je připravena|{n} aktualizace jsou připraveny|{n} aktualizací je připraveno
+	{n}%	{n} %

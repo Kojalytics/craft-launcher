@@ -415,6 +415,10 @@ impl LauncherUi {
         let (title_h, tagline_h) = ui
             .ctx()
             .fonts_mut(|f| (f.row_height(&egui::FontId::new(TITLE_SIZE, theme::display())), f.row_height(&egui::FontId::proportional(TAGLINE_SIZE))));
+        // The date goes first where there is little room, then the two versions.
+        let width = ui.available_width();
+        let (dates, versions) = (width >= 860.0, width >= 740.0);
+        let actions_w = if width >= 980.0 { 240.0 } else { 212.0 };
         // Rows are divided by hairlines across the whole table, drawn from the first cell and
         // clipped to the scroll area.
         let clip = ui.clip_rect();
@@ -424,16 +428,20 @@ impl LauncherUi {
             ui.ctx().layer_painter(ui.layer_id()).with_clip_rect(clip).hline(span, y, t.hairline());
         };
         egui::Frame::new().show(ui, |ui| {
-            TableBuilder::new(ui)
+            let mut table = TableBuilder::new(ui)
                 .striped(false)
                 .vscroll(false)
                 .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
-                .column(Column::remainder().at_least(220.0).clip(true))
-                .column(Column::exact(184.0))
-                .column(Column::exact(84.0))
-                .column(Column::exact(84.0))
-                .column(Column::exact(104.0))
-                .column(Column::exact(212.0))
+                .column(Column::remainder().at_least(180.0).clip(true))
+                .column(Column::exact(184.0));
+            if versions {
+                table = table.column(Column::exact(84.0)).column(Column::exact(84.0));
+            }
+            if dates {
+                table = table.column(Column::exact(104.0));
+            }
+            table
+                .column(Column::exact(actions_w))
                 .header(42.0, |mut header| {
                     for (key, label) in [
                         (Some(SortKey::Name), tl!("App")),
@@ -443,6 +451,14 @@ impl LauncherUi {
                         (Some(SortKey::Released), tr_ctx(current(), "column", "Released")),
                         (None, ""),
                     ] {
+                        let shown = match key {
+                            Some(SortKey::Installed | SortKey::Latest) => versions,
+                            Some(SortKey::Released) => dates,
+                            _ => true,
+                        };
+                        if !shown {
+                            continue;
+                        }
                         header.col(|ui| {
                             if key == Some(SortKey::Name) {
                                 rule(ui);
@@ -531,23 +547,27 @@ impl LauncherUi {
                                     r.on_hover_text(fmt(tl!("Couldn't check for updates: {f}"), &[("f", f)]));
                                 }
                             });
-                            row.col(|ui| {
-                                let installed = entry.installed_label();
-                                let color = if installed.is_some() { t.ink } else { t.faint };
-                                ui.label(RichText::new(installed.unwrap_or_else(|| "—".into())).color(color));
-                            });
-                            row.col(|ui| {
-                                let c = if status == AppStatus::UpdateAvailable { t.accent_ink } else { t.ink };
-                                ui.label(RichText::new(entry.latest_label().unwrap_or_else(|| "—".into())).color(c));
-                            });
-                            row.col(|ui| {
-                                let when = entry.release().and_then(|r| r.published_at);
-                                let r = ui.label(RichText::new(when.map_or_else(|| "—".into(), date_text)).color(t.muted));
-                                if let Some(w) = when {
-                                    r.on_hover_text(ago_text(w, now));
-                                }
-                            });
-                            row.col(|ui| self.actions(ui, &entry, &status, 210.0));
+                            if versions {
+                                row.col(|ui| {
+                                    let installed = entry.installed_label();
+                                    let color = if installed.is_some() { t.ink } else { t.faint };
+                                    ui.label(RichText::new(installed.unwrap_or_else(|| "—".into())).color(color));
+                                });
+                                row.col(|ui| {
+                                    let c = if status == AppStatus::UpdateAvailable { t.accent_ink } else { t.ink };
+                                    ui.label(RichText::new(entry.latest_label().unwrap_or_else(|| "—".into())).color(c));
+                                });
+                            }
+                            if dates {
+                                row.col(|ui| {
+                                    let when = entry.release().and_then(|r| r.published_at);
+                                    let r = ui.label(RichText::new(when.map_or_else(|| "—".into(), date_text)).color(t.muted));
+                                    if let Some(w) = when {
+                                        r.on_hover_text(ago_text(w, now));
+                                    }
+                                });
+                            }
+                            row.col(|ui| self.actions(ui, &entry, &status, actions_w - 2.0));
                         });
                     }
                 });

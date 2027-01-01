@@ -401,3 +401,4 @@ filter	Installed	Zainstalowane
 	Show All	Pokaż wszystkie
 	Quit {name}	Zakończ {name}
 @plural	{n} update is ready|{n} updates are ready	{n} aktualizacja jest gotowa|{n} aktualizacje są gotowe|{n} aktualizacji jest gotowych
+	{n}%	{n}%

@@ -395,3 +395,4 @@ filter	Installed	Установлены
 	Show All	Показать все
 	Quit {name}	Завершить {name}
 @plural	{n} update is ready|{n} updates are ready	{n} обновление готово|{n} обновления готовы|{n} обновлений готово
+	{n}%	{n} %

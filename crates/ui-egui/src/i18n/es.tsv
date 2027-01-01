@@ -380,3 +380,4 @@ filter	Installed	Instaladas
 	Show All	Mostrar todo
 	Quit {name}	Salir de {name}
 @plural	{n} update is ready|{n} updates are ready	{n} actualización lista|{n} actualizaciones listas
+	{n}%	{n} %

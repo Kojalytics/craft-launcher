@@ -180,12 +180,16 @@ fn japanese_switches_persists_and_keeps_install_actions() {
     assert_eq!(restored.language, "ja");
     h.get_by_label("完了").click();
     h.run_steps(3);
+    h.get_by_label("何から始めますか？");
+    snapshot(&mut h, "start-ja-dark");
+    h.get_by_label("すべてのアプリを一覧で表示").click();
+    h.run_steps(4);
     h.get_by_label("画像編集");
     h.get_by_label_contains("最終確認: 3 分前 · 取得元: Kojalytics API");
     h.get_by_label("0.5.0 に更新");
     // Product names stay in English.
-    h.get_by_label("Launcher");
-    snapshot(&mut h, "grid-ja-dark");
+    h.get_by_label("Koja Office");
+    snapshot(&mut h, "list-ja-dark");
     h.get_by_label("すべて更新（2）").click();
     h.run_steps(2);
     let installs: Vec<_> = sent.borrow().iter().filter_map(|c| if let Command::Install { app } = c { Some(app.clone()) } else { None }).collect();
@@ -195,8 +199,8 @@ fn japanese_switches_persists_and_keeps_install_actions() {
     table.run_steps(6);
     table.get_by_label("インストール済みバージョン");
     assert!(table.query_all_by_label_contains("年10月").count() >= 1);
-    snapshot(&mut table, "table-ja-light");
-    let (mut web, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, false, &restored.language);
+    snapshot(&mut table, "list-ja-light");
+    let (mut web, _) = harness_language(ViewMode::Table, egui::Theme::Dark, false, &restored.language);
     web.run_steps(6);
     assert!(web.query_all_by_label("macOS 版をダウンロード").count() >= 3);
 }

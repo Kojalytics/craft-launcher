@@ -96,7 +96,7 @@ fn harness_on(view: ViewMode, os: Os) -> Harness<'static, Option<LauncherUi>> {
     let mut backend = Some(Fake { events: events(), clock: Rc::new(Cell::new(NOW)), os });
     let settings =
         Settings { view, notify: false, language: "hu".into(), theme: artcraft_launcher_ui_egui::theme::ThemeChoice::Dark, ..Settings::default() };
-    Harness::builder().with_size(egui::vec2(1180.0, 900.0)).with_theme(egui::Theme::Dark).build_ui_state(
+    Harness::builder().with_size(egui::vec2(1180.0, 1400.0)).with_theme(egui::Theme::Dark).build_ui_state(
         move |ui, state: &mut Option<LauncherUi>| {
             if state.is_none()
                 && let Some(b) = backend.take()
@@ -123,21 +123,22 @@ fn snapshot(h: &mut Harness<'_, Option<LauncherUi>>, name: &str) {
 fn hungarian_ui_translates_labels_dates_and_messages() {
     let mut h = harness(ViewMode::Grid);
     h.run_steps(8);
-    snapshot(&mut h, "grid-hu-dark");
+    snapshot(&mut h, "start-hu-dark");
     // Product names stay in English.
-    h.get_by_label("Launcher");
-    h.get_by_label("Koja App Suite");
+    h.get_by_label("Koja Office");
+    h.get_by_label("Mivel kezded?");
+
+    let mut h = harness(ViewMode::Table);
+    h.run_steps(8);
     h.get_by_label("Képszerkesztés");
     h.get_by_label("Frissítés: 0.5.0");
     h.get_by_label_contains("Ellenőrzőösszeg ellenőrzése…");
     h.get_by_label_contains("Ellenőrizve: 3 perce · Kojalytics API");
     h.get_by_label("LightKoja frissítve. Verzió: 0.5.0");
 
-    let mut table = harness(ViewMode::Table);
-    table.run_steps(8);
-    snapshot(&mut table, "table-hu-dark");
-    table.get_by_label("Telepített");
-    assert!(table.query_all_by_label_contains("2026. aug.").count() >= 1);
+    snapshot(&mut h, "list-hu-dark");
+    h.get_by_label("Telepített");
+    assert!(h.query_all_by_label_contains("2026. aug.").count() >= 1);
     check_settings_layout();
 }
 
@@ -152,7 +153,7 @@ fn check_settings_layout() {
         h.run_steps(8);
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(width, height));
         let done = h.get_by_label("Kész").rect();
-        let quit = h.get_by_label("Kilépés az Kojalytics Launcherből").rect();
+        let quit = h.get_by_label("Kilépés a Kojalytics Launcherből").rect();
         assert!(screen.contains_rect(done), "{width}x{height}: Done is clipped: {done:?}");
         assert!(screen.contains_rect(quit), "{width}x{height}: Quit is clipped: {quit:?}");
         assert!(!done.intersects(quit));
@@ -167,7 +168,7 @@ fn check_settings_layout() {
             h.query_all_by_label("Webhely").map(|n| n.rect()).filter(|r| r.height() > 20.0 && r.bottom() < theme.top()).last().unwrap();
         assert!(screen.contains_rect(website), "community links must be reachable by scrolling");
         assert!(theme.bottom() < done.top(), "appearance controls must scroll above the fixed actions");
-        let mut links = vec![website];
+        let links = [website];
         for (i, r) in links.iter().enumerate() {
             assert!(screen.contains_rect(*r), "{width}x{height}: link is clipped: {r:?}");
             for other in links.iter().skip(i + 1) {

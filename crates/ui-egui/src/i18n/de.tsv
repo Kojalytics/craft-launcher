@@ -399,3 +399,4 @@ filter	Installed	Installiert
 	Show All	Alle einblenden
 	Quit {name}	{name} beenden
 @plural	{n} update is ready|{n} updates are ready	{n} Update ist bereit|{n} Updates sind bereit
+	{n}%	{n} %

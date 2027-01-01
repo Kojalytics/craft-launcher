@@ -146,5 +146,26 @@ fn the_list() {
     for dark in [false, true] {
         let mut h = launcher(events(&["gridcraft", "filmcraft"]), [1280.0, 820.0], dark, ViewMode::Table, TitleBar::MacOs);
         picture(&mut h, if dark { "liste-dunkel" } else { "liste-hell" });
+    }    for w in [720.0, 900.0] {
+        let mut h = launcher(events(&["gridcraft", "filmcraft"]), [w, 600.0], false, ViewMode::Table, TitleBar::Custom);
+        picture(&mut h, &format!("liste-{w}"));
+    }
+}
+
+#[test]
+fn a_page_and_the_settings() {
+    for dark in [false, true] {
+        let mut h = launcher(events(&["gridcraft"]), [1280.0, 820.0], dark, ViewMode::Grid, TitleBar::MacOs);
+        h.get_by_label("Koja Tables …").click();
+        h.run_steps(3);
+        picture(&mut h, if dark { "menue-dunkel" } else { "menue-hell" });
+        h.get_by_label("Details zu Koja Tables").click();
+        h.run_steps(8);
+        picture(&mut h, if dark { "seite-dunkel" } else { "seite-hell" });
+        h.key_press(egui::Key::Escape);
+        h.run_steps(8);
+        h.get_by_label("Einstellungen").click();
+        h.run_steps(5);
+        picture(&mut h, if dark { "einstellungen-dunkel" } else { "einstellungen-hell" });
     }
 }

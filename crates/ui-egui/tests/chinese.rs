@@ -177,12 +177,16 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
     assert_eq!(restored.language, "zh-CN");
     h.get_by_label("完成").click();
     h.run_steps(3);
+    h.get_by_label("想从哪里开始？");
+    snapshot(&mut h, "start-zh-CN-dark");
+    h.get_by_label("以列表显示所有应用").click();
+    h.run_steps(4);
     h.get_by_label("图像编辑");
     h.get_by_label_contains("上次检查：3 分钟前 · 来源：Kojalytics API");
     h.get_by_label("更新至 0.5.0");
     // Product names stay in English.
-    h.get_by_label("Launcher");
-    snapshot(&mut h, "grid-zh-CN-dark");
+    h.get_by_label("Koja Office");
+    snapshot(&mut h, "list-zh-CN-dark");
     h.get_by_label("全部更新（2）").click();
     h.run_steps(2);
     let installs: Vec<_> = sent.borrow().iter().filter_map(|c| if let Command::Install { app } = c { Some(app.clone()) } else { None }).collect();
@@ -192,8 +196,8 @@ fn simplified_chinese_switches_persists_and_keeps_install_actions() {
     table.run_steps(6);
     table.get_by_label("已安装版本");
     assert!(table.query_all_by_label_contains("年10月").count() >= 1);
-    snapshot(&mut table, "table-zh-CN-light");
-    let (mut web, _) = harness_language(ViewMode::Grid, egui::Theme::Dark, false, &restored.language);
+    snapshot(&mut table, "list-zh-CN-light");
+    let (mut web, _) = harness_language(ViewMode::Table, egui::Theme::Dark, false, &restored.language);
     web.run_steps(6);
     assert!(web.query_all_by_label("下载 macOS 版").count() >= 3);
 }

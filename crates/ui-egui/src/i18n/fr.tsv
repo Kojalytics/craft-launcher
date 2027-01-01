@@ -129,7 +129,7 @@
 	Open link	Ouvrir le lien
 	Update	Mettre à jour
 	{name} icon	Icône de {name}
-	Loading Kojalytics Launcher…	Chargement d'Kojalytics Launcher…
+	Loading Kojalytics Launcher…	Chargement de Kojalytics Launcher…
 	Cancel update	Annuler la mise à jour
 	Stop waiting; the update can be started again later	Ne plus attendre ; la mise à jour pourra être relancée plus tard
 	Download again	Télécharger à nouveau
@@ -323,7 +323,7 @@ filter	Installed	Installées
 	Show Kojalytics Launcher	Afficher Kojalytics Launcher
 	Check for Updates	Rechercher des mises à jour
 	Visit kojalytics.com	Visiter kojalytics.com
-	Join the Kojalytics Discord	Rejoindre le Discord d'Kojalytics
+	Join the Kojalytics Discord	Rejoindre le Discord de Kojalytics
 	App details	Détails de l'application
 	Close (Esc)	Fermer (Esc)
 	Features	Fonctionnalités
@@ -397,3 +397,4 @@ filter	Installed	Installées
 	Show All	Tout afficher
 	Quit {name}	Quitter {name}
 @plural	{n} update is ready|{n} updates are ready	{n} mise à jour est prête|{n} mises à jour sont prêtes
+	{n}%	{n} %

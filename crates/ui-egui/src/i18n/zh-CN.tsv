@@ -367,3 +367,4 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Show All	全部显示
 	Quit {name}	退出 {name}
 @plural	{n} update is ready|{n} updates are ready	{n} 个更新已就绪
+	{n}%	{n}%

@@ -71,7 +71,7 @@
 	Show in Files	Megjelenítés a fájlkezelőben
 	Reinstall	Újratelepítés
 	Uninstall…	Eltávolítás…
-	Kojalytics Launcher {version} is available.	Elérhető az Kojalytics Launcher új verziója: {version}.
+	Kojalytics Launcher {version} is available.	Elérhető a Kojalytics Launcher új verziója: {version}.
 	Dismiss	Elrejtés
 	Update and restart	Frissítés és újraindítás
 	A new version is available. Would you like to relaunch with the updated version?	Új verzió érhető el. Újraindítod az alkalmazást a frissítéshez?
@@ -95,9 +95,9 @@
 	Show the window on the current desktop	Ablak megjelenítése az aktuális asztalon
 	Start Kojalytics Launcher when I log in	Kojalytics Launcher indítása bejelentkezéskor
 	Community	Közösség
-	Questions, ideas and news from the Kojalytics team	Kérdések, ötletek és hírek az Kojalytics csapatától
+	Questions, ideas and news from the Kojalytics team	Kérdések, ötletek és hírek a Kojalytics csapatától
 	Appearance	Megjelenés
-	Quit Kojalytics Launcher	Kilépés az Kojalytics Launcherből
+	Quit Kojalytics Launcher	Kilépés a Kojalytics Launcherből
 	Done	Kész
 	Uninstall {name}?	{name} eltávolítása?
 	The app will be moved to the Trash. Your documents and settings stay.	Az alkalmazás a Kukába kerül. A dokumentumaid és beállításaid megmaradnak.
@@ -189,7 +189,7 @@ month	Dec	dec.
 	Installing for {platform}	Telepítés {platform} rendszerre
 	Downloads for {platform}	Letöltések {platform} rendszerre
 	No downloads for this system	Nincsenek letöltések ehhez a rendszerhez
-	Join the Kojalytics community on Discord	Csatlakozz az Kojalytics közösségéhez a Discordon
+	Join the Kojalytics community on Discord	Csatlakozz a Kojalytics közösségéhez a Discordon
 	Kojalytics on {name}	Kojalytics – {name}
 	Couldn't open {name}: {e}	{name} nem nyitható meg: {e}
 	Download cancelled	Letöltés megszakítva
@@ -244,7 +244,7 @@ month	Dec	dec.
 	Full changelog	Teljes változásnapló
 	link	hivatkozás
 	No apps match	Nincs találat
-	Open Kojalytics Launcher to update.	Nyisd meg az Kojalytics Launchert a frissítéshez.
+	Open Kojalytics Launcher to update.	Nyisd meg a Kojalytics Launchert a frissítéshez.
 	{name} {v} is available	Elérhető: {name} {v}
 	{count} updates are available	{count} frissítés elérhető
 	These notes weren't fetched (GitHub's request limit was reached). They're on the release page.	A kiadási információkat nem sikerült betölteni, mert elértük a GitHub lekérdezési korlátját. A kiadás oldalán megtalálod őket.
@@ -307,7 +307,7 @@ filter	Installed	Telepítve
 @id	launcher.notes	Újdonságok
 @id	launcher.dismiss	Elrejtés
 @id	settings.open	Beállítások
-@id	settings.quit	Kilépés az Kojalytics Launcherből
+@id	settings.quit	Kilépés a Kojalytics Launcherből
 @id	view.grid	Rács
 @id	view.table	Táblázat
 @id	filter.all	Összes
@@ -338,7 +338,7 @@ filter	Installed	Telepítve
 	Show Kojalytics Launcher	Kojalytics Launcher megjelenítése
 	Check for Updates	Frissítések keresése
 	Visit kojalytics.com	kojalytics.com megnyitása
-	Join the Kojalytics Discord	Csatlakozás az Kojalytics Discord-közösségéhez
+	Join the Kojalytics Discord	Csatlakozás a Kojalytics Discord-közösségéhez
 @plural	Kojalytics Launcher · {n} update available|Kojalytics Launcher · {n} updates available	Kojalytics Launcher · {n} frissítés elérhető|Kojalytics Launcher · {n} frissítés elérhető
 	Install folder	Telepítési mappa
 	Default install folder	Alapértelmezett telepítési mappa
@@ -351,7 +351,7 @@ filter	Installed	Telepítve
 @msg	couldn't use install folder {path}: {reason}	a(z) {path} telepítési mappa nem használható: {reason}
 @msg	this release has no AppImage for a custom install folder	ez a kiadás nem tartalmaz AppImage-fájlt egyéni telepítési mappához
 @msg	custom install folders aren't supported on this system	ezen a rendszeren nem támogatottak az egyéni telepítési mappák
-@msg	{path} already exists and wasn't installed by Kojalytics Launcher	a(z) {path} már létezik, és nem az Kojalytics Launcher telepítette
+@msg	{path} already exists and wasn't installed by Kojalytics Launcher	a(z) {path} már létezik, és nem a Kojalytics Launcher telepítette
 @msg	couldn't move {path} to Trash ({reason}). Remove it in Finder instead.	a(z) {path} nem helyezhető a Kukába ({reason}). Távolítsa el a Finderben.
 	Apps are placed inside this folder.	Az alkalmazások ebbe a mappába kerülnek.
 	Replace what's there?	Lecseréli, ami ott van?
@@ -400,3 +400,4 @@ filter	Installed	Telepítve
 	Show All	Összes megjelenítése
 	Quit {name}	Kilépés: {name}
 @plural	{n} update is ready|{n} updates are ready	{n} frissítés érhető el|{n} frissítés érhető el
+	{n}%	{n}%

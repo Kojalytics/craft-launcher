@@ -402,3 +402,4 @@ filter	Installed	インストール済み
 	Show All	すべてを表示
 	Quit {name}	{name} を終了
 @plural	{n} update is ready|{n} updates are ready	{n} 件の更新があります
+	{n}%	{n}%

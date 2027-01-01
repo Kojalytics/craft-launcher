@@ -59,7 +59,7 @@ impl Job {
         let (fraction, text) = match phase {
             JobPhase::Downloading { done, total } | JobPhase::Reconnecting { done, total } if total > 0 => {
                 let f = (done as f32 / total as f32).clamp(0.0, 1.0);
-                (Some(f), format!("{:.0} %", f * 100.0))
+                (Some(f), percent(f))
             }
             JobPhase::Downloading { .. } => (None, tl!("Downloading…").to_string()),
             JobPhase::Reconnecting { .. } => (None, tl!("Reconnecting…").to_string()),
@@ -75,6 +75,11 @@ impl Job {
     pub(crate) fn span(&self, ui: &Ui) -> std::ops::RangeInclusive<f32> {
         self.fraction.map_or_else(|| paint::running(ui), |f| 0.0..=f)
     }
+}
+
+/// "64%", with a space where the language puts one.
+fn percent(fraction: f32) -> String {
+    fmt(tl!("{n}%"), &[("n", &format!("{:.0}", fraction * 100.0))])
 }
 
 /// "Koja Tables is being updated" and the like.
@@ -307,7 +312,7 @@ impl LauncherUi {
             let bar = Rect::from_center_size(middle.center() + vec2(0.0, 8.0), vec2(icon * 0.62, 8.0));
             paint::progress(ui.painter(), bar, job.span(ui), t.line_strong, t.accent_ink);
             if let Some(f) = job.fraction {
-                let percent = widgets::line(ui, &format!("{:.0} %", f * 100.0), 14.0, theme::semibold(), 0.0, t.ink_strong, icon);
+                let percent = widgets::line(ui, &percent(f), 14.0, theme::semibold(), 0.0, t.ink_strong, icon);
                 widgets::paint_centred(ui, Rect::from_center_size(middle.center() - vec2(0.0, 8.0), vec2(icon, 18.0)), percent, t.ink_strong);
             }
         } else if let Some(p) = entry.paused {
