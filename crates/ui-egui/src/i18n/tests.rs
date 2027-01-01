@@ -129,6 +129,7 @@ fn complete_catalogs_cover_every_ui_literal() {
         include_str!("../model.rs"),
         include_str!("../notes.rs"),
         include_str!("../settings.rs"),
+        include_str!("../start.rs"),
         include_str!("../views.rs"),
         include_str!("../widgets.rs"),
         // The desktop shell's tray menu and tooltip.
@@ -411,8 +412,9 @@ fn system_font_covers_chinese_in_every_ui_family() {
         crate::theme::medium(),
         crate::theme::semibold(),
         crate::theme::display(),
-        crate::theme::mono(),
-        crate::theme::mono_bold(),
+        crate::theme::semibold(),
+        crate::theme::letter(),
+        egui::FontFamily::Monospace,
     ] {
         ctx.fonts_mut(|fonts| assert!(fonts.has_glyphs(&FontId::new(14.0, family.clone()), &text), "missing glyph in {family:?}"));
     }
@@ -445,8 +447,9 @@ fn system_font_covers_japanese_in_every_ui_family() {
         crate::theme::medium(),
         crate::theme::semibold(),
         crate::theme::display(),
-        crate::theme::mono(),
-        crate::theme::mono_bold(),
+        crate::theme::semibold(),
+        crate::theme::letter(),
+        egui::FontFamily::Monospace,
     ] {
         ctx.fonts_mut(|fonts| assert!(fonts.has_glyphs(&FontId::new(14.0, family.clone()), &text), "missing glyph in {family:?}"));
     }

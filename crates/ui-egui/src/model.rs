@@ -29,6 +29,14 @@ impl AppEntry {
         Self { app, latest: None, installed: None, detected: false, job: None, origin: None, paused: None, ready: false }
     }
 
+    /// Whether a search for `text` finds the app: by its name or by what it is for, in English and
+    /// in the language on screen.
+    pub fn matches(&self, text: &str) -> bool {
+        let text = text.trim().to_lowercase();
+        let about = crate::i18n::tr_ctx(crate::i18n::current(), self.app.id, self.app.tagline);
+        [self.app.name, self.app.tagline, about].iter().any(|s| s.to_lowercase().contains(&text))
+    }
+
     pub fn release(&self) -> Option<&Release> {
         match &self.latest {
             Some(LatestRelease::Found(r)) => Some(r),

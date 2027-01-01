@@ -7,22 +7,13 @@
 
 use serde::{Deserialize, Serialize};
 
-/// Which generation of the suite an app belongs to.
+/// Where an app stands on the launcher's start page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum AppGroup {
-    /// The seven original apps.
-    Classic,
-    /// The six apps added after them.
-    New,
-}
-
-impl AppGroup {
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Classic => "Classic",
-            Self::New => "New",
-        }
-    }
+    /// The everyday office apps: the big tiles.
+    Office,
+    /// Photo, graphics, video and sound: the row of icons under them.
+    Studio,
 }
 
 /// One app in the suite.
@@ -35,12 +26,11 @@ pub struct CraftApp {
     /// What it's for, in a few words (English; the UI translates it by app id).
     pub tagline: &'static str,
     pub group: AppGroup,
-    /// Brand colour (sRGB), for surfaces: kojalytics.com's `--app`.
+    /// The app's colour (sRGB), as in its icon.
     pub color: [u8; 3],
-    /// The brand colour for text on a light background (the site's light `--app-ink`).
-    pub ink_light: [u8; 3],
-    /// The brand colour for text on a dark background (the site's dark `--app-ink`).
-    pub ink_dark: [u8; 3],
+    /// The light and the deep end of its colour: the top and the bottom of its tile.
+    pub light: [u8; 3],
+    pub deep: [u8; 3],
     /// GitHub `owner/repo`.
     pub repo: &'static str,
     /// Older names its release assets may carry (PdfKoja shipped as PrintCraft until 0.2.1).
@@ -95,10 +85,10 @@ const fn app(
     name: &'static str,
     tagline: &'static str,
     group: AppGroup,
-    [color, ink_light, ink_dark]: [[u8; 3]; 3],
+    [color, light, deep]: [[u8; 3]; 3],
     repo: &'static str,
 ) -> CraftApp {
-    CraftApp { id, name, tagline, group, color, ink_light, ink_dark, repo, former_ids: &[], former_names: &[] }
+    CraftApp { id, name, tagline, group, color, light, deep, repo, former_ids: &[], former_names: &[] }
 }
 
 /// The apps the launcher shows: those with a released Koja version. Add an app's id here once its
@@ -108,107 +98,19 @@ pub const LISTED: &[&str] = &[
     "designcraft", "figcraft", "filmcraft", "effectcraft", "soundcraft", "cadcraft", "mailcraft",
 ];
 
-/// The Koja App Suite, in display order: the seven classic apps, then the seven new ones. The names
-/// are kojalytics.com's ("Koja Write"); the launcher sets them as the site does, the K mark before the word.
+/// The Koja App Suite, in display order: the office apps, then photo, graphics, video and sound.
+/// The names are kojalytics.com's ("Koja Write"); the launcher sets them as the site does, the K
+/// mark before the word.
 pub const SUITE: [CraftApp; 14] = [
-    CraftApp {
-        former_names: &["PhotoKoja"],
-        ..app(
-            "photocraft",
-            "Koja Photo",
-            "Image editing",
-            AppGroup::Classic,
-            [[0x2f, 0x7b, 0xf5], [0x1a, 0x5b, 0xc4], [0x7f, 0xb0, 0xff]],
-            "Kojalytics/photocraft",
-        )
-    },
-    CraftApp {
-        former_names: &["VectorKoja"],
-        ..app(
-            "vectorcraft",
-            "Koja Vector",
-            "Vector illustration",
-            AppGroup::Classic,
-            [[0xe8, 0x57, 0x3f], [0xb8, 0x3a, 0x24], [0xff, 0x8a, 0x70]],
-            "Kojalytics/vectorcraft",
-        )
-    },
-    CraftApp {
-        former_names: &["FilmKoja"],
-        ..app(
-            "filmcraft",
-            "Koja Video",
-            "Video editing, color and sound",
-            AppGroup::Classic,
-            [[0x8b, 0x5c, 0xf6], [0x6a, 0x3f, 0xd6], [0xb6, 0x9c, 0xff]],
-            "Kojalytics/filmcraft",
-        )
-    },
-    CraftApp {
-        former_names: &["LightKoja"],
-        ..app(
-            "lightcraft",
-            "Koja RAW",
-            "Photo library and raw development",
-            AppGroup::Classic,
-            [[0xf2, 0xa5, 0x16], [0x8a, 0x58, 0x00], [0xff, 0xc1, 0x4d]],
-            "Kojalytics/lightcraft",
-        )
-    },
-    CraftApp {
-        former_ids: &["printcraft"],
-        former_names: &["PdfKoja", "PrintCraft"],
-        ..app(
-            "pdfcraft",
-            "Koja PDF",
-            "Reading, organizing and protecting PDFs",
-            AppGroup::Classic,
-            [[0x12, 0xa5, 0x8a], [0x0a, 0x75, 0x63], [0x3f, 0xd6, 0xb8]],
-            "Kojalytics/pdfcraft",
-        )
-    },
-    CraftApp {
-        former_names: &["EffectKoja"],
-        ..app(
-            "effectcraft",
-            "Koja Motion",
-            "Motion graphics and visual effects",
-            AppGroup::Classic,
-            [[0xe0, 0x36, 0x8f], [0xb0, 0x20, 0x6c], [0xff, 0x7a, 0xb8]],
-            "Kojalytics/effectcraft",
-        )
-    },
-    CraftApp {
-        former_names: &["DesignKoja"],
-        ..app(
-            "designcraft",
-            "Koja Layout",
-            "Page layout and publishing",
-            AppGroup::Classic,
-            [[0x7b, 0xb5, 0x1c], [0x45, 0x70, 0x08], [0xa6, 0xe0, 0x4a]],
-            "Kojalytics/designcraft",
-        )
-    },
     CraftApp {
         former_names: &["WordKoja"],
         ..app(
             "wordcraft",
             "Koja Write",
             "Writing and document design",
-            AppGroup::New,
-            [[0x3f, 0x5f, 0xe0], [0x2a, 0x44, 0xb8], [0x8e, 0xa2, 0xff]],
+            AppGroup::Office,
+            [[0x3f, 0x74, 0xff], [0x5d, 0x90, 0xff], [0x1a, 0x49, 0xcf]],
             "Kojalytics/wordcraft",
-        )
-    },
-    CraftApp {
-        former_names: &["DeckKoja"],
-        ..app(
-            "deckcraft",
-            "Koja Present",
-            "Presentations and slide shows",
-            AppGroup::New,
-            [[0xf0, 0x7a, 0x1e], [0xa8, 0x4f, 0x0a], [0xff, 0xa0, 0x60]],
-            "Kojalytics/deckcraft",
         )
     },
     CraftApp {
@@ -217,31 +119,84 @@ pub const SUITE: [CraftApp; 14] = [
             "gridcraft",
             "Koja Tables",
             "Spreadsheets and data",
-            AppGroup::New,
-            [[0x1f, 0x9d, 0x55], [0x12, 0x70, 0x3a], [0x4f, 0xd6, 0x8a]],
+            AppGroup::Office,
+            [[0x22, 0xb0, 0x6a], [0x4c, 0xc8, 0x8a], [0x0b, 0x6a, 0x3d]],
             "Kojalytics/gridcraft",
         )
     },
     CraftApp {
-        former_names: &["CADKoja"],
+        former_names: &["DeckKoja"],
         ..app(
-            "cadcraft",
-            "Koja CAD",
-            "Computer-aided design and drafting",
-            AppGroup::New,
-            [[0x3e, 0xa6, 0xe8], [0x1a, 0x6f, 0xa8], [0x7c, 0xc8, 0xff]],
-            "Kojalytics/cadcraft",
+            "deckcraft",
+            "Koja Present",
+            "Presentations and slide shows",
+            AppGroup::Office,
+            [[0xff, 0x74, 0x33], [0xff, 0x9a, 0x63], [0xd4, 0x43, 0x0d]],
+            "Kojalytics/deckcraft",
+        )
+    },
+    app(
+        "mailcraft",
+        "Koja Mail",
+        "Email, calendar and contacts",
+        AppGroup::Office,
+        [[0x16, 0xa8, 0xd8], [0x4c, 0xc6, 0xea], [0x0a, 0x6f, 0xa3]],
+        "Kojalytics/mailcraft",
+    ),
+    CraftApp {
+        former_ids: &["printcraft"],
+        former_names: &["PdfKoja", "PrintCraft"],
+        ..app(
+            "pdfcraft",
+            "Koja PDF",
+            "Reading, organizing and protecting PDFs",
+            AppGroup::Office,
+            [[0xf2, 0x3c, 0x4b], [0xff, 0x70, 0x78], [0xb4, 0x0f, 0x22]],
+            "Kojalytics/pdfcraft",
         )
     },
     CraftApp {
-        former_names: &["SoundKoja"],
+        former_names: &["PhotoKoja"],
         ..app(
-            "soundcraft",
-            "Koja Audio",
-            "Recording, editing and mixing audio",
-            AppGroup::New,
-            [[0x1f, 0xa5, 0xc9], [0x0e, 0x72, 0x90], [0x5f, 0xd0, 0xee]],
-            "Kojalytics/soundcraft",
+            "photocraft",
+            "Koja Photo",
+            "Image editing",
+            AppGroup::Studio,
+            [[0x4a, 0xa0, 0xff], [0x8c, 0xc4, 0xff], [0x0f, 0x2f, 0x5c]],
+            "Kojalytics/photocraft",
+        )
+    },
+    CraftApp {
+        former_names: &["LightKoja"],
+        ..app(
+            "lightcraft",
+            "Koja RAW",
+            "Photo library and raw development",
+            AppGroup::Studio,
+            [[0xff, 0xc7, 0x37], [0xff, 0xe0, 0x8a], [0x4a, 0x38, 0x05]],
+            "Kojalytics/lightcraft",
+        )
+    },
+    CraftApp {
+        former_names: &["VectorKoja"],
+        ..app(
+            "vectorcraft",
+            "Koja Vector",
+            "Vector illustration",
+            AppGroup::Studio,
+            [[0xff, 0x94, 0x40], [0xff, 0xc0, 0x8a], [0x56, 0x29, 0x0a]],
+            "Kojalytics/vectorcraft",
+        )
+    },
+    CraftApp {
+        former_names: &["DesignKoja"],
+        ..app(
+            "designcraft",
+            "Koja Layout",
+            "Page layout and publishing",
+            AppGroup::Studio,
+            [[0xff, 0x4a, 0x6e], [0xff, 0x93, 0xa8], [0x57, 0x0f, 0x22]],
+            "Kojalytics/designcraft",
         )
     },
     CraftApp {
@@ -250,19 +205,55 @@ pub const SUITE: [CraftApp; 14] = [
             "figcraft",
             "Koja Interface",
             "Interface design and prototyping",
-            AppGroup::New,
-            [[0x02, 0xda, 0x96], [0x04, 0x7a, 0x56], [0x4f, 0xe8, 0xb6]],
+            AppGroup::Studio,
+            [[0x35, 0xcf, 0xff], [0x93, 0xe6, 0xff], [0x0b, 0x42, 0x50]],
             "Kojalytics/figcraft",
         )
     },
-    app(
-        "mailcraft",
-        "Koja Mail",
-        "Email, calendar and contacts",
-        AppGroup::New,
-        [[0x17, 0x9d, 0xc9], [0x0e, 0x6e, 0x8f], [0x5c, 0xc6, 0xec]],
-        "Kojalytics/mailcraft",
-    ),
+    CraftApp {
+        former_names: &["FilmKoja"],
+        ..app(
+            "filmcraft",
+            "Koja Video",
+            "Video editing, color and sound",
+            AppGroup::Studio,
+            [[0xff, 0x4d, 0xe6], [0xff, 0x9b, 0xf2], [0x56, 0x0c, 0x50]],
+            "Kojalytics/filmcraft",
+        )
+    },
+    CraftApp {
+        former_names: &["EffectKoja"],
+        ..app(
+            "effectcraft",
+            "Koja Motion",
+            "Motion graphics and visual effects",
+            AppGroup::Studio,
+            [[0x8f, 0x57, 0xff], [0xc0, 0xa0, 0xff], [0x2c, 0x13, 0x66]],
+            "Kojalytics/effectcraft",
+        )
+    },
+    CraftApp {
+        former_names: &["SoundKoja"],
+        ..app(
+            "soundcraft",
+            "Koja Audio",
+            "Recording, editing and mixing audio",
+            AppGroup::Studio,
+            [[0x38, 0xf0, 0xad], [0x9a, 0xf9, 0xd6], [0x0a, 0x4d, 0x37]],
+            "Kojalytics/soundcraft",
+        )
+    },
+    CraftApp {
+        former_names: &["CADKoja"],
+        ..app(
+            "cadcraft",
+            "Koja CAD",
+            "Computer-aided design and drafting",
+            AppGroup::Studio,
+            [[0xa4, 0xf5, 0x3c], [0xd0, 0xfa, 0x94], [0x2f, 0x4d, 0x0c]],
+            "Kojalytics/cadcraft",
+        )
+    },
 ];
 
 /// Kojalytics's website.
@@ -282,8 +273,8 @@ pub const LAUNCHER: CraftApp = app(
     "artcraft-launcher",
     "Kojalytics Launcher",
     "Installs and updates the Koja App Suite",
-    AppGroup::New,
-    [[0x0b, 0x0b, 0x0c], [0x0b, 0x0b, 0x0c], [0xf2, 0xf1, 0xee]],
+    AppGroup::Office,
+    [[0x6d, 0x6a, 0xf8], [0x8b, 0x8c, 0xff], [0x43, 0x38, 0xca]],
     "Kojalytics/craft-launcher",
 );
 
@@ -297,9 +288,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn suite_has_seven_classic_and_seven_new_apps_with_unique_ids() {
-        assert_eq!(SUITE.iter().filter(|a| a.group == AppGroup::Classic).count(), 7);
-        assert_eq!(SUITE.iter().filter(|a| a.group == AppGroup::New).count(), 7);
+    fn the_suite_is_five_office_apps_then_nine_others_with_unique_ids() {
+        let groups: Vec<_> = SUITE.iter().map(|a| a.group).collect();
+        assert_eq!(groups, [[AppGroup::Office; 5].as_slice(), &[AppGroup::Studio; 9]].concat());
         let mut ids: Vec<_> = SUITE.iter().map(|a| a.id).collect();
         ids.sort_unstable();
         ids.dedup();

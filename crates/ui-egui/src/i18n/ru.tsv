@@ -110,7 +110,6 @@
 	{month} {day}, {year}	{day} {month} {year}
 
 	Automatically	Автоматически
-	Every Craft app	Все приложения Craft
 	Apps on this computer	Приложения на этом компьютере
 	Installed apps with a newer version	Установленные приложения, у которых есть новая версия
 	Apps you can install	Приложения, которые можно установить
@@ -370,3 +369,29 @@ filter	Installed	Установлены
 	Enter license key	Ввести лицензионный ключ
 	Your free 3-day trial has started. Install the apps you want.	Ваш бесплатный 3-дневный пробный период начался. Установите нужные приложения.
 	Start the free trial or enter your license key to install apps.	Начните бесплатный пробный период или введите лицензионный ключ, чтобы устанавливать приложения.
+	Waiting…	Ожидание…
+	Removing {name}	Удаляется {name}
+	Updating {name}	Обновляется {name}
+	Installing {name}	Устанавливается {name}
+	Texts and letters	Тексты и письма
+	Tables and sums	Таблицы и расчёты
+	Presentations	Презентации
+	Email and calendar	Почта и календарь
+	Read and edit	Чтение и правка
+	Where do you want to start?	С чего начнём?
+	Photo, graphics, video and sound	Фото, графика, видео и звук
+	Update now	Обновить сейчас
+	All apps as a list	Все приложения списком
+	Back to the start page	Назад на главную
+	All apps	Все приложения
+	Every Koja app	Все приложения Koja
+	All apps are up to date	Все приложения обновлены
+	All other apps are up to date	Остальные приложения обновлены
+	Open the main window	Открыть главное окно
+	About {name}	О программе {name}
+	Services	Службы
+	Hide {name}	Скрыть {name}
+	Hide Others	Скрыть остальные
+	Show All	Показать все
+	Quit {name}	Завершить {name}
+@plural	{n} update is ready|{n} updates are ready	{n} обновление готово|{n} обновления готовы|{n} обновлений готово

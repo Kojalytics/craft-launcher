@@ -1,4 +1,4 @@
-//! An app's details drawer: it slides in from the right over a dimmed grid. Hand-written copy and
+//! An app's details drawer: it slides in from the right over the dimmed page. Hand-written copy and
 //! screenshots come from `core::details`; the live facts (version, date, download size, release
 //! notes) from the app's latest GitHub release.
 
@@ -11,18 +11,23 @@ use artcraft_launcher_core::protocol::Command;
 use egui::{Color32, CornerRadius, Id, Margin, Order, Rect, RichText, Sense, Stroke, Ui, emath::easing, pos2, vec2};
 
 use crate::app::LauncherUi;
+use crate::i18n::{current, tr_ctx};
+use crate::icons::Icon;
 use crate::model::AppEntry;
-use crate::theme::{self, Tokens, rgb, tint};
+use crate::paint;
+use crate::theme::{self, Tokens, rgb};
 use crate::views::{FOOTER_H, HEADER_H, date_text};
-use crate::widgets::{self, Glyph, Kind};
+use crate::widgets;
 
 /// Screenshots are 8:5.
 const SHOT_ASPECT: f32 = 0.625;
-const PAD: f32 = 24.0;
-/// As tall as the name, headline, "Like …" and version lines beside it, so the icon fills the row.
-const ICON: f32 = 112.0;
+const PAD: f32 = 28.0;
+/// The app's icon at the top.
+const ICON: f32 = 92.0;
+/// The drawer keeps this far from the window's edge, and is this round.
+const MARGIN: f32 = 12.0;
 /// The previous / next buttons over a picture.
-const ARROW: f32 = 36.0;
+const ARROW: f32 = 40.0;
 const SLIDE_SECS: f32 = 0.22;
 
 /// A details picture, as the backend has sent it.
@@ -114,8 +119,8 @@ impl LauncherUi {
 
         let t = Tokens::get(ctx);
         let area = drawer_area(ctx);
-        let width = (area.width() * 0.5).clamp(440.0, 680.0).min(area.width());
-        let left = area.right() - width * k;
+        let width = (area.width() * 0.5).clamp(440.0, 660.0).min((area.width() - 2.0 * MARGIN).max(0.0));
+        let left = area.right() - (width + MARGIN) * k;
         self.details_scrim(ctx, area, k, &t);
 
         // Not constrained to the screen: the drawer is partly off it while it slides, and a constrained
@@ -123,9 +128,8 @@ impl LauncherUi {
         egui::Area::new(Id::new("details-drawer")).order(Order::Foreground).fixed_pos(pos2(left, area.top())).constrain(false).show(ctx, |ui| {
             let panel = Rect::from_min_size(pos2(left, area.top()), vec2(width, area.height()));
             let painter = ui.painter();
-            painter.add(theme::shadow(&t).as_shape(panel, CornerRadius::ZERO));
-            painter.rect_filled(panel, CornerRadius::ZERO, t.bg);
-            painter.vline(panel.left() + 0.5, panel.y_range(), Stroke::new(1.0, t.line_strong));
+            painter.add(theme::shadow(&t).as_shape(panel, theme::R_DIALOG));
+            painter.rect_filled(panel, theme::R_DIALOG, t.bg);
 
             ui.set_min_size(panel.size());
             ui.set_max_size(panel.size());
@@ -135,17 +139,15 @@ impl LauncherUi {
             egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing.y = 8.0;
-                self.details_hero(ui, &entry, details, &t);
+                self.details_hero(ui, &entry, details, panel);
                 egui::Frame::new().inner_margin(Margin::same(PAD as i8)).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     self.gallery(ui, details, &t, rgb(entry.app.color));
                     ui.add_space(8.0);
-                    for p in details.paragraphs() {
-                        ui.add(egui::Label::new(RichText::new(p).size(14.5).color(t.ink)).wrap());
-                    }
-                    ui.add_space(14.0);
+                    ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, details.about)).size(16.0).color(t.ink)).wrap());
+                    ui.add_space(18.0);
                     features(ui, details, entry.app, &t);
-                    ui.add_space(14.0);
+                    ui.add_space(18.0);
                     self.release_section(ui, &entry, details, &t);
                 });
             });
@@ -199,53 +201,58 @@ impl LauncherUi {
         });
     }
 
-    /// The drawer's top: a wash of the app's colour under a 2 px rule, the close button, the name,
-    /// version and main button, and the app's links.
-    fn details_hero(&mut self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, t: &Tokens) {
+    /// The drawer's top, in the app's colours: its icon, name and headline, and the main button.
+    fn details_hero(&mut self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, panel: Rect) {
         let app = entry.app;
-        let app_color = rgb(app.color);
         let status = entry.status(self.platform, self.caps.manage_apps);
-        let hero = egui::Frame::new().fill(tint(app_color, if t.dark { 0.09 } else { 0.07 })).inner_margin(Margin::same(PAD as i8)).show(ui, |ui| {
+        let white = theme::on_tile(1.0);
+        // Behind what follows, once its height is known.
+        let behind = ui.painter().add(egui::Shape::Noop);
+        let hero = egui::Frame::new().inner_margin(Margin { left: PAD as i8, right: PAD as i8, top: 20, bottom: 24 }).show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                widgets::hud(ui, tl!("App details"), t.faint);
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if widgets::glyph_button(ui, Glyph::Close, tl!("Close (Esc)")).clicked() {
-                        self.detail = None;
-                    }
-                });
-            });
-            ui.add_space(10.0);
             ui.horizontal(|ui| {
                 if let Some(icon) = crate::icons::app(app.id) {
                     ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(ICON, ICON)));
                 }
-                ui.add_space(8.0);
+                ui.add_space(10.0);
                 ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 5.0;
-                    widgets::wordmark(ui, app, 32.0);
-                    ui.add(egui::Label::new(RichText::new(details.headline).size(15.0).color(t.ink)).wrap());
-                    // "Version 0.5.0 · Oct 8, 2026", or the installed-versus-latest line.
-                    let version = crate::views::version_line(entry, &status);
-                    if !version.trim().is_empty() {
-                        ui.label(RichText::new(version).size(12.5).color(t.muted));
-                    }
+                    ui.spacing_mut().item_spacing.y = 3.0;
+                    ui.add_space(6.0);
+                    // Clear of the close button.
+                    ui.set_max_width((ui.available_width() - 48.0).max(80.0));
+                    let name = ui.add(egui::Label::new(widgets::heading(widgets::word(app), 34.0, white)).selectable(false));
+                    name.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, app.name));
+                    let headline = tr_ctx(current(), details.id, details.headline);
+                    ui.add(egui::Label::new(RichText::new(headline).size(16.0).family(theme::medium()).color(theme::on_tile(0.94))).wrap());
                 });
             });
-            ui.add_space(14.0);
-            // The menu leaves out the links: they are the buttons right below.
-            let row_w = ui.available_width();
-            ui.horizontal(|ui| self.actions_in(ui, entry, &status, row_w, false));
-            link_buttons(ui, app, row_w);
+            ui.add_space(16.0);
+            // The buttons on a surface of the page's own, so they look as they do everywhere.
+            let t = Tokens::get(ui.ctx());
+            egui::Frame::new().fill(t.bg).corner_radius(theme::R_CARD).inner_margin(Margin::same(12)).show(ui, |ui| {
+                let row_w = ui.available_width();
+                ui.horizontal(|ui| self.actions_in(ui, entry, &status, row_w, true));
+                // "Version 0.5.0 · Oct 8, 2026", or the installed-versus-latest line.
+                let version = crate::views::version_line(entry, &status);
+                if !version.trim().is_empty() {
+                    ui.add_space(2.0);
+                    ui.label(RichText::new(version).size(theme::SMALL).color(t.muted));
+                }
+            });
         });
         let r = hero.response.rect;
-        ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 2.0)), CornerRadius::ZERO, app_color);
-        ui.painter().hline(r.x_range(), r.bottom() - 0.5, t.hairline());
+        // The scroll bar's strip too, and the drawer's round corners at the top.
+        let wash = Rect::from_min_max(r.min, pos2(panel.right(), r.bottom()));
+        ui.painter().set(behind, paint::wash(ui.ctx(), app, wash, CornerRadius { nw: theme::R_DIALOG.nw, ne: theme::R_DIALOG.ne, sw: 0, se: 0 }));
+        let close = Rect::from_min_size(pos2(r.right() - 16.0 - ARROW, r.top() + 16.0), vec2(ARROW, ARROW));
+        if round_button(ui, close, Id::new("details-close"), Icon::Close, tl!("Close (Esc)"), (theme::tile_shade(0.22), theme::tile_shade(0.42), white)) {
+            self.detail = None;
+        }
     }
 
     /// The facts of the latest release in cells, then its notes.
     fn release_section(&self, ui: &mut Ui, entry: &AppEntry, details: &AppDetails, t: &Tokens) {
-        widgets::eyebrow(ui, "02", tl!("Latest release"));
+        widgets::section(ui, tl!("Latest release"));
         ui.add_space(4.0);
         let Some(r) = entry.release() else {
             ui.label(RichText::new(tl!("No release published yet")).color(t.muted));
@@ -267,11 +274,11 @@ impl LauncherUi {
         for pair in facts.chunks(2) {
             ui.columns(2, |cols| {
                 for (col, (label, value)) in cols.iter_mut().zip(pair) {
-                    egui::Frame::new().stroke(t.hairline()).inner_margin(Margin::same(12)).show(col, |ui| {
+                    egui::Frame::new().fill(t.sunken).corner_radius(theme::R_CONTROL).inner_margin(Margin::symmetric(14, 11)).show(col, |ui| {
                         ui.set_width(ui.available_width());
                         ui.spacing_mut().item_spacing.y = 2.0;
-                        widgets::hud(ui, label, t.faint);
-                        ui.add(egui::Label::new(RichText::new(value).size(14.0).color(t.ink_strong)).wrap());
+                        widgets::small(ui, label, t.muted);
+                        ui.add(egui::Label::new(RichText::new(value).size(15.0).family(theme::medium()).color(t.ink_strong)).wrap());
                     });
                 }
             });
@@ -299,14 +306,14 @@ impl LauncherUi {
             let w = room.width().min(room.height() / SHOT_ASPECT).clamp(1.0, 1400.0);
             let pic = Rect::from_center_size(rect.center(), vec2(w, w * SHOT_ASPECT));
             match src {
-                Some(src) => egui::Image::new(src).paint_at(ui, pic),
+                Some(src) => egui::Image::new(src).corner_radius(theme::R_CARD).paint_at(ui, pic),
                 // Flipped to a picture that hasn't arrived: the same frame, saying so.
                 None => placeholder(ui, pic, Id::new("lightbox-placeholder"), failed.as_deref(), t, true),
             }
-            ui.painter().rect_stroke(pic, CornerRadius::ZERO, Stroke::new(1.0, theme::backdrop_ink(40)), egui::StrokeKind::Outside);
-            let caption = if count > 1 { format!("{} · {}/{count}", shot.caption, at + 1) } else { shot.caption.to_string() };
-            let ink = theme::backdrop_ink(190);
-            let galley = widgets::hud_galley(ui, &caption, ink);
+            let caption = tr_ctx(current(), details.id, shot.caption);
+            let caption = if count > 1 { format!("{caption} · {}/{count}", at + 1) } else { caption.to_string() };
+            let ink = theme::backdrop_ink(210);
+            let galley = widgets::small_galley(ui, &caption, ink);
             let caption_at = pos2(rect.center().x - galley.size().x / 2.0, pic.bottom() + 14.0);
             ui.painter().galley(caption_at, galley, ink);
 
@@ -321,13 +328,10 @@ impl LauncherUi {
                     self.flip_shot(count, true);
                 }
             }
-            let close =
-                Rect::from_min_size(pos2(rect.right() - 16.0 - theme::CONTROL_H, rect.top() + 16.0), vec2(theme::CONTROL_H, theme::CONTROL_H));
-            let mut done = backdrop.clicked();
-            ui.scope_builder(egui::UiBuilder::new().max_rect(close), |ui| {
-                done |= widgets::glyph_button(ui, Glyph::Close, tl!("Close (Esc)")).clicked();
-            });
-            if done {
+            let close = Rect::from_min_size(pos2(rect.right() - 20.0 - ARROW, rect.top() + 20.0), vec2(ARROW, ARROW));
+            let colors = (t.bg, t.sunken_hover, t.ink);
+            let closed = round_button(ui, close, Id::new("zoom-close"), Icon::Close, tl!("Close (Esc)"), colors);
+            if closed || backdrop.clicked() {
                 self.detail_zoom = false;
             }
         });
@@ -336,11 +340,11 @@ impl LauncherUi {
     /// The lead screenshot, its caption, and a row of thumbnails to switch between them. A picture
     /// that hasn't arrived is a frame of the same size saying so, so nothing moves when it does.
     fn gallery(&mut self, ui: &mut Ui, details: &AppDetails, t: &Tokens, app_color: Color32) {
-        let Some(&current) = details.shots.get(self.detail_shot).or(details.shots.first()) else { return };
+        let Some(&shown) = details.shots.get(self.detail_shot).or(details.shots.first()) else { return };
         let w = ui.available_width();
-        let pic = match self.picture_source(details.id, current.key) {
+        let pic = match self.picture_source(details.id, shown.key) {
             Some(lead) => {
-                let image = ui.add(egui::Image::new(lead).fit_to_exact_size(vec2(w, w * SHOT_ASPECT)).sense(Sense::click()));
+                let image = ui.add(egui::Image::new(lead).corner_radius(theme::R_CARD).fit_to_exact_size(vec2(w, w * SHOT_ASPECT)).sense(Sense::click()));
                 image.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!("Enlarge picture")));
                 let rect = image.rect;
                 // The arrows below are added after the picture, so they keep their own clicks.
@@ -351,15 +355,16 @@ impl LauncherUi {
             }
             None => {
                 let (rect, _) = ui.allocate_exact_size(vec2(w, w * SHOT_ASPECT), Sense::hover());
-                let failed = self.failure(details.id, current.key);
+                let failed = self.failure(details.id, shown.key);
                 placeholder(ui, rect, Id::new("lead-placeholder"), failed.as_deref(), t, false);
                 rect
             }
         };
-        ui.painter().rect_stroke(pic, CornerRadius::ZERO, t.hairline(), egui::StrokeKind::Inside);
+        ui.painter().rect_stroke(pic, theme::R_CARD, t.hairline(), egui::StrokeKind::Inside);
         let count = details.shots.len();
+        let caption = tr_ctx(current(), details.id, shown.caption);
         if count < 2 {
-            widgets::hud(ui, current.caption, t.faint);
+            widgets::small(ui, caption, t.muted);
             return;
         }
         // Previous and next, over the sides of the picture.
@@ -372,7 +377,8 @@ impl LauncherUi {
         if arrow_button(ui, next, Id::new("shot-next"), false, tl!("Next picture (→)"), t) {
             self.flip_shot(count, true);
         }
-        widgets::hud(ui, &format!("{} · {}/{count}", current.caption, self.detail_shot.min(count - 1) + 1), t.faint);
+        widgets::small(ui, &format!("{caption} · {}/{count}", self.detail_shot.min(count - 1) + 1), t.muted);
+        const THUMB: CornerRadius = CornerRadius::same(8);
         let gap = 8.0;
         let thumb_w = ((w - gap * (count as f32 - 1.0)) / count as f32).floor().max(1.0);
         ui.horizontal(|ui| {
@@ -381,11 +387,11 @@ impl LauncherUi {
                 let selected = i == self.detail_shot;
                 let size = vec2(thumb_w, thumb_w * SHOT_ASPECT);
                 let resp = match self.picture_source(details.id, shot.key) {
-                    Some(src) => ui.add(egui::Image::new(src).fit_to_exact_size(size).sense(Sense::click())),
+                    Some(src) => ui.add(egui::Image::new(src).corner_radius(THUMB).fit_to_exact_size(size).sense(Sense::click())),
                     // Too small for words: a blank frame, still there to pick.
                     None => {
                         let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-                        ui.painter().rect_filled(rect, CornerRadius::ZERO, t.sunken);
+                        ui.painter().rect_filled(rect, THUMB, t.sunken);
                         resp
                     }
                 };
@@ -393,11 +399,11 @@ impl LauncherUi {
                 // they fade toward the page, not toward grey, in both themes.
                 if !selected {
                     let veil = if resp.hovered() { 0.25 } else { 0.55 };
-                    ui.painter().rect_filled(resp.rect, CornerRadius::ZERO, t.bg.gamma_multiply(veil));
+                    ui.painter().rect_filled(resp.rect, THUMB, t.bg.gamma_multiply(veil));
                 }
                 let stroke = if selected { Stroke::new(2.0, app_color) } else { t.hairline() };
-                ui.painter().rect_stroke(resp.rect, CornerRadius::ZERO, stroke, egui::StrokeKind::Inside);
-                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(shot.caption).clicked() {
+                ui.painter().rect_stroke(resp.rect, THUMB, stroke, egui::StrokeKind::Inside);
+                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tr_ctx(current(), details.id, shot.caption)).clicked() {
                     self.detail_shot = i;
                 }
             }
@@ -409,9 +415,9 @@ impl LauncherUi {
 /// is the reason the picture couldn't be had; without one it is still on its way.
 fn placeholder(ui: &mut Ui, rect: Rect, id: Id, failed: Option<&str>, t: &Tokens, over_backdrop: bool) {
     let text = if failed.is_some() { tl!("Pictures couldn't be loaded. Reopen this page to try again.") } else { tl!("Loading pictures…") };
-    ui.painter().rect_filled(rect, CornerRadius::ZERO, if over_backdrop { theme::backdrop_panel() } else { t.sunken });
+    ui.painter().rect_filled(rect, theme::R_CARD, if over_backdrop { theme::backdrop_panel() } else { t.sunken });
     let ink = if over_backdrop { theme::backdrop_ink(190) } else { t.faint };
-    let galley = ui.painter().layout(text.to_string(), egui::FontId::proportional(13.5), ink, (rect.width() - 32.0).max(1.0));
+    let galley = ui.painter().layout(text.to_string(), egui::FontId::new(14.0, theme::medium()), ink, (rect.width() - 32.0).max(1.0));
     ui.painter().galley(rect.center() - galley.size() / 2.0, galley, ink);
     let resp = ui.interact(rect, id, Sense::hover());
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, text));
@@ -429,47 +435,49 @@ fn drawer_area(ctx: &egui::Context) -> Rect {
     Rect::from_min_max(pos2(full.left(), top), pos2(full.right(), bottom))
 }
 
-/// The app's links as a row of buttons sharing `row_w`; the ↗ says each opens the browser, like the links on the cards.
-fn link_buttons(ui: &mut Ui, app: &CraftApp, row_w: f32) {
-    let links = [(tl!("Website"), app.website())];
-    let gap = ui.spacing().item_spacing.x;
-    let link_w = ((row_w - gap * (links.len() as f32 - 1.0)) / links.len() as f32).floor();
-    ui.horizontal(|ui| {
-        for (label, url) in links {
-            if widgets::button(ui, &format!("{label} ↗"), Kind::Secondary, link_w).on_hover_text(url.as_str()).clicked() {
-                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
-            }
-        }
-    });
-}
-
-/// The numbered feature cells.
+/// What the app can do, one card each.
 fn features(ui: &mut Ui, details: &AppDetails, app: &CraftApp, t: &Tokens) {
-    widgets::eyebrow(ui, "01", tl!("Features"));
+    widgets::section(ui, tl!("Features"));
     ui.add_space(4.0);
-    for (i, f) in details.features.iter().enumerate() {
-        egui::Frame::new().stroke(t.hairline()).inner_margin(Margin::symmetric(14, 12)).show(ui, |ui| {
+    for f in details.features {
+        egui::Frame::new().fill(t.sunken).corner_radius(theme::R_CARD).inner_margin(Margin::symmetric(18, 14)).show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 3.0;
             ui.horizontal(|ui| {
-                widgets::hud(ui, &format!("{:02}", i + 1), t.app_ink(app));
-                ui.label(RichText::new(f.title).size(15.0).family(theme::semibold()).color(t.ink_strong));
+                // The K's stroke in the app's colour.
+                let (mark, _) = ui.allocate_exact_size(vec2(16.0, 13.0), Sense::hover());
+                let points = vec![mark.left_top(), pos2(mark.left() + 7.5, mark.top()), mark.right_bottom(), pos2(mark.right() - 7.5, mark.bottom())];
+                ui.painter().add(egui::Shape::convex_polygon(points, rgb(app.color), Stroke::NONE));
+                let title = RichText::new(tr_ctx(current(), details.id, f.title)).size(15.5).family(theme::semibold()).color(t.ink_strong);
+                ui.add(egui::Label::new(title).wrap());
             });
-            ui.add(egui::Label::new(RichText::new(f.text).size(13.5).color(t.muted)).wrap());
+            ui.add(egui::Label::new(RichText::new(tr_ctx(current(), details.id, f.text)).color(t.muted)).wrap());
         });
     }
 }
 
-/// A square button with a chevron, drawn over a picture: opaque enough to read on any image,
-/// inverted on hover like the site's outlined buttons. True when clicked.
+/// A round button with a symbol, drawn over a picture or a tile; `colors` are its surface, the
+/// same under the pointer, and the symbol. True when clicked.
+fn round_button(ui: &mut Ui, rect: Rect, id: Id, icon: Icon, tip: &str, colors: (Color32, Color32, Color32)) -> bool {
+    let resp = ui.interact(rect, id, Sense::click());
+    let (fill, hover, ink) = colors;
+    ui.painter().circle_filled(rect.center(), rect.width() / 2.0, if resp.hovered() { hover } else { fill });
+    icon.paint(ui, rect, rect.width() * 0.45, ink);
+    widgets::focus_ring(ui, &resp, theme::R_PILL);
+    resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tip));
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tip).clicked()
+}
+
+/// A round button with a chevron, drawn over a picture: opaque enough to read on any image,
+/// inverted on hover. True when clicked.
 fn arrow_button(ui: &mut Ui, rect: Rect, id: Id, left: bool, tip: &str, t: &Tokens) -> bool {
     let resp = ui.interact(rect, id, Sense::click());
-    let (fill, ink) = if resp.hovered() { (t.invert_bg, t.invert_fg) } else { (t.bg.gamma_multiply(0.92), t.ink) };
+    let (fill, ink) = if resp.hovered() { (t.invert_bg, t.invert_fg) } else { (t.bg.gamma_multiply(0.94), t.ink) };
     let painter = ui.painter();
-    painter.rect(rect, CornerRadius::ZERO, fill, Stroke::new(1.0, t.line_strong), egui::StrokeKind::Inside);
+    painter.circle_filled(rect.center(), rect.width() / 2.0, fill);
     let (c, s) = (rect.center(), if left { -1.0 } else { 1.0 });
-    let points = vec![pos2(c.x - s * 3.5, c.y - 6.0), pos2(c.x + s * 3.5, c.y), pos2(c.x - s * 3.5, c.y + 6.0)];
-    painter.add(egui::Shape::line(points, Stroke::new(1.75, ink)));
+    let points = vec![pos2(c.x - s * 3.0, c.y - 6.0), pos2(c.x + s * 3.0, c.y), pos2(c.x - s * 3.0, c.y + 6.0)];
+    painter.add(egui::Shape::line(points, Stroke::new(2.0, ink)));
     resp.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tip));
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tip).clicked()
 }

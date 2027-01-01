@@ -123,6 +123,10 @@ pub struct LauncherUi {
     /// Alerts from the feed, shown as popups until acknowledged.
     pub(crate) alerts: Vec<artcraft_launcher_core::feed::Notice>,
     pub(crate) search: String,
+    /// Enter was pressed in the search field: open the first app it found.
+    pub(crate) search_entered: bool,
+    /// The app opened last, and until when (the context's time) it shows as starting.
+    pub(crate) launched: Option<(String, f64)>,
     pub(crate) toasts: Vec<Toast>,
     pub(crate) dialog: Option<Dialog>,
     /// The app whose details drawer is open (or closing: see `detail_shown`).
@@ -207,6 +211,8 @@ impl LauncherUi {
             announcements: Vec::new(),
             alerts: Vec::new(),
             search: String::new(),
+            search_entered: false,
+            launched: None,
             toasts: Vec::new(),
             dialog: None,
             detail: None,
@@ -238,6 +244,7 @@ impl LauncherUi {
         self.applied_theme = None;
         self.applied_motion = None;
         self.motion_recheck = 0.0;
+        self.launched = None;
         self.toasts.clear();
     }
 
@@ -617,43 +624,58 @@ impl LauncherUi {
             ctx.request_repaint_after(Duration::from_millis(50));
         }
 
-        // The bars' separator lines are the hairlines under the header and over the footer.
+        let bar = |fill| egui::Frame::new().fill(fill);
+        let pad = crate::start::page_pad(ui.available_width()) as i8;
         egui::Panel::top("header")
-            .frame(egui::Frame::new().fill(tokens.bg))
+            .frame(bar(tokens.bg))
             .exact_size(crate::views::HEADER_H)
             .resizable(false)
+            .show_separator_line(false)
             .show(ui, |ui| self.header(ui, host.title_bar()));
         egui::Panel::bottom("footer")
-            .frame(egui::Frame::new().fill(tokens.bg).inner_margin(egui::Margin::symmetric(20, 0)))
+            .frame(bar(tokens.bg).inner_margin(egui::Margin::symmetric(pad - 4, 0)))
             .exact_size(crate::views::FOOTER_H)
             .resizable(false)
+            .show_separator_line(false)
             .show(ui, |ui| self.footer(ui));
-        egui::CentralPanel::default()
-            .frame(egui::Frame::new().fill(tokens.bg).inner_margin(egui::Margin { left: 20, right: 20, top: 18, bottom: 0 }))
-            .show(ui, |ui| {
-                self.toolbar(ui);
-                ui.add_space(18.0);
-                let ids = self.visible_ids();
-                // The table is wider than a narrow window: let it scroll sideways too.
-                let scroll = match self.settings.view {
-                    ViewMode::Grid => egui::ScrollArea::vertical(),
-                    ViewMode::Table => egui::ScrollArea::both(),
-                };
-                scroll.auto_shrink(false).show(ui, |ui| {
-                    if ids.is_empty() {
-                        ui.add_space(40.0);
-                        ui.vertical_centered(|ui| {
-                            crate::widgets::hud(ui, tl!("No apps match"), tokens.muted);
-                        });
-                    } else {
-                        match self.settings.view {
-                            ViewMode::Grid => self.grid(ui, &ids),
-                            ViewMode::Table => self.table(ui, &ids),
-                        }
-                    }
-                    ui.add_space(16.0);
+        if self.bar_shown() {
+            let margin = egui::Margin { left: pad, right: pad, top: 0, bottom: crate::start::BAR_GAP as i8 };
+            egui::Panel::bottom("bar")
+                .frame(bar(tokens.bg).inner_margin(margin))
+                .exact_size(crate::start::BAR_H + crate::start::BAR_GAP)
+                .resizable(false)
+                .show_separator_line(false)
+                .show(ui, |ui| self.bar(ui));
+        }
+        egui::CentralPanel::default().frame(bar(tokens.bg)).show(ui, |ui| match self.settings.view {
+            ViewMode::Grid => {
+                let bottom = ui.max_rect().bottom();
+                egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+                    egui::Frame::new().inner_margin(egui::Margin::symmetric(pad, 0)).show(ui, |ui| {
+                        self.notices(ui);
+                        self.start_page(ui, bottom);
+                    });
                 });
-            });
+            }
+            ViewMode::Table => {
+                egui::Frame::new().inner_margin(egui::Margin { left: pad, right: pad, top: 4, bottom: 0 }).show(ui, |ui| {
+                    self.notices(ui);
+                    self.toolbar(ui);
+                    ui.add_space(8.0);
+                    let ids = self.visible_ids();
+                    // The table is wider than a narrow window: let it scroll sideways too.
+                    egui::ScrollArea::both().auto_shrink(false).show(ui, |ui| {
+                        if ids.is_empty() {
+                            ui.add_space(64.0);
+                            ui.vertical_centered(|ui| ui.label(crate::widgets::heading(tl!("No apps match"), 24.0, tokens.muted)));
+                        } else {
+                            self.table(ui, &ids);
+                        }
+                        ui.add_space(16.0);
+                    });
+                });
+            }
+        });
         self.details_drawer(&ctx);
         self.dialogs(&ctx, host);
         self.draw_toasts(&ctx);
@@ -664,14 +686,12 @@ impl LauncherUi {
 
     /// The ids to show, filtered and sorted.
     pub(crate) fn visible_ids(&self) -> Vec<&'static str> {
-        let needle = self.search.trim().to_lowercase();
         let mut list: Vec<(usize, &AppEntry)> = self
             .entries
             .iter()
             .enumerate()
             .filter(|(_, e)| {
-                self.in_filter(e, self.settings.filter)
-                    && (needle.is_empty() || e.app.name.to_lowercase().contains(&needle) || e.app.tagline.to_lowercase().contains(&needle))
+                self.in_filter(e, self.settings.filter) && e.matches(&self.search)
             })
             .collect();
         let platform = self.platform;
@@ -762,7 +782,8 @@ impl LauncherUi {
         }
         ctx.request_repaint_after(Duration::from_millis(250));
         let t = Tokens::get(ctx);
-        let anchor = egui::vec2(-20.0, -(crate::views::FOOTER_H + 12.0));
+        let bar = if self.bar_shown() { crate::start::BAR_H + crate::start::BAR_GAP } else { 0.0 };
+        let anchor = egui::vec2(-28.0, -(crate::views::FOOTER_H + bar + 12.0));
         egui::Area::new(egui::Id::new("toasts")).anchor(egui::Align2::RIGHT_BOTTOM, anchor).order(egui::Order::Foreground).show(ctx, |ui| {
             ui.set_max_width(380.0);
             let mut dismiss = None;
@@ -770,13 +791,14 @@ impl LauncherUi {
                 let accent = if toast.error { t.bad } else { t.good };
                 let r = egui::Frame::new()
                     .fill(t.bg)
-                    .stroke(egui::Stroke::new(1.0, t.line_strong))
+                    .stroke(t.hairline())
+                    .corner_radius(theme::R_CARD)
                     .shadow(theme::shadow(&t))
-                    .inner_margin(egui::Margin::symmetric(14, 10))
+                    .inner_margin(egui::Margin::symmetric(18, 13))
                     .show(ui, |ui| {
                         ui.horizontal(|ui| {
-                            let (rect, _) = ui.allocate_exact_size(egui::vec2(6.0, 6.0), egui::Sense::hover());
-                            ui.painter().rect_filled(rect, egui::CornerRadius::ZERO, accent);
+                            let (rect, _) = ui.allocate_exact_size(egui::vec2(9.0, 9.0), egui::Sense::hover());
+                            ui.painter().circle_filled(rect.center(), 4.5, accent);
                             ui.add(egui::Label::new(egui::RichText::new(crate::i18n::msg(&toast.text)).color(t.ink)).wrap());
                         });
                     });

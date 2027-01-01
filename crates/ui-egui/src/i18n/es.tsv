@@ -111,7 +111,6 @@
 	yesterday	ayer
 	{month} {day}, {year}	{day} {month} {year}
 	Automatically	Automáticamente
-	Every Craft app	Todas las aplicaciones Craft
 	Apps on this computer	Aplicaciones en este equipo
 	Installed apps with a newer version	Aplicaciones instaladas con una versión más reciente
 	Apps you can install	Aplicaciones que puedes instalar
@@ -355,3 +354,29 @@ filter	Installed	Instaladas
 	Enter license key	Introducir clave de licencia
 	Your free 3-day trial has started. Install the apps you want.	Tu prueba gratuita de 3 días ha empezado. Instala las apps que quieras.
 	Start the free trial or enter your license key to install apps.	Empieza la prueba gratuita o introduce tu clave de licencia para instalar apps.
+	Waiting…	En espera…
+	Removing {name}	Eliminando {name}
+	Updating {name}	Actualizando {name}
+	Installing {name}	Instalando {name}
+	Texts and letters	Textos y cartas
+	Tables and sums	Tablas y cálculos
+	Presentations	Presentaciones
+	Email and calendar	Correo y calendario
+	Read and edit	Leer y editar
+	Where do you want to start?	¿Por dónde empiezas?
+	Photo, graphics, video and sound	Foto, gráficos, vídeo y sonido
+	Update now	Actualizar ahora
+	All apps as a list	Todas las aplicaciones en una lista
+	Back to the start page	Volver al inicio
+	All apps	Todas las aplicaciones
+	Every Koja app	Todas las aplicaciones Koja
+	All apps are up to date	Todas las aplicaciones están al día
+	All other apps are up to date	Las demás aplicaciones están al día
+	Open the main window	Abrir la ventana principal
+	About {name}	Acerca de {name}
+	Services	Servicios
+	Hide {name}	Ocultar {name}
+	Hide Others	Ocultar otros
+	Show All	Mostrar todo
+	Quit {name}	Salir de {name}
+@plural	{n} update is ready|{n} updates are ready	{n} actualización lista|{n} actualizaciones listas

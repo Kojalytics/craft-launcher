@@ -1,15 +1,16 @@
-//! The header, toolbar, footer, the grid of cards and the table, laid out like the apps page on
-//! kojalytics.com: hairline cells, mono labels and square controls.
+//! The header, the notices under it, the footer and the list of all apps; what an app's buttons
+//! and menu do. The start page is in `start.rs`.
 
 use artcraft_launcher_core::details::AppDetails;
 use artcraft_launcher_core::platform::pick_asset;
 use artcraft_launcher_core::protocol::{Command, JobPhase, LicenseStatus};
 use artcraft_launcher_core::status::AppStatus;
-use artcraft_launcher_core::{AppGroup, SUITE, time};
-use egui::{Color32, CornerRadius, FontId, Rect, RichText, Sense, Stroke, Ui, vec2};
+use artcraft_launcher_core::time;
+use egui::{Color32, Rect, RichText, Sense, Stroke, Ui, pos2, vec2};
 
 use crate::app::{Dialog, LauncherUi, TitleBar};
 use crate::i18n::{current, fmt, t, tn, tr_ctx};
+use crate::icons::Icon;
 use crate::model::{self, AppEntry};
 use crate::settings::{Filter, SortKey, ViewMode};
 use crate::theme::{self, Tokens, rgb, tint};
@@ -39,7 +40,7 @@ pub(crate) fn date_text(secs: i64) -> String {
 }
 
 /// What the main button of an app does.
-enum Primary {
+pub(crate) enum Primary {
     Install,
     /// The download is already here; only the install step is left. Carries the button's label.
     Retry(String),
@@ -49,161 +50,190 @@ enum Primary {
     Unavailable(&'static str),
 }
 
-/// Height of the header bar (the site's nav).
-pub(crate) const HEADER_H: f32 = 48.0;
-/// Height of the footer bar.
-pub(crate) const FOOTER_H: f32 = 34.0;
+/// Height of the header.
+pub(crate) const HEADER_H: f32 = 72.0;
+/// Height of the footer.
+pub(crate) const FOOTER_H: f32 = 36.0;
 /// The footer drops its platform label rather than leave the status less room than this.
 const FOOTER_MIN_STATUS_W: f32 = 300.0;
-
-const CARD_MIN_W: f32 = 320.0;
-const CARD_H: f32 = 280.0;
-/// The card's top strip: number tab and links.
-const STRIP_H: f32 = 40.0;
-const CARD_PAD: f32 = 20.0;
+/// Height and width of the header's controls.
+const HEADER_CONTROL: f32 = 42.0;
 /// Room macOS's traffic lights take at the left of the header.
-const TRAFFIC_LIGHTS_W: f32 = 72.0;
+const TRAFFIC_LIGHTS_W: f32 = 82.0;
 
 impl LauncherUi {
-    /// The header bar; with a custom or macOS title bar it is also the window's title bar.
+    /// The header; with a custom or macOS title bar it is also the window's title bar.
     pub(crate) fn header(&mut self, ui: &mut Ui, bar: TitleBar) {
         let t = Tokens::get(ui.ctx());
-        let h = HEADER_H;
+        let rect = ui.max_rect();
         if bar != TitleBar::Native {
             widgets::title_bar_drag(ui);
         }
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 0.0;
-            if bar == TitleBar::MacOs {
-                ui.add_space(TRAFFIC_LIGHTS_W);
-            }
-            // The Kojalytics logo, in its own cell.
-            let logo = vec2(14.0 * crate::icons::KOJALYTICS_LOGO_ASPECT, 14.0);
-            let (cell, _) = ui.allocate_exact_size(vec2(logo.x + 40.0, h), Sense::hover());
-            egui::Image::new(crate::icons::kojalytics_logo(t.dark)).alt_text(tl!("Kojalytics")).paint_at(ui, Rect::from_center_size(cell.center(), logo));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if bar == TitleBar::Custom {
-                    widgets::window_buttons(ui, h);
-                }
-                if widgets::nav_icon(ui, "⚙", tl!("Settings"), h, false).clicked() {
-                    self.dialog = Some(Dialog::Settings);
-                }
-                if widgets::nav_icon(ui, "⟳", tl!("Check for updates"), h, self.checking).clicked() {
-                    self.check_now();
-                }
-                ui.add_space(6.0);
-                widgets::rule(ui, h);
-                ui.add_space(6.0);
-                // Right to left: Table, then Grid, so they read Grid · Table.
-                for (mode, label, tip) in
-                    [(ViewMode::Table, tl!("Table"), tl!("Show apps as a table")), (ViewMode::Grid, tl!("Grid"), tl!("Show apps as cards"))]
-                {
-                    if widgets::nav_link(ui, label, tip, h, self.settings.view == mode).clicked() {
-                        self.settings.view = mode;
-                    }
-                }
-                ui.add_space(6.0);
-                widgets::rule(ui, h);
-                // The controls reserve their actual widths before the secondary text gets space.
-                ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                    let tag_width =
-                        widgets::caps(ui, tl!("Launcher"), theme::HUD_SIZE, theme::mono_bold(), theme::HUD_SPACING, t.ink).size().x + 16.0;
-                    if ui.available_width() >= 17.0 + tag_width {
-                        widgets::rule(ui, h);
-                        ui.add_space(16.0);
-                        widgets::tag(ui, tl!("Launcher"), t.invert_bg, t.invert_fg);
-                    }
-                    if ui.available_width() >= 12.0 + widgets::hud_galley(ui, tl!("Koja App Suite"), t.muted).size().x {
-                        ui.add_space(12.0);
-                        widgets::hud(ui, tl!("Koja App Suite"), t.muted);
-                    }
+        let mut right = rect.right() - 28.0;
+        if bar == TitleBar::Custom {
+            widgets::window_buttons(ui, rect);
+            right = rect.right() - widgets::WINDOW_BUTTONS_W - 14.0;
+        }
+        let left = rect.left() + if bar == TitleBar::MacOs { TRAFFIC_LIGHTS_W + 18.0 } else { 28.0 };
+        // Right to left: the settings, the other view, the search, each where it fits.
+        let mut place = |w: f32| {
+            let at = Rect::from_min_size(pos2(right - w, rect.center().y - HEADER_CONTROL / 2.0), vec2(w, HEADER_CONTROL));
+            right = at.left() - 12.0;
+            at
+        };
+        let settings = place(HEADER_CONTROL);
+        let view = place(HEADER_CONTROL);
+        // The K mark, then the product's name where the search leaves it room.
+        let mark = vec2(26.0, 27.0);
+        let name = widgets::line(ui, "Koja Office", 17.0, theme::semibold(), -0.25, t.ink_strong, f32::INFINITY);
+        let free = view.left() - 12.0 - left;
+        let brand_w = mark.x + 12.0 + name.size().x + 20.0;
+        let search_w = (free - brand_w).min(330.0);
+        let (search_w, named) = if search_w < 190.0 { ((free - mark.x - 20.0).min(330.0), false) } else { (search_w, true) };
+        let search = place(search_w.max(60.0));
+
+        let icon_button = |ui: &mut Ui, at: Rect, icon: Icon, tip: &str| {
+            ui.scope_builder(egui::UiBuilder::new().max_rect(at), |ui| widgets::icon_button(ui, icon, tip, HEADER_CONTROL, false)).inner.clicked()
+        };
+        if icon_button(ui, settings, Icon::Settings, tl!("Settings")) {
+            self.dialog = Some(Dialog::Settings);
+        }
+        let (other, icon, tip) = match self.settings.view {
+            ViewMode::Grid => (ViewMode::Table, Icon::List, tl!("All apps as a list")),
+            ViewMode::Table => (ViewMode::Grid, Icon::Tiles, tl!("Back to the start page")),
+        };
+        if icon_button(ui, view, icon, tip) {
+            self.settings.view = other;
+        }
+        let field = widgets::search_field(ui, search, &mut self.search, 15.0, theme::R_CONTROL);
+        self.search_entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) && self.settings.view == ViewMode::Grid;
+
+        let at = Rect::from_min_size(pos2(left, rect.center().y - mark.y / 2.0), mark);
+        egui::Image::new(crate::icons::koja_k_mark(t.dark)).paint_at(ui, at);
+        let mut brand = at;
+        if named {
+            let text = at.translate(vec2(mark.x + 12.0, 0.0)).with_max_x(search.left());
+            brand = brand.with_max_x(text.left() + name.size().x);
+            widgets::paint_left(ui, text, name, t.ink_strong);
+        }
+        let brand = ui.interact(brand, ui.id().with("brand"), Sense::hover());
+        brand.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Label, true, "Koja Office"));
+    }
+
+    /// What the user should know before anything else: a new launcher, the license, the news.
+    pub(crate) fn notices(&mut self, ui: &mut Ui) {
+        self.launcher_row(ui);
+        self.license_row(ui);
+        self.announcements(ui);
+    }
+
+    /// A newer launcher, and how its own update stands.
+    fn launcher_row(&mut self, ui: &mut Ui) {
+        let t = Tokens::get(ui.ctx());
+        if self.dialog.is_some() {
+            return;
+        }
+        let Some(r) = self.launcher_update.clone() else { return };
+        notice_frame(tint(t.accent, if t.dark { 0.2 } else { 0.1 })).show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    self.launcher_row_actions(ui, &r);
+                    ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                        let text = fmt(tl!("Kojalytics Launcher {version} is available."), &[("version", &r.version_label())]);
+                        ui.add(egui::Label::new(RichText::new(text).family(theme::semibold()).color(t.ink_strong)).truncate());
+                    });
                 });
             });
         });
+        ui.add_space(10.0);
     }
 
+    /// Right to left: how far the update is, or the buttons that start it.
+    fn launcher_row_actions(&mut self, ui: &mut Ui, r: &artcraft_launcher_core::Release) {
+        let t = Tokens::get(ui.ctx());
+        if let Some(phase) = self.launcher_job {
+            let (fraction, caption) = match phase {
+                JobPhase::Downloading { done, total } if total > 0 => (
+                    Some(done as f32 / total as f32),
+                    fmt(tl!("Downloading {done} of {total}"), &[("done", &widgets::human_bytes(done)), ("total", &widgets::human_bytes(total))]),
+                ),
+                JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. } => (None, tl!("Downloading…").to_string()),
+                JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
+                JobPhase::Waiting => (None, tl!("Waiting for other installs…").to_string()),
+                JobPhase::Installing | JobPhase::Removing => (None, tl!("Installing, then restarting…").to_string()),
+            };
+            // Another app's install can hang on a password prompt: the wait can be called off.
+            if phase == JobPhase::Waiting
+                && widgets::glyph_button(ui, Icon::Close, tl!("Cancel update"))
+                    .on_hover_text(tl!("Stop waiting; the update can be started again later"))
+                    .clicked()
+            {
+                self.send(Command::Cancel { app: artcraft_launcher_core::catalog::LAUNCHER_ID.to_string() });
+            }
+            widgets::progress(ui, fraction, &caption, t.accent_ink, 220.0);
+            return;
+        }
+        if widgets::glyph_button(ui, Icon::Close, tl!("Dismiss")).clicked() {
+            self.launcher_update = None;
+        }
+        if self.caps.self_update {
+            if widgets::button(ui, tl!("Update and restart"), Kind::Accent, 0.0)
+                .on_hover_text(tl!("Downloads the new version, replaces this one and opens it again"))
+                .clicked()
+            {
+                self.send(Command::UpdateLauncher);
+            }
+        } else {
+            let url = self
+                .platform
+                .and_then(|p| launcher_download(r, p, crate::settings::is_flatpak_sandbox()))
+                .unwrap_or_else(|| r.html_url.clone());
+            if widgets::button(ui, tl!("Download"), Kind::Accent, 0.0).clicked() {
+                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+            }
+        }
+        ui.add_space(8.0);
+        widgets::small_link(ui, tl!("What's new"), &r.html_url);
+    }
+
+    /// Everything with an update, at once.
+    pub(crate) fn update_all(&mut self) {
+        let ids: Vec<&str> =
+            self.entries.iter().filter(|e| self.in_filter(e, Filter::Updates) && e.job.is_none()).map(|e| e.app.id).collect();
+        for id in ids {
+            self.send(Command::Install { app: id.to_string() });
+        }
+    }
+
+    /// The list page's heading, with its filters and what applies to all apps.
     pub(crate) fn toolbar(&mut self, ui: &mut Ui) {
         if self.settings.filter == Filter::Hidden && self.settings.hidden.is_empty() {
             self.settings.filter = Filter::All;
         }
         let t = Tokens::get(ui.ctx());
-        if self.dialog.is_none()
-            && let Some(r) = self.launcher_update.clone()
-        {
-            egui::Frame::new()
-                .fill(tint(t.accent, if t.dark { 0.10 } else { 0.07 }))
-                .stroke(Stroke::new(1.0, tint(t.accent, 0.6)))
-                .inner_margin(egui::Margin::symmetric(16, 10))
-                .show(ui, |ui| {
-                    ui.horizontal(|ui| {
-                        widgets::tag(ui, tl!("Update"), t.accent, Color32::WHITE);
-                        ui.add_space(4.0);
-                        ui.label(
-                            RichText::new(fmt(tl!("Kojalytics Launcher {version} is available."), &[("version", &r.version_label())]))
-                                .family(theme::medium())
-                                .color(t.ink_strong),
-                        );
-                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                            if let Some(phase) = self.launcher_job {
-                                let (fraction, caption) = match phase {
-                                    JobPhase::Downloading { done, total } if total > 0 => (
-                                        Some(done as f32 / total as f32),
-                                        fmt(
-                                            tl!("Downloading {done} of {total}"),
-                                            &[("done", &widgets::human_bytes(done)), ("total", &widgets::human_bytes(total))],
-                                        ),
-                                    ),
-                                    JobPhase::Downloading { .. } | JobPhase::Reconnecting { .. } => (None, tl!("Downloading…").to_string()),
-                                    JobPhase::Verifying => (None, tl!("Verifying…").to_string()),
-                                    JobPhase::Waiting => (None, tl!("Waiting for other installs…").to_string()),
-                                    JobPhase::Installing | JobPhase::Removing => (None, tl!("Installing, then restarting…").to_string()),
-                                };
-                                // Another app's install can hang on a password prompt: the wait can be called off.
-                                if phase == JobPhase::Waiting
-                                    && widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Cancel update"))
-                                        .on_hover_text(tl!("Stop waiting; the update can be started again later"))
-                                        .clicked()
-                                {
-                                    self.send(Command::Cancel { app: artcraft_launcher_core::catalog::LAUNCHER_ID.to_string() });
-                                }
-                                widgets::progress(ui, fraction, &caption, t.accent, 220.0);
-                                return;
-                            }
-                            if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Dismiss")).clicked() {
-                                self.launcher_update = None;
-                            }
-                            if self.caps.self_update {
-                                if widgets::button(ui, tl!("Update and restart"), Kind::Primary, 0.0)
-                                    .on_hover_text(tl!("Downloads the new version, replaces this one and opens it again"))
-                                    .clicked()
-                                {
-                                    self.send(Command::UpdateLauncher);
-                                }
-                            } else {
-                                let url = self
-                                    .platform
-                                    .and_then(|p| launcher_download(&r, p, crate::settings::is_flatpak_sandbox()))
-                                    .unwrap_or_else(|| r.html_url.clone());
-                                if widgets::button(ui, tl!("Download"), Kind::Primary, 0.0).clicked() {
-                                    ui.ctx().open_url(egui::OpenUrl::new_tab(url));
-                                }
-                            }
-                            ui.add_space(8.0);
-                            widgets::hud_link(ui, tl!("What's new"), &r.html_url);
-                        });
-                    });
-                });
-            ui.add_space(14.0);
-        }
-        self.license_row(ui);
-        self.announcements(ui);
+        let updates = self.count(Filter::Updates);
         ui.horizontal(|ui| {
-            let updates = self.count(Filter::Updates);
+            ui.add(egui::Label::new(widgets::heading(tl!("All apps"), 32.0, t.ink_strong)).selectable(false));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if self.caps.manage_apps && updates > 0 {
+                    let label = if updates == 1 {
+                        tl!("Update 1 app").to_string()
+                    } else {
+                        fmt(tl!("Update all ({count})"), &[("count", &updates.to_string())])
+                    };
+                    if widgets::button(ui, &label, Kind::Accent, 0.0).clicked() {
+                        self.update_all();
+                    }
+                }
+            });
+        });
+        ui.add_space(14.0);
+        ui.horizontal(|ui| {
             let mut filters = vec![
-                (Filter::All, tl!("All"), tl!("Every Craft app"), None),
+                (Filter::All, tl!("All"), tl!("Every Koja app"), None),
                 // The tab names a group ("installed ones"); the status pill says "Installed".
                 (Filter::Installed, tr_ctx(current(), "filter", "Installed"), tl!("Apps on this computer"), None),
-                (Filter::Updates, tl!("Updates"), tl!("Installed apps with a newer version"), Some(t.warn)),
+                (Filter::Updates, tl!("Updates"), tl!("Installed apps with a newer version"), Some(t.accent_ink)),
                 (Filter::NotInstalled, tl!("Not installed"), tl!("Apps you can install"), None),
             ];
             filters.retain(|(f, ..)| self.caps.manage_apps || *f == Filter::All);
@@ -214,46 +244,20 @@ impl LauncherUi {
                 filters.into_iter().map(|(f, label, tip, highlight)| (f, Cell { label, tip, count: Some((self.count(f), highlight)) })).collect();
             widgets::cells(ui, &mut self.settings.filter, &filters);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if self.caps.manage_apps && updates > 0 {
-                    let label = if updates == 1 {
-                        tl!("Update 1 app").to_string()
-                    } else {
-                        fmt(tl!("Update all ({count})"), &[("count", &updates.to_string())])
-                    };
-                    if widgets::button(ui, &label, Kind::Primary, 0.0).clicked() {
-                        let ids: Vec<&str> =
-                            self.entries.iter().filter(|e| self.in_filter(e, Filter::Updates) && e.job.is_none()).map(|e| e.app.id).collect();
-                        for id in ids {
-                            self.send(Command::Install { app: id.to_string() });
+                let sorted = sort_label(self.settings.sort);
+                let box_ = egui::ComboBox::from_id_salt("sort").selected_text(RichText::new(sorted).size(13.5)).width(150.0).show_ui(ui, |ui| {
+                    for key in [SortKey::Suite, SortKey::Name, SortKey::Status, SortKey::Installed, SortKey::Latest, SortKey::Released] {
+                        if ui.selectable_label(self.settings.sort == key, sort_label(key)).clicked() {
+                            self.settings.sort = key;
+                            self.settings.sort_descending = key.starts_descending();
                         }
                     }
-                    ui.add_space(4.0);
-                }
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.search)
-                        .hint_text(tl!("Search apps"))
-                        .desired_width(200.0)
-                        .min_size(vec2(0.0, theme::CONTROL_H))
-                        .vertical_align(egui::Align::Center)
-                        .margin(vec2(10.0, 0.0)),
-                );
-                if self.settings.view == ViewMode::Grid {
-                    egui::ComboBox::from_id_salt("sort")
-                        .selected_text(RichText::new(sort_label(self.settings.sort)).size(13.0))
-                        .width(140.0)
-                        .show_ui(ui, |ui| {
-                            for key in [SortKey::Suite, SortKey::Name, SortKey::Status, SortKey::Installed, SortKey::Latest, SortKey::Released] {
-                                if ui.selectable_label(self.settings.sort == key, sort_label(key)).clicked() {
-                                    self.settings.sort = key;
-                                    self.settings.sort_descending = key.starts_descending();
-                                }
-                            }
-                        });
-                    // The caption only where it fits beside the filters (longer in some languages).
-                    let sort = tl!("Sort");
-                    if widgets::hud_galley(ui, sort, t.faint).size().x + ui.spacing().item_spacing.x <= ui.available_width() {
-                        widgets::hud(ui, sort, t.faint);
-                    }
+                });
+                // The caption only where it fits beside the filters (longer in some languages).
+                let sort = tl!("Sort");
+                box_.response.on_hover_text(sort);
+                if widgets::small_galley(ui, sort, t.faint).size().x + ui.spacing().item_spacing.x <= ui.available_width() {
+                    widgets::small(ui, sort, t.faint);
                 }
             });
         });
@@ -273,20 +277,20 @@ impl LauncherUi {
         if !self.caps.manage_apps {
             return;
         }
-        egui::Frame::new().fill(t.sunken).stroke(t.hairline()).inner_margin(egui::Margin::symmetric(14, 8)).show(ui, |ui| {
+        notice_frame(t.sunken).show(ui, |ui| {
             // `horizontal` keeps the row one control high; `with_layout` alone would take the page.
             ui.horizontal(|ui| {
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    if widgets::button(ui, tl!("Enter license key"), Kind::Primary, 0.0).clicked() {
+                    if widgets::button(ui, tl!("Enter license key"), Kind::Accent, 0.0).clicked() {
                         self.dialog = Some(Dialog::Settings);
                     }
                     ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                        ui.add(egui::Label::new(RichText::new(text).family(theme::medium()).color(color)).truncate());
+                        ui.add(egui::Label::new(RichText::new(text).family(theme::semibold()).color(color)).truncate());
                     });
                 });
             });
         });
-        ui.add_space(8.0);
+        ui.add_space(10.0);
     }
 
     /// News from Kojalytics's release feed (and app renames), until the user dismisses each.
@@ -295,14 +299,14 @@ impl LauncherUi {
         let shown: Vec<artcraft_launcher_core::feed::Notice> =
             self.announcements.iter().filter(|n| !self.settings.dismissed_notices.contains(&n.id)).take(3).cloned().collect();
         for notice in shown {
-            egui::Frame::new().fill(t.sunken).stroke(t.hairline()).inner_margin(egui::Margin::symmetric(14, 10)).show(ui, |ui| {
+            notice_frame(t.sunken).show(ui, |ui| {
                 ui.horizontal(|ui| {
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Min), |ui| {
-                        if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Dismiss")).clicked() {
+                        if widgets::glyph_button(ui, Icon::Close, tl!("Dismiss")).clicked() {
                             self.settings.dismissed_notices.insert(notice.id.clone());
                         }
                         if let Some(link) = &notice.link {
-                            widgets::hud_link(ui, tl!("Learn more"), link);
+                            widgets::small_link(ui, tl!("Learn more"), link);
                         }
                         ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
                             ui.spacing_mut().item_spacing.y = 2.0;
@@ -316,7 +320,7 @@ impl LauncherUi {
                     });
                 });
             });
-            ui.add_space(8.0);
+            ui.add_space(10.0);
         }
     }
 
@@ -347,40 +351,36 @@ impl LauncherUi {
             None => tl!("No downloads for this system").into(),
         };
         use artcraft_launcher_core::catalog::{SOCIAL, WEBSITE_URL};
-        let links = [(tl!("Website"), WEBSITE_URL)];
-        let (icon, link_gap) = (13.0, 16.0);
+        let website = tl!("Website");
+        let icon = 13.0;
         // The links and icons on the right keep their size; the status on the left gets what is
-        // left and is cut short with "…", never drawn under them. A narrow window drops the
-        // platform label first, so the status keeps room to be read.
+        // left and is cut short with "…", never drawn under them. The platform is said only with
+        // the list of all apps, and a narrow window drops it first.
         let spacing = ui.spacing().item_spacing.x;
-        let links_w: f32 =
-            links.iter().map(|(text, _)| widgets::hud_galley(ui, &format!("{text} ↗"), t.muted).size().x + link_gap).sum::<f32>() - link_gap;
         let icons_w = SOCIAL.len() as f32 * (icon + 8.0);
-        let platform_w = widgets::hud_galley(ui, &platform, t.faint).size().x + 16.0 + spacing;
-        let left_w = ui.available_width() - icons_w - 12.0 - links_w - 16.0 - 3.0 * spacing;
-        let show_platform = left_w - platform_w >= FOOTER_MIN_STATUS_W;
+        let platform_w = widgets::small_galley(ui, &platform, t.faint).size().x + 16.0 + spacing;
+        let left_w = ui.available_width() - icons_w - 12.0 - widgets::small_link_width(ui, website) - 16.0 - 3.0 * spacing;
+        let show_platform = self.settings.view == ViewMode::Table && left_w - platform_w >= FOOTER_MIN_STATUS_W;
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if show_platform {
-                widgets::hud(ui, &platform, t.faint);
-                ui.add_space(16.0);
-            }
-            // Right to left, so this reads: Website · GitHub, then the social icons.
+            // Right to left, so this reads: website, then the social icons.
             ui.scope(|ui| {
                 ui.spacing_mut().item_spacing.x = 0.0;
                 widgets::social_icons(ui, icon);
             });
             ui.add_space(12.0);
-            ui.scope(|ui| {
-                ui.spacing_mut().item_spacing.x = link_gap;
-                for (text, url) in links {
-                    widgets::hud_link(ui, text, url);
-                }
-            });
+            widgets::small_link(ui, website, WEBSITE_URL);
             ui.add_space(16.0);
+            if show_platform {
+                widgets::small(ui, &platform, t.faint);
+                ui.add_space(16.0);
+            }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                if widgets::quiet_button(ui, Icon::Refresh, tl!("Check for updates"), self.checking).clicked() {
+                    self.check_now();
+                }
                 // While GitHub is rate limited, saying so matters more than when we last checked.
                 let avail = ui.available_width();
-                let text = |s: &str| RichText::new(s).size(12.0).color(t.warn);
+                let text = |s: &str| RichText::new(s).size(theme::SMALL).color(t.warn);
                 let width = |ui: &Ui, s: &str| {
                     egui::WidgetText::from(text(s)).into_galley(ui, Some(egui::TextWrapMode::Extend), f32::INFINITY, egui::TextStyle::Body).size().x
                         + spacing
@@ -391,7 +391,7 @@ impl LauncherUi {
                     if w <= avail * 0.7 { (full, None, w) } else { (short.clone(), Some(full), width(ui, &short)) }
                 });
                 let notice_w = notice.as_ref().map_or(0.0, |(_, _, w)| *w);
-                widgets::hud_elided(ui, &status, t.faint, (avail - notice_w).max(avail * 0.3));
+                widgets::small_elided(ui, &status, t.faint, (avail - notice_w).max(avail * 0.3));
                 if let Some((shown, full, _)) = notice {
                     let resp = ui.add(egui::Label::new(text(&shown)).truncate());
                     if let Some(full) = full {
@@ -399,118 +399,6 @@ impl LauncherUi {
                     }
                 }
             });
-        });
-    }
-
-    // ---- grid ----------------------------------------------------------------------------
-
-    pub(crate) fn grid(&mut self, ui: &mut Ui, ids: &[&'static str]) {
-        let width = ui.available_width();
-        // Neighbouring cards share their 1 px hairline, like the site's `gap-px` grid.
-        let cols = ((width / CARD_MIN_W).floor() as usize).max(1);
-        let card_w = (width + (cols as f32 - 1.0)) / cols as f32;
-        let rows = ids.len().div_ceil(cols);
-        let height = rows as f32 * (CARD_H - 1.0) + 1.0;
-        let (area, _) = ui.allocate_exact_size(vec2(width, height), Sense::hover());
-        for (i, id) in ids.iter().enumerate() {
-            let (row, col) = (i / cols, i % cols);
-            let min = area.min + vec2(col as f32 * (card_w - 1.0), row as f32 * (CARD_H - 1.0));
-            self.card(ui, id, Rect::from_min_size(min, vec2(card_w, CARD_H)));
-        }
-        ui.add_space(24.0);
-    }
-
-    fn card(&mut self, ui: &mut Ui, id: &str, rect: Rect) {
-        let Some(entry) = self.entry(id).cloned() else { return };
-        let t = Tokens::get(ui.ctx());
-        let app = entry.app;
-        let hovered = ui.rect_contains_pointer(rect);
-        let wipe = if self.reduce_motion { 0.0 } else { 0.3 };
-        let lift = ui.ctx().animate_bool_with_time(ui.id().with(("card-hover", id)), hovered, wipe);
-        let app_color = rgb(app.color);
-        // The whole card opens the app's page. Added before the card's own links and buttons, so
-        // they sit on top of it and keep their clicks.
-        if AppDetails::by_id(id).is_some() {
-            let open = ui.interact(rect, ui.id().with(("card-open", id)), Sense::click());
-            open.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, fmt(tl!("{name} details"), &[("name", app.name)])));
-            if open.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-                self.detail = Some(id.to_string());
-            }
-        }
-        let painter = ui.painter_at(rect.expand(16.0));
-        // A faint wash in the app's colour fades in under the pointer.
-        let fill = t.bg.lerp_to_gamma(app_color, 0.05 * lift);
-        painter.rect(rect, CornerRadius::ZERO, fill, t.hairline(), egui::StrokeKind::Inside);
-        // On hover, a 2 px rule in the app's colour wipes in from the left along the top, inside the
-        // hairlines the card shares with its neighbours (the site's rule sits within its grid gaps).
-        if lift > 0.0 {
-            let inside = rect.shrink(1.0);
-            painter.rect_filled(Rect::from_min_size(inside.min, vec2(inside.width() * lift, 2.0)), CornerRadius::ZERO, app_color);
-        }
-
-        // The top strip: the app's number in its colour, and its pages.
-        let strip = Rect::from_min_size(rect.min, vec2(rect.width(), STRIP_H));
-        painter.hline(strip.x_range(), strip.bottom() - 0.5, t.hairline());
-        let number = SUITE.iter().position(|a| a.id == app.id).map_or_else(String::new, |i| format!("{:02}", i + 1));
-        {
-            let mut strip_ui = ui.new_child(
-                egui::UiBuilder::new().max_rect(strip.shrink2(vec2(CARD_PAD, 0.0))).layout(egui::Layout::left_to_right(egui::Align::Center)),
-            );
-            widgets::tag(&mut strip_ui, &number, app_color, Color32::BLACK);
-            strip_ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 16.0;
-                widgets::hud_link(ui, tl!("Website"), &app.website());
-            });
-        }
-
-        let status = entry.status(self.platform, self.caps.manage_apps);
-        let inner = Rect::from_min_max(egui::pos2(rect.left() + CARD_PAD, strip.bottom() + 18.0), rect.max - vec2(CARD_PAD, CARD_PAD));
-        // A detached child: the card's contents never move the next card along.
-        let mut child = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(egui::Layout::top_down(egui::Align::Min)));
-        child.set_clip_rect(rect.intersect(ui.clip_rect()));
-        let ui = &mut child;
-        ui.horizontal(|ui| {
-            const ICON: f32 = 56.0;
-            let [name, tagline] = [FontId::new(22.0, theme::display()), FontId::proportional(13.5)];
-            const GAP: f32 = 4.0;
-            // The slot is as tall as the text beside it when that is taller, so the two share a centre.
-            let block = lines_height(ui, &[&name, &tagline], GAP);
-            let (slot, icon_response) = ui.allocate_exact_size(vec2(ICON, block.max(ICON)), Sense::hover());
-            icon_response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Image, true, fmt(tl!("{name} icon"), &[("name", app.name)])));
-            // The icon rises a little on hover, over a soft drop shadow (the site's only shadow).
-            let icon_rect = Rect::from_center_size(slot.center(), vec2(ICON, ICON)).translate(vec2(0.0, -4.0 * lift));
-            ui.painter().add(
-                egui::epaint::Shadow { offset: [0, 6], blur: 14, spread: 0, color: Color32::from_black_alpha(71) }
-                    .as_shape(icon_rect.shrink(4.0), CornerRadius::same(12)),
-            );
-            if let Some(icon) = crate::icons::app(app.id) {
-                egui::Image::new(icon).paint_at(ui, icon_rect);
-            }
-            ui.add_space(6.0);
-            centered_lines(ui, &[&name, &tagline], GAP, |ui| {
-                // The name's row is as tall as its text, not as a button.
-                ui.spacing_mut().interact_size.y = 0.0;
-                ui.horizontal(|ui| {
-                    widgets::wordmark(ui, app, 22.0);
-                    if app.group == AppGroup::New {
-                        widgets::badge(ui, tl!("New"), t.app_ink(app));
-                    }
-                });
-                ui.add(egui::Label::new(RichText::new(tr_ctx(current(), app.id, app.tagline)).font(tagline.clone()).color(t.muted)).truncate());
-            });
-        });
-        ui.add_space(14.0);
-        ui.horizontal(|ui| {
-            let (text, tone) = model::entry_status_text(&entry, &status, self.caps.manage_apps);
-            let r = widgets::badge(ui, &text, widgets::tone_color(&t, tone));
-            if let Some(f) = entry.failure() {
-                r.on_hover_text(fmt(tl!("Couldn't check for updates: {f}"), &[("f", f)]));
-            }
-        });
-        ui.add_space(4.0);
-        ui.label(RichText::new(version_line(&entry, &status)).size(12.5).color(t.muted));
-        ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-            ui.horizontal(|ui| self.actions(ui, &entry, &status, inner.width()));
         });
     }
 
@@ -522,8 +410,8 @@ impl LauncherUi {
         let now = self.backend.now();
         let mut sort_clicked = None;
         // The app column's name and tagline line heights, to centre them on the icon.
-        const TITLE_SIZE: f32 = 16.0;
-        const TAGLINE_SIZE: f32 = 12.0;
+        const TITLE_SIZE: f32 = 17.0;
+        const TAGLINE_SIZE: f32 = 13.0;
         let (title_h, tagline_h) = ui
             .ctx()
             .fonts_mut(|f| (f.row_height(&egui::FontId::new(TITLE_SIZE, theme::display())), f.row_height(&egui::FontId::proportional(TAGLINE_SIZE))));
@@ -535,17 +423,17 @@ impl LauncherUi {
             let y = ui.max_rect().bottom() + ui.spacing().item_spacing.y / 2.0;
             ui.ctx().layer_painter(ui.layer_id()).with_clip_rect(clip).hline(span, y, t.hairline());
         };
-        egui::Frame::new().fill(t.bg).stroke(t.hairline()).inner_margin(egui::Margin::symmetric(16, 0)).show(ui, |ui| {
+        egui::Frame::new().show(ui, |ui| {
             TableBuilder::new(ui)
                 .striped(false)
                 .vscroll(false)
                 .cell_layout(egui::Layout::left_to_right(egui::Align::Center))
                 .column(Column::remainder().at_least(220.0).clip(true))
-                .column(Column::exact(176.0))
+                .column(Column::exact(184.0))
                 .column(Column::exact(84.0))
                 .column(Column::exact(84.0))
                 .column(Column::exact(104.0))
-                .column(Column::exact(206.0))
+                .column(Column::exact(212.0))
                 .header(42.0, |mut header| {
                     for (key, label) in [
                         (Some(SortKey::Name), tl!("App")),
@@ -566,7 +454,7 @@ impl LauncherUi {
                             let (rect, resp) = ui.allocate_exact_size(ui.available_size(), Sense::click());
                             let hovered = resp.hovered();
                             let color = if active || hovered { t.ink_strong } else { t.faint };
-                            let galley = widgets::hud_galley(ui, label, color);
+                            let galley = widgets::small_galley(ui, label, color);
                             let text_pos = egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0);
                             let arrow_x = text_pos.x + galley.size().x + 4.0;
                             let p = ui.painter();
@@ -598,7 +486,7 @@ impl LauncherUi {
                     for (i, id) in ids.iter().enumerate() {
                         let Some(entry) = self.entry(id).cloned() else { continue };
                         let status = entry.status(self.platform, self.caps.manage_apps);
-                        body.row(62.0, |mut row| {
+                        body.row(66.0, |mut row| {
                             row.col(|ui| {
                                 if i < last {
                                     rule(ui);
@@ -618,7 +506,7 @@ impl LauncherUi {
                                     }
                                 }
                                 if let Some(icon) = crate::icons::app(entry.app.id) {
-                                    ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(38.0, 38.0)));
+                                    ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(42.0, 42.0)));
                                 }
                                 ui.add_space(4.0);
                                 ui.vertical(|ui| {
@@ -646,13 +534,11 @@ impl LauncherUi {
                             row.col(|ui| {
                                 let installed = entry.installed_label();
                                 let color = if installed.is_some() { t.ink } else { t.faint };
-                                ui.label(RichText::new(installed.unwrap_or_else(|| "—".into())).family(egui::FontFamily::Monospace).color(color));
+                                ui.label(RichText::new(installed.unwrap_or_else(|| "—".into())).color(color));
                             });
                             row.col(|ui| {
-                                let c = if status == AppStatus::UpdateAvailable { t.warn } else { t.ink };
-                                ui.label(
-                                    RichText::new(entry.latest_label().unwrap_or_else(|| "—".into())).family(egui::FontFamily::Monospace).color(c),
-                                );
+                                let c = if status == AppStatus::UpdateAvailable { t.accent_ink } else { t.ink };
+                                ui.label(RichText::new(entry.latest_label().unwrap_or_else(|| "—".into())).color(c));
                             });
                             row.col(|ui| {
                                 let when = entry.release().and_then(|r| r.published_at);
@@ -661,7 +547,7 @@ impl LauncherUi {
                                     r.on_hover_text(ago_text(w, now));
                                 }
                             });
-                            row.col(|ui| self.actions(ui, &entry, &status, 204.0));
+                            row.col(|ui| self.actions(ui, &entry, &status, 210.0));
                         });
                     }
                 });
@@ -678,7 +564,7 @@ impl LauncherUi {
 
     // ---- actions -------------------------------------------------------------------------
 
-    fn primary_action(&self, entry: &AppEntry, status: &AppStatus) -> Primary {
+    pub(crate) fn primary_action(&self, entry: &AppEntry, status: &AppStatus) -> Primary {
         if !self.caps.manage_apps {
             let platform = self.platform;
             let url = entry.release().zip(platform).and_then(|(r, p)| {
@@ -762,11 +648,11 @@ impl LauncherUi {
             let waiting = phase == JobPhase::Waiting;
             // Waiting has one square button beside the bar, like the menu otherwise.
             widgets::progress(ui, fraction, &caption, color, if downloading { bar_w } else { main_w });
-            if downloading && widgets::glyph_button(ui, widgets::Glyph::Pause, tl!("Pause download")).clicked() {
+            if downloading && widgets::glyph_button(ui, Icon::Pause, tl!("Pause download")).clicked() {
                 self.send(Command::Pause { app: id.clone() });
             }
             if (downloading || waiting)
-                && widgets::glyph_button(ui, widgets::Glyph::Close, if waiting { tl!("Cancel") } else { tl!("Cancel download") }).clicked()
+                && widgets::glyph_button(ui, Icon::Close, if waiting { tl!("Cancel") } else { tl!("Cancel download") }).clicked()
             {
                 self.send(Command::Cancel { app: id });
             }
@@ -793,7 +679,7 @@ impl LauncherUi {
             if resp.on_hover_text(tip).clicked() {
                 self.install_app(&id);
             }
-            if widgets::glyph_button(ui, widgets::Glyph::Close, tl!("Discard download")).clicked() {
+            if widgets::glyph_button(ui, Icon::Close, tl!("Discard download")).clicked() {
                 self.send(Command::Cancel { app: id.clone() });
             }
             self.menu(ui, entry, status, links_in_menu);
@@ -841,10 +727,15 @@ impl LauncherUi {
     }
 
     fn menu(&mut self, ui: &mut Ui, entry: &AppEntry, status: &AppStatus, links: bool) {
+        widgets::more_menu(ui, |ui| self.menu_items(ui, entry, status, links));
+    }
+
+    /// The "…" menu's entries.
+    pub(crate) fn menu_items(&mut self, ui: &mut Ui, entry: &AppEntry, status: &AppStatus, links: bool) {
         let id = entry.app.id.to_string();
         let manage = self.caps.manage_apps;
         let reveal = self.caps.reveal_label;
-        widgets::more_menu(ui, |ui| {
+        {
             if entry.release().is_some() && ui.button(tl!("Release notes")).clicked() {
                 self.dialog = Some(Dialog::Notes(id.clone()));
                 ui.close();
@@ -920,8 +811,13 @@ impl LauncherUi {
                 }
                 ui.close();
             }
-        });
+        }
     }
+}
+
+/// A rounded row across the page for something to know.
+fn notice_frame(fill: Color32) -> egui::Frame {
+    egui::Frame::new().fill(fill).corner_radius(theme::R_CARD).inner_margin(egui::Margin { left: 20, right: 12, top: 10, bottom: 10 })
 }
 
 fn sort_label(k: SortKey) -> &'static str {
@@ -966,23 +862,6 @@ pub(crate) fn launcher_download(r: &artcraft_launcher_core::Release, p: artcraft
         _ => p.default_kinds(),
     };
     pick_asset(r, &[artcraft_launcher_core::catalog::LAUNCHER_ID], p, kinds).map(|(a, _)| a.url.clone())
-}
-
-/// A column of single-line texts, one per font and `gap` apart, centred across the row it is in.
-/// `ui.vertical` starts at the top of the row instead: a row only centres what it knows the height of.
-/// Each line is measured as an empty galley, which is rounded to the pixel like a label, unlike `Fonts::row_height`.
-fn centered_lines(ui: &mut Ui, fonts: &[&FontId], gap: f32, add_contents: impl FnOnce(&mut Ui)) {
-    let height = lines_height(ui, fonts, gap);
-    ui.allocate_ui_with_layout(vec2(ui.available_width(), height), egui::Layout::top_down(egui::Align::Min), |ui| {
-        ui.spacing_mut().item_spacing.y = gap;
-        add_contents(ui);
-    });
-}
-
-/// The height of [`centered_lines`] with these fonts.
-fn lines_height(ui: &Ui, fonts: &[&FontId], gap: f32) -> f32 {
-    let line = |font: &FontId| ui.fonts_mut(|f| f.layout_no_wrap(String::new(), font.clone(), Color32::PLACEHOLDER)).size().y;
-    (fonts.iter().map(|font| line(font) + gap).sum::<f32>() - gap).max(0.0)
 }
 
 #[cfg(test)]

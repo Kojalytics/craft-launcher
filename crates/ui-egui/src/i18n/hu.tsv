@@ -112,7 +112,6 @@
 	{month} {day}, {year}	{year}. {month} {day}.
 
 	Automatically	Automatikusan
-	Every Craft app	Minden Craft-alkalmazás
 	Apps on this computer	Alkalmazások ezen a számítógépen
 	Installed apps with a newer version	Telepített alkalmazások, amelyekhez frissítés érhető el
 	Apps you can install	Telepíthető alkalmazások
@@ -375,3 +374,29 @@ filter	Installed	Telepítve
 	Enter license key	Licenckulcs megadása
 	Your free 3-day trial has started. Install the apps you want.	Elindult az ingyenes 3 napos próbaidőd. Telepítsd a kívánt alkalmazásokat.
 	Start the free trial or enter your license key to install apps.	Indítsd el az ingyenes próbát, vagy add meg a licenckulcsot az alkalmazások telepítéséhez.
+	Waiting…	Várakozás…
+	Removing {name}	{name} eltávolítása
+	Updating {name}	{name} frissítése
+	Installing {name}	{name} telepítése
+	Texts and letters	Szövegek és levelek
+	Tables and sums	Táblák és számítások
+	Presentations	Bemutatók
+	Email and calendar	E-mail és naptár
+	Read and edit	Olvasás, szerkesztés
+	Where do you want to start?	Mivel kezded?
+	Photo, graphics, video and sound	Fotó, grafika, videó és hang
+	Update now	Frissítés most
+	All apps as a list	Minden alkalmazás listában
+	Back to the start page	Vissza a kezdőlapra
+	All apps	Minden alkalmazás
+	Every Koja app	Minden Koja alkalmazás
+	All apps are up to date	Minden alkalmazás naprakész
+	All other apps are up to date	A többi alkalmazás naprakész
+	Open the main window	Főablak megnyitása
+	About {name}	A(z) {name} névjegye
+	Services	Szolgáltatások
+	Hide {name}	{name} elrejtése
+	Hide Others	Többi elrejtése
+	Show All	Összes megjelenítése
+	Quit {name}	Kilépés: {name}
+@plural	{n} update is ready|{n} updates are ready	{n} frissítés érhető el|{n} frissítés érhető el

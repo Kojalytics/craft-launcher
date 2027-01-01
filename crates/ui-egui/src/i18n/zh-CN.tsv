@@ -257,7 +257,6 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Open link	打开链接
 	{name} icon	{name} 图标
 	installed	已安装
-	Every Craft app	所有 Craft 应用
 	Apps on this computer	此电脑上的应用
 	Installed apps with a newer version	有新版本的已安装应用
 	Apps you can install	可安装的应用
@@ -342,3 +341,29 @@ mailcraft	Email, calendar and contacts	邮件、日历和联系人
 	Enter license key	输入许可证密钥
 	Your free 3-day trial has started. Install the apps you want.	你的 3 天免费试用已开始。请安装你需要的应用。
 	Start the free trial or enter your license key to install apps.	开始免费试用或输入许可证密钥以安装应用。
+	Waiting…	等待中…
+	Removing {name}	正在移除 {name}
+	Updating {name}	正在更新 {name}
+	Installing {name}	正在安装 {name}
+	Texts and letters	文章与信函
+	Tables and sums	表格与计算
+	Presentations	演示文稿
+	Email and calendar	邮件与日历
+	Read and edit	阅读与编辑
+	Where do you want to start?	想从哪里开始？
+	Photo, graphics, video and sound	照片、图形、视频与声音
+	Update now	立即更新
+	All apps as a list	以列表显示所有应用
+	Back to the start page	返回起始页
+	All apps	所有应用
+	Every Koja app	所有 Koja 应用
+	All apps are up to date	所有应用均为最新版本
+	All other apps are up to date	其他应用均为最新版本
+	Open the main window	打开主窗口
+	About {name}	关于 {name}
+	Services	服务
+	Hide {name}	隐藏 {name}
+	Hide Others	隐藏其他
+	Show All	全部显示
+	Quit {name}	退出 {name}
+@plural	{n} update is ready|{n} updates are ready	{n} 个更新已就绪

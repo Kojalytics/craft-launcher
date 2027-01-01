@@ -2,7 +2,7 @@
 
 use egui::ImageSource;
 
-/// The 128 px icon of a Craft App.
+/// The 256 px icon of an app.
 pub fn app(id: &str) -> Option<ImageSource<'static>> {
     Some(match id {
         "photocraft" => egui::include_image!("../../../assets/app-icons/photocraft.png"),
@@ -23,18 +23,47 @@ pub fn app(id: &str) -> Option<ImageSource<'static>> {
     })
 }
 
-/// The Kojalytics logo: dark ink for light backgrounds, white for dark ones.
-/// A Kojalytics trademark, not covered by the MIT/Apache license.
-pub fn kojalytics_logo(dark_background: bool) -> ImageSource<'static> {
-    if dark_background {
-        egui::include_image!("../../../docs/brand/kojalytics-logo-white.svg")
-    } else {
-        egui::include_image!("../../../docs/brand/kojalytics-logo.svg")
-    }
+/// The launcher's line symbols (`assets/icons`), white for tinting.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Icon {
+    Search,
+    Settings,
+    Download,
+    Check,
+    Close,
+    Pause,
+    More,
+    List,
+    Tiles,
+    Refresh,
+    Link,
+    Window,
 }
 
-/// The Kojalytics logo's width / height (its SVG view box: 509.74 × 100).
-pub const KOJALYTICS_LOGO_ASPECT: f32 = 509.74 / 100.0;
+impl Icon {
+    pub fn source(self) -> ImageSource<'static> {
+        match self {
+            Self::Search => egui::include_image!("../../../assets/icons/search.svg"),
+            Self::Settings => egui::include_image!("../../../assets/icons/settings.svg"),
+            Self::Download => egui::include_image!("../../../assets/icons/download.svg"),
+            Self::Check => egui::include_image!("../../../assets/icons/check.svg"),
+            Self::Close => egui::include_image!("../../../assets/icons/close.svg"),
+            Self::Pause => egui::include_image!("../../../assets/icons/pause.svg"),
+            Self::More => egui::include_image!("../../../assets/icons/more.svg"),
+            Self::List => egui::include_image!("../../../assets/icons/list.svg"),
+            Self::Tiles => egui::include_image!("../../../assets/icons/tiles.svg"),
+            Self::Refresh => egui::include_image!("../../../assets/icons/refresh.svg"),
+            Self::Link => egui::include_image!("../../../assets/icons/link.svg"),
+            Self::Window => egui::include_image!("../../../assets/icons/window.svg"),
+        }
+    }
+
+    /// Paints it `size` points large in the middle of `rect`.
+    pub fn paint(self, ui: &egui::Ui, rect: egui::Rect, size: f32, color: egui::Color32) {
+        let at = egui::Rect::from_center_size(rect.center(), egui::vec2(size, size));
+        egui::Image::new(self.source()).tint(color).paint_at(ui, at);
+    }
+}
 
 /// A social service's logo (Simple Icons, white, for tinting), by its name in `catalog::SOCIAL`.
 pub fn social(service: &str) -> Option<ImageSource<'static>> {

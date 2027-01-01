@@ -20,7 +20,7 @@ impl LauncherUi {
         // An area is laid out in the size it had last frame, so dialogs can't share one id: the
         // uninstall prompt would open as tall as Settings and never shrink (#88).
         let modal = egui::Modal::new(egui::Id::new("dialog").with(dialog.key()))
-            .frame(egui::Frame::new().fill(t.bg).stroke(egui::Stroke::new(1.0, t.line_strong)).shadow(theme::shadow(&t)).inner_margin(24));
+            .frame(dialog_frame(&t));
         let mut close = false;
         let response = match &mut dialog {
             Dialog::Notes(id) => modal.show(ctx, |ui| close = self.notes_dialog(ui, id)),
@@ -42,11 +42,11 @@ impl LauncherUi {
         let Some(alert) = self.alerts.iter().find(|a| !self.settings.dismissed_notices.contains(&a.id)).cloned() else { return };
         let t = Tokens::get(ctx);
         let modal = egui::Modal::new(egui::Id::new("feed_alert").with(&alert.id))
-            .frame(egui::Frame::new().fill(t.bg).stroke(egui::Stroke::new(1.0, t.line_strong)).shadow(theme::shadow(&t)).inner_margin(24));
+            .frame(dialog_frame(&t));
         let mut ok = false;
         modal.show(ctx, |ui| {
             ui.set_width(440.0f32.min(ctx.content_rect().width() - 80.0));
-            ui.label(RichText::new(&alert.title).size(18.0).family(theme::semibold()).color(t.ink_strong));
+            ui.label(widgets::heading(&alert.title, 22.0, t.ink_strong));
             ui.add_space(6.0);
             egui::ScrollArea::vertical().max_height(ctx.content_rect().height() * 0.5).show(ui, |ui| {
                 ui.add(egui::Label::new(RichText::new(&alert.body).color(t.muted)).wrap());
@@ -74,18 +74,18 @@ impl LauncherUi {
         let t = Tokens::get(ui.ctx());
         ui.horizontal(|ui| {
             if let Some(icon) = icon {
-                ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(40.0, 40.0)));
+                ui.add(egui::Image::new(icon).fit_to_exact_size(vec2(52.0, 52.0)));
             }
             ui.add_space(4.0);
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 4.0;
-                ui.label(widgets::heading(title, 22.0, t.ink_strong));
+                ui.label(widgets::heading(title, 24.0, t.ink_strong));
                 if !subtitle.is_empty() {
-                    widgets::hud(ui, subtitle, t.faint);
+                    widgets::small(ui, subtitle, t.muted);
                 }
             });
         });
-        ui.add_space(14.0);
+        ui.add_space(16.0);
     }
 
     fn notes_dialog(&mut self, ui: &mut egui::Ui, id: &str) -> bool {
@@ -120,10 +120,10 @@ impl LauncherUi {
         ui.add_space(14.0);
         let mut close = false;
         ui.horizontal(|ui| {
-            widgets::hud_link(ui, tl!("What's new"), &r.html_url);
+            widgets::small_link(ui, tl!("What's new"), &r.html_url);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if self.caps.self_update {
-                    if widgets::button(ui, tl!("Update and restart"), Kind::Primary, 0.0)
+                    if widgets::button(ui, tl!("Update and restart"), Kind::Accent, 0.0)
                         .on_hover_text(tl!("Downloads the new version, replaces this one and opens it again"))
                         .clicked()
                     {
@@ -220,7 +220,7 @@ impl LauncherUi {
         ui.add_space(14.0);
         let mut close = false;
         ui.horizontal(|ui| {
-            if widgets::button(ui, tl!("Install"), Kind::Primary, 100.0).clicked() {
+            if widgets::button(ui, tl!("Install"), Kind::Accent, 100.0).clicked() {
                 if folder.is_empty() {
                     self.settings.install_locations.per_app.remove(id);
                 } else {
@@ -258,7 +258,7 @@ impl LauncherUi {
     }
 
     fn settings_dialog(&mut self, ui: &mut egui::Ui, host: &mut dyn Host) -> bool {
-        // Leave room for the frame (48 px) and a 16 px gutter on each side.
+        // Leave room for the frame (56 px) and a 12 px gutter on each side.
         let viewport = ui.ctx().content_rect();
         ui.set_width(520.0_f32.min((viewport.width() - 80.0).max(0.0)));
         // The area remembers its previous size. Reset the available height so the scroll area
@@ -325,7 +325,7 @@ impl LauncherUi {
                         ui.add_space(4.0);
                         let starting = status == Some(LicenseStatus::StartingTrial);
                         let label = if starting { tl!("Starting trial…") } else { tl!("Start free 3-day trial") };
-                        if widgets::button(ui, label, Kind::Primary, 0.0).clicked() && !starting {
+                        if widgets::button(ui, label, Kind::Accent, 0.0).clicked() && !starting {
                             self.send(Command::StartTrial);
                         }
                     }
@@ -347,7 +347,7 @@ impl LauncherUi {
                     );
                     let entered = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                     let label = if busy { tl!("Activating…") } else { tl!("Activate") };
-                    let clicked = widgets::button(ui, label, Kind::Primary, 0.0).clicked();
+                    let clicked = widgets::button(ui, label, Kind::Accent, 0.0).clicked();
                     if (clicked || entered) && !busy && !self.license_key.trim().is_empty() {
                         self.send(Command::Activate { key: self.license_key.trim().to_string() });
                     }
@@ -372,8 +372,8 @@ impl LauncherUi {
     fn settings_contents(&mut self, ui: &mut egui::Ui, host: &mut dyn Host) {
         let t = Tokens::get(ui.ctx());
         let section = |ui: &mut egui::Ui, s: &str| {
-            ui.add_space(14.0);
-            widgets::hud(ui, s, t.faint);
+            ui.add_space(18.0);
+            widgets::section(ui, s);
             ui.add_space(6.0);
         };
         let row = |ui: &mut egui::Ui, label: &str, control_width: f32, add: &mut dyn FnMut(&mut egui::Ui)| {
@@ -414,7 +414,7 @@ impl LauncherUi {
             // In English on purpose: the language asked for can't be drawn.
             let note = "No font for this language was found on this system, so the interface stays in English. \
                         Installing one (for example Noto Sans CJK) and restarting fixes it.";
-            ui.add(egui::Label::new(RichText::new(note).size(12.0).color(t.warn)).wrap());
+            ui.add(egui::Label::new(RichText::new(note).size(theme::SMALL).color(t.warn)).wrap());
         }
 
         section(ui, tl!("Updates"));
@@ -442,9 +442,9 @@ impl LauncherUi {
                 let mut folder = self.settings.install_locations.root.clone().unwrap_or_default();
                 Self::folder_field(ui, &mut folder, None, host);
                 self.settings.install_locations.root = (!folder.is_empty()).then_some(folder);
-                ui.label(RichText::new(tl!("New installs use this folder. Updates stay in their current location.")).size(12.0).color(t.muted));
+                ui.label(RichText::new(tl!("New installs use this folder. Updates stay in their current location.")).size(theme::SMALL).color(t.muted));
                 if self.platform.is_some_and(|p| p.os == Os::Linux) {
-                    ui.label(RichText::new(tl!("Custom folders use AppImage on Linux.")).size(12.0).color(t.muted));
+                    ui.label(RichText::new(tl!("Custom folders use AppImage on Linux.")).size(theme::SMALL).color(t.muted));
                 }
             } else {
                 ui.label(tl!("The system manages install locations here."));
@@ -469,7 +469,7 @@ impl LauncherUi {
                 });
             });
             self.settings.preferred_kinds = choice.into_iter().collect();
-            ui.label(RichText::new(tl!("Updates always use the format an app was installed with.")).size(12.0).color(t.muted));
+            ui.label(RichText::new(tl!("Updates always use the format an app was installed with.")).size(theme::SMALL).color(t.muted));
         }
 
         if self.caps.manage_apps && self.platform.is_some_and(|p| p.os == Os::Linux) {
@@ -505,7 +505,7 @@ impl LauncherUi {
                 });
             });
             self.settings.preferred_kinds = choice.into_iter().collect();
-            ui.label(RichText::new(tl!("Updates always use the format an app was installed with.")).size(12.0).color(t.muted));
+            ui.label(RichText::new(tl!("Updates always use the format an app was installed with.")).size(theme::SMALL).color(t.muted));
         }
 
         if self.caps.manage_apps {
@@ -531,7 +531,7 @@ impl LauncherUi {
         ui.add_space(6.0);
         ui.horizontal_wrapped(|ui| {
             use artcraft_launcher_core::catalog::WEBSITE_URL;
-            if widgets::button(ui, tl!("Website"), Kind::Primary, 0.0).on_hover_text(WEBSITE_URL).clicked() {
+            if widgets::button(ui, tl!("Website"), Kind::Secondary, 0.0).on_hover_text(WEBSITE_URL).clicked() {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(WEBSITE_URL));
             }
             // Wrap the social links as a group so their icons stay together.
@@ -550,4 +550,9 @@ impl LauncherUi {
         });
         self.settings.theme = theme_choice;
     }
+}
+
+/// The surface of every dialog.
+fn dialog_frame(t: &Tokens) -> egui::Frame {
+    egui::Frame::new().fill(t.bg).stroke(t.hairline()).corner_radius(theme::R_DIALOG).shadow(theme::shadow(t)).inner_margin(28)
 }

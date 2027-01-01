@@ -114,7 +114,6 @@
 	{month} {day}, {year}	{year}年{month}{day}日
 
 	Automatically	自動
-	Every Craft app	すべての Craft アプリ
 	Apps on this computer	このコンピューターのアプリ
 	Installed apps with a newer version	新しいバージョンがあるインストール済みアプリ
 	Apps you can install	インストールできるアプリ
@@ -377,3 +376,29 @@ filter	Installed	インストール済み
 	Enter license key	ライセンスキーを入力
 	Your free 3-day trial has started. Install the apps you want.	3 日間の無料試用が始まりました。必要なアプリをインストールしてください。
 	Start the free trial or enter your license key to install apps.	アプリをインストールするには、無料試用を開始するか、ライセンスキーを入力してください。
+	Waiting…	待機中…
+	Removing {name}	{name} を削除しています
+	Updating {name}	{name} を更新しています
+	Installing {name}	{name} をインストールしています
+	Texts and letters	文章と手紙
+	Tables and sums	表と計算
+	Presentations	プレゼンテーション
+	Email and calendar	メールとカレンダー
+	Read and edit	閲覧と編集
+	Where do you want to start?	何から始めますか？
+	Photo, graphics, video and sound	写真・グラフィック・動画・音声
+	Update now	今すぐ更新
+	All apps as a list	すべてのアプリを一覧で表示
+	Back to the start page	スタートページに戻る
+	All apps	すべてのアプリ
+	Every Koja app	すべての Koja アプリ
+	All apps are up to date	すべてのアプリは最新です
+	All other apps are up to date	ほかのアプリは最新です
+	Open the main window	メインウインドウを開く
+	About {name}	{name} について
+	Services	サービス
+	Hide {name}	{name} を非表示
+	Hide Others	ほかを非表示
+	Show All	すべてを表示
+	Quit {name}	{name} を終了
+@plural	{n} update is ready|{n} updates are ready	{n} 件の更新があります
