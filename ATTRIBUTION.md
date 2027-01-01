@@ -30,20 +30,20 @@ redraw them.
 
 | Path | Title | Author | Source | License |
 |---|---|---|---|---|
-| `assets/app-icons/photocraft.png` | Koja Photo app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/photo-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/vectorcraft.png` | Koja Vector app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/vector-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/filmcraft.png` | Koja Video app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/film-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/lightcraft.png` | Koja RAW app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/light-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/pdfcraft.png` | Koja PDF app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/pdf-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/effectcraft.png` | Koja Motion app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/effect-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/designcraft.png` | Koja Layout app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/design-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/wordcraft.png` | Koja Write app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/word-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/deckcraft.png` | Koja Present app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/deck-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/gridcraft.png` | Koja Tables app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/grid-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/cadcraft.png` | Koja CAD app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/cad-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/soundcraft.png` | Koja Audio app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/sound-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/figcraft.png` | Koja Interface app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/fig-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
-| `assets/app-icons/mailcraft.png` | Koja Mail app icon, 128 px | Kojalytics | kojalytics.com, `public/apps/mail-koja/icon.webp`, scaled to 128 px | Kojalytics; not open source |
+| `assets/app-icons/photocraft.png` | Koja Photo app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/photo-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/vectorcraft.png` | Koja Vector app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/vector-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/filmcraft.png` | Koja Video app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/film-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/lightcraft.png` | Koja RAW app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/light-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/pdfcraft.png` | Koja PDF app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/pdf-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/effectcraft.png` | Koja Motion app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/effect-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/designcraft.png` | Koja Layout app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/design-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/wordcraft.png` | Koja Write app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/word-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/deckcraft.png` | Koja Present app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/deck-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/gridcraft.png` | Koja Tables app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/grid-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/cadcraft.png` | Koja CAD app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/cad-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/soundcraft.png` | Koja Audio app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/sound-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/figcraft.png` | Koja Interface app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/fig-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
+| `assets/app-icons/mailcraft.png` | Koja Mail app icon, 256 px | Kojalytics | kojalytics.com, `public/apps/mail-koja/icon.webp`, scaled to 256 px | Kojalytics; not open source |
 | `assets/koja-k-mark.png`, `assets/koja-k-mark-light.png` | Koja K mark (dark and light), set before each app's word | Kojalytics | kojalytics.com, `public/office/koja-k-mark.webp` and `koja-k-mark-light.webp` | Kojalytics; not open source |
 
 ## Documentation and README
