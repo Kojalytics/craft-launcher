@@ -1,14 +1,19 @@
-//! The tray (menu bar) icon: show the window, check for updates, quit.
+//! The tray (menu bar) icon. A click opens the quick launcher; its menu shows the main window,
+//! checks for updates and quits.
 
 use artcraft_launcher_ui_egui::i18n;
 
 use std::sync::mpsc::{Receiver, Sender, channel};
+use std::sync::{Mutex, PoisonError};
+use std::time::Instant;
+
+use crate::quick::{Area, Click};
 
 use tray_icon::menu::{Menu, MenuEvent, MenuId, MenuItem, PredefinedMenuItem};
 use tray_icon::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 
 pub enum TrayAction {
-    Toggle,
+    Click(Click),
     Show,
     Check,
     Open(&'static str),
@@ -46,7 +51,20 @@ fn load_icon() -> Result<tray_icon::Icon, String> {
 /// Windows and macOS keep tray-icon's defaults: there the title is drawn next to the icon (macOS)
 /// or unsupported (Windows), and the id never reaches the user.
 fn identity(builder: TrayIconBuilder) -> TrayIconBuilder {
-    if cfg!(any(target_os = "macos", target_os = "windows")) { builder } else { builder.with_id("artcraft-launcher").with_title("Kojalytics Launcher") }
+    if cfg!(any(target_os = "macos", target_os = "windows")) {
+        builder
+    } else {
+        builder.with_id("artcraft-launcher").with_title("Kojalytics Launcher")
+    }
+}
+
+/// Where the icon is. Linux knows only where the click was, and some desktops not even that.
+fn icon_area(rect: tray_icon::Rect, click: tray_icon::dpi::PhysicalPosition<f64>) -> Option<Area> {
+    if rect.size.width > 0 && rect.size.height > 0 {
+        Some(Area { x: rect.position.x, y: rect.position.y, w: rect.size.width.into(), h: rect.size.height.into() })
+    } else {
+        (click.x != 0.0 || click.y != 0.0).then_some(Area { x: click.x, y: click.y, w: 0.0, h: 0.0 })
+    }
 }
 
 impl Tray {
@@ -66,7 +84,7 @@ impl Tray {
             .with_menu(Box::new(menu))
             .with_icon(load_icon()?)
             .with_icon_as_template(cfg!(target_os = "macos"))
-            .with_menu_on_left_click(cfg!(target_os = "macos"))
+            .with_menu_on_left_click(false)
             .with_tooltip("Kojalytics Launcher")
             .build()
             .map_err(|e| e.to_string())?;
@@ -95,10 +113,17 @@ impl Tray {
                 wake();
             }));
         }
+        let pressed = Mutex::new(None::<Instant>);
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
-            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e {
-                let _ = tx.send(TrayAction::Toggle);
-                wake();
+            let TrayIconEvent::Click { button: MouseButton::Left, button_state, rect, position, .. } = e else { return };
+            let mut pressed = pressed.lock().unwrap_or_else(PoisonError::into_inner);
+            match button_state {
+                MouseButtonState::Down => *pressed = Some(Instant::now()),
+                MouseButtonState::Up => {
+                    let pressed = pressed.take().unwrap_or_else(Instant::now);
+                    let _ = tx.send(TrayAction::Click(Click { icon: icon_area(rect, position), pressed }));
+                    wake();
+                }
             }
         }));
         let labels = vec![

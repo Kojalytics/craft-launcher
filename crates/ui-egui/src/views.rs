@@ -51,7 +51,7 @@ pub(crate) enum Primary {
 }
 
 /// Height of the header.
-pub(crate) const HEADER_H: f32 = 72.0;
+pub const HEADER_H: f32 = 72.0;
 /// Height of the footer.
 pub(crate) const FOOTER_H: f32 = 36.0;
 /// The footer drops its platform label rather than leave the status less room than this.
@@ -184,10 +184,8 @@ impl LauncherUi {
                 self.send(Command::UpdateLauncher);
             }
         } else {
-            let url = self
-                .platform
-                .and_then(|p| launcher_download(r, p, crate::settings::is_flatpak_sandbox()))
-                .unwrap_or_else(|| r.html_url.clone());
+            let url =
+                self.platform.and_then(|p| launcher_download(r, p, crate::settings::is_flatpak_sandbox())).unwrap_or_else(|| r.html_url.clone());
             if widgets::button(ui, tl!("Download"), Kind::Accent, 0.0).clicked() {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(url));
             }
@@ -198,8 +196,7 @@ impl LauncherUi {
 
     /// Everything with an update, at once.
     pub(crate) fn update_all(&mut self) {
-        let ids: Vec<&str> =
-            self.entries.iter().filter(|e| self.in_filter(e, Filter::Updates) && e.job.is_none()).map(|e| e.app.id).collect();
+        let ids: Vec<&str> = self.entries.iter().filter(|e| self.in_filter(e, Filter::Updates) && e.job.is_none()).map(|e| e.app.id).collect();
         for id in ids {
             self.send(Command::Install { app: id.to_string() });
         }

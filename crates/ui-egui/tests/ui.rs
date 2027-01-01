@@ -1159,7 +1159,8 @@ fn automatic_updates_queue_installs_for_outdated_apps_and_launcher() {
             if state.is_none()
                 && let Some(b) = backend.take()
             {
-                *state = Some(LauncherUi::new_with_all_apps(ui.ctx(), Box::new(b), Settings { auto_update: true, notify: false, ..Settings::default() }));
+                *state =
+                    Some(LauncherUi::new_with_all_apps(ui.ctx(), Box::new(b), Settings { auto_update: true, notify: false, ..Settings::default() }));
             }
             if let Some(l) = state.as_mut() {
                 l.logic(&ui.ctx().clone(), &mut NoHost);
@@ -1188,7 +1189,8 @@ fn automatic_updates_are_disabled_by_default() {
             if state.is_none()
                 && let Some(b) = backend.take()
             {
-                *state = Some(LauncherUi::new_with_all_apps(ui.ctx(), Box::new(b), Settings { auto_update: false, notify: false, ..Settings::default() }));
+                *state =
+                    Some(LauncherUi::new_with_all_apps(ui.ctx(), Box::new(b), Settings { auto_update: false, notify: false, ..Settings::default() }));
             }
             if let Some(l) = state.as_mut() {
                 l.logic(&ui.ctx().clone(), &mut NoHost);
@@ -1543,7 +1545,11 @@ fn the_rate_limit_notice_never_runs_under_the_footer_links() {
                 if state.is_none()
                     && let Some(b) = backend.take()
                 {
-                    *state = Some(LauncherUi::new_with_all_apps(ui.ctx(), Box::new(b), Settings { view: ViewMode::Table, notify: false, ..Settings::default() }));
+                    *state = Some(LauncherUi::new_with_all_apps(
+                        ui.ctx(),
+                        Box::new(b),
+                        Settings { view: ViewMode::Table, notify: false, ..Settings::default() },
+                    ));
                 }
                 if let Some(l) = state.as_mut() {
                     l.logic(&ui.ctx().clone(), &mut NoHost);
@@ -1808,7 +1814,9 @@ fn a_key_bought_during_the_trial_is_entered_from_the_start_page_and_sent_with_en
 #[test]
 fn a_refused_key_after_the_trial_offers_no_second_trial() {
     let mut ev = events();
-    ev.extend([LicenseStatus::TrialEnded, LicenseStatus::Activating, LicenseStatus::Failed("This license key is not valid.".into())].map(Event::License));
+    ev.extend(
+        [LicenseStatus::TrialEnded, LicenseStatus::Activating, LicenseStatus::Failed("This license key is not valid.".into())].map(Event::License),
+    );
     let (mut h, _) = harness_with(ev, ViewMode::Grid, egui::Theme::Light, true, 1.0);
     h.run_steps(8);
     snapshot(&mut h, "trial-ended-key-refused");

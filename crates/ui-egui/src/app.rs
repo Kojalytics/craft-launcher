@@ -3,8 +3,8 @@
 use std::time::Duration;
 
 use artcraft_launcher_core::protocol::{
-    Backend, BackendOptions, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LICENSE_REQUIRED, LatestRelease, LicenseStatus, PAUSED,
-    Source,
+    Backend, BackendOptions, CANCELLED, Capabilities, Command, Event, INSTALL_CANCELLED, JobPhase, LICENSE_REQUIRED, LatestRelease, LicenseStatus,
+    PAUSED, Source,
 };
 use artcraft_launcher_core::release::Release;
 use artcraft_launcher_core::status::AppStatus;
@@ -712,14 +712,8 @@ impl LauncherUi {
 
     /// The ids to show, filtered and sorted.
     pub(crate) fn visible_ids(&self) -> Vec<&'static str> {
-        let mut list: Vec<(usize, &AppEntry)> = self
-            .entries
-            .iter()
-            .enumerate()
-            .filter(|(_, e)| {
-                self.in_filter(e, self.settings.filter) && e.matches(&self.search)
-            })
-            .collect();
+        let mut list: Vec<(usize, &AppEntry)> =
+            self.entries.iter().enumerate().filter(|(_, e)| self.in_filter(e, self.settings.filter) && e.matches(&self.search)).collect();
         let platform = self.platform;
         let manage = self.caps.manage_apps;
         let desc = self.settings.sort_descending;

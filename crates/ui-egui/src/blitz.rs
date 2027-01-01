@@ -109,6 +109,8 @@ struct State {
     /// Just opened: an empty field and the first app.
     fresh: bool,
     had_focus: bool,
+    /// The last window drawn was this one, not the main window.
+    drawn_last: bool,
     search: String,
     selected: usize,
     shown: Shown,
@@ -133,6 +135,16 @@ impl Blitz {
         self.state().open = false;
     }
 
+    /// Whether the last window drawn was this one.
+    pub fn drawn_last(&self) -> bool {
+        self.state().drawn_last
+    }
+
+    /// The main window is being drawn.
+    pub fn main_drawn(&self) {
+        self.state().drawn_last = false;
+    }
+
     /// Takes in what there is to show. True when that is news.
     fn show(&self, shown: Shown) -> bool {
         let mut state = self.state();
@@ -144,6 +156,7 @@ impl Blitz {
     /// Draws the window.
     pub fn ui(&self, ui: &mut Ui) {
         let mut state = self.state();
+        state.drawn_last = true;
         ui.painter().rect_filled(ui.max_rect(), CornerRadius::ZERO, T.bg);
         if !state.open {
             return;
@@ -295,7 +308,12 @@ impl State {
         match look {
             Look::Ready => {}
             Look::Update => {
-                ui.painter().circle(icon.left_top() + vec2(5.0, 5.0), 8.0, T.bar_accent, Stroke::new(3.0, if chosen { T.sunken_hover } else { T.bg }));
+                ui.painter().circle(
+                    icon.left_top() + vec2(5.0, 5.0),
+                    8.0,
+                    T.bar_accent,
+                    Stroke::new(3.0, if chosen { T.sunken_hover } else { T.bg }),
+                );
             }
             Look::Missing => Icon::Download.paint(ui, icon, 26.0, T.ink_strong),
             Look::Arriving(fraction) => {
@@ -451,12 +469,8 @@ impl LauncherUi {
     }
 
     fn blitz_shown(&self) -> Shown {
-        let listed: Vec<(&AppEntry, AppStatus)> = self
-            .entries
-            .iter()
-            .filter(|e| self.in_filter(e, Filter::All))
-            .map(|e| (e, e.status(self.platform, self.caps.manage_apps)))
-            .collect();
+        let listed: Vec<(&AppEntry, AppStatus)> =
+            self.entries.iter().filter(|e| self.in_filter(e, Filter::All)).map(|e| (e, e.status(self.platform, self.caps.manage_apps))).collect();
         let apps = listed
             .iter()
             .map(|(e, status)| {

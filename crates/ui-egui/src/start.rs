@@ -184,12 +184,8 @@ impl LauncherUi {
                 let row_ids: Vec<&'static str> = ids.by_ref().take(*n).copied().collect();
                 // Names stand on one line across the row, also where one app needs two lines under it.
                 let style = TileText::new(w, h);
-                let lines = row_ids
-                    .iter()
-                    .filter_map(|id| self.entry(id))
-                    .map(|e| style.about(ui, tile_line(e.app), w).rows.len())
-                    .max()
-                    .unwrap_or(1);
+                let lines =
+                    row_ids.iter().filter_map(|id| self.entry(id)).map(|e| style.about(ui, tile_line(e.app), w).rows.len()).max().unwrap_or(1);
                 for (i, id) in row_ids.into_iter().enumerate() {
                     let min = area.min + vec2(i as f32 * (w + TILE_GAP), 0.0);
                     self.tile(ui, id, Rect::from_min_size(min, vec2(w, h)), &style, lines);
@@ -352,7 +348,15 @@ impl LauncherUi {
 
     /// An app's clickable surface `rect` with its "…" button at `more_at`, both with the menu.
     /// Returns their responses and how far the surface has risen under the pointer (0 to 1).
-    fn surface(&mut self, ui: &mut Ui, entry: &AppEntry, status: &AppStatus, rect: Rect, more_at: egui::Pos2, more: f32) -> (Response, Response, f32) {
+    fn surface(
+        &mut self,
+        ui: &mut Ui,
+        entry: &AppEntry,
+        status: &AppStatus,
+        rect: Rect,
+        more_at: egui::Pos2,
+        more: f32,
+    ) -> (Response, Response, f32) {
         let id = entry.app.id;
         let main = ui.interact(rect, ui.id().with(("app", id)), Sense::click());
         let more = ui.interact(Rect::from_min_size(more_at, vec2(more, more)), ui.id().with(("app-more", id)), Sense::click());
@@ -462,9 +466,7 @@ impl LauncherUi {
                 self.send(Command::Pause { app: id.clone() });
                 ui.close();
             }
-            if (downloading || phase == JobPhase::Waiting)
-                && ui.button(if downloading { tl!("Cancel download") } else { tl!("Cancel") }).clicked()
-            {
+            if (downloading || phase == JobPhase::Waiting) && ui.button(if downloading { tl!("Cancel download") } else { tl!("Cancel") }).clicked() {
                 self.send(Command::Cancel { app: id.clone() });
                 ui.close();
             }

@@ -8,6 +8,22 @@
 <dict>
   <key>CFBundleDevelopmentRegion</key>
   <string>en</string>
+  <!-- The launcher's languages (crates/ui-egui/src/i18n): without them macOS shows its own parts,
+       such as the folder picker, in English. -->
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>de</string>
+    <string>fr</string>
+    <string>es</string>
+    <string>pt-BR</string>
+    <string>cs</string>
+    <string>pl</string>
+    <string>hu</string>
+    <string>ru</string>
+    <string>ja</string>
+    <string>zh-Hans</string>
+  </array>
   <key>CFBundleDisplayName</key>
   <string>Kojalytics Launcher</string>
   <key>CFBundleName</key>

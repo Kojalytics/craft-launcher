@@ -586,7 +586,9 @@ mod tests {
     fn only_windows_installer_product_codes_are_packages() {
         assert!(is_product_code("{8C915D36-F29E-4653-9C08-1132953C4650}"));
         assert!(is_product_code("{8c915d36-f29e-4653-9c08-1132953c4650}"));
-        for other in ["Kojalytics.designcraft", "Craft.designcraft", "8C915D36-F29E-4653-9C08-1132953C4650", "{8C915D36-F29E-4653-9C08-1132953C465}", "{}"] {
+        for other in
+            ["Kojalytics.designcraft", "Craft.designcraft", "8C915D36-F29E-4653-9C08-1132953C4650", "{8C915D36-F29E-4653-9C08-1132953C465}", "{}"]
+        {
             assert!(!is_product_code(other), "{other}");
         }
     }

@@ -19,8 +19,7 @@ impl LauncherUi {
         let t = Tokens::get(ctx);
         // An area is laid out in the size it had last frame, so dialogs can't share one id: the
         // uninstall prompt would open as tall as Settings and never shrink (#88).
-        let modal = egui::Modal::new(egui::Id::new("dialog").with(dialog.key()))
-            .frame(dialog_frame(&t));
+        let modal = egui::Modal::new(egui::Id::new("dialog").with(dialog.key())).frame(dialog_frame(&t));
         let mut close = false;
         let response = match &mut dialog {
             Dialog::Notes(id) => modal.show(ctx, |ui| close = self.notes_dialog(ui, id)),
@@ -41,8 +40,7 @@ impl LauncherUi {
     fn alert_popup(&mut self, ctx: &egui::Context) {
         let Some(alert) = self.alerts.iter().find(|a| !self.settings.dismissed_notices.contains(&a.id)).cloned() else { return };
         let t = Tokens::get(ctx);
-        let modal = egui::Modal::new(egui::Id::new("feed_alert").with(&alert.id))
-            .frame(dialog_frame(&t));
+        let modal = egui::Modal::new(egui::Id::new("feed_alert").with(&alert.id)).frame(dialog_frame(&t));
         let mut ok = false;
         modal.show(ctx, |ui| {
             ui.set_width(440.0f32.min(ctx.content_rect().width() - 80.0));
@@ -446,7 +444,9 @@ impl LauncherUi {
                 let mut folder = self.settings.install_locations.root.clone().unwrap_or_default();
                 Self::folder_field(ui, &mut folder, None, host);
                 self.settings.install_locations.root = (!folder.is_empty()).then_some(folder);
-                ui.label(RichText::new(tl!("New installs use this folder. Updates stay in their current location.")).size(theme::SMALL).color(t.muted));
+                ui.label(
+                    RichText::new(tl!("New installs use this folder. Updates stay in their current location.")).size(theme::SMALL).color(t.muted),
+                );
                 if self.platform.is_some_and(|p| p.os == Os::Linux) {
                     ui.label(RichText::new(tl!("Custom folders use AppImage on Linux.")).size(theme::SMALL).color(t.muted));
                 }

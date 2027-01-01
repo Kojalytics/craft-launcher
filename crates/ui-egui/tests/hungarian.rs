@@ -164,8 +164,7 @@ fn check_settings_layout() {
         // The footer has the same service, and the cards behind the modal have Webhely
         // links as one 14px line of text; keep only the settings body's buttons (34px) and icons (24px).
         let theme = h.get_by_label("Rendszerbeállítás szerint").rect();
-        let website =
-            h.query_all_by_label("Webhely").map(|n| n.rect()).filter(|r| r.height() > 20.0 && r.bottom() < theme.top()).last().unwrap();
+        let website = h.query_all_by_label("Webhely").map(|n| n.rect()).filter(|r| r.height() > 20.0 && r.bottom() < theme.top()).last().unwrap();
         assert!(screen.contains_rect(website), "community links must be reachable by scrolling");
         assert!(theme.bottom() < done.top(), "appearance controls must scroll above the fixed actions");
         let links = [website];

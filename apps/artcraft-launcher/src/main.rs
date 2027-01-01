@@ -6,10 +6,11 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 mod logging;
-mod motion;
-mod settings_file;
 #[cfg(target_os = "macos")]
-mod spaces;
+mod macos;
+mod motion;
+mod quick;
+mod settings_file;
 #[cfg(target_os = "linux")]
 mod system_theme;
 mod tray;
@@ -25,11 +26,15 @@ use artcraft_launcher_core::protocol::Backend;
 use artcraft_launcher_native::single_instance::{self, Instance};
 use artcraft_launcher_native::{NativeBackend, login};
 use artcraft_launcher_ui_egui::theme::Tokens;
-use artcraft_launcher_ui_egui::{Host, LauncherUi, Settings, TitleBar};
+use artcraft_launcher_ui_egui::{BlitzRequest, Host, LauncherUi, Settings, TitleBar};
 use eframe::wgpu::rwh::{HasDisplayHandle, RawDisplayHandle};
 
 const APP_ID: &str = "com.kojalytics.artcraft-launcher";
 const SETTINGS_KEY: &str = "settings";
+/// How often the settings are saved while a window is open.
+const SAVE_EVERY: Duration = Duration::from_secs(30);
+/// The main window's title, and the program's name to the system.
+const TITLE: &str = "Kojalytics Launcher";
 
 type Wake = Arc<OnceLock<Box<dyn Fn() + Send + Sync>>>;
 
@@ -71,7 +76,7 @@ fn main() -> ExitCode {
         }
     }
     let (tray_loop, woken) = sync_channel(1);
-    let waker = Arc::new(Waker { window: Mutex::new(None), tray_loop, quit_pending: AtomicBool::new(false) });
+    let waker = Arc::new(Waker { window: Mutex::new(None), tray_loop, quit_pending: AtomicBool::new(false), forward: AtomicBool::new(false) });
     {
         let waker = waker.clone();
         let _ = wake.set(Box::new(move || waker.wake()));
@@ -103,14 +108,17 @@ fn main() -> ExitCode {
         if window {
             let result = {
                 let (waker, launcher) = (waker.clone(), &mut launcher);
-                eframe::run_native(
-                    "Kojalytics Launcher",
-                    native_options(hidden),
-                    Box::new(move |cc| {
-                        launcher.open(cc, &waker);
-                        Ok(Box::new(Shell::new(cc, launcher, hidden)))
-                    }),
-                )
+                #[cfg(target_os = "macos")]
+                let front = waker.clone();
+                let creator: eframe::AppCreator<'_> = Box::new(move |cc| {
+                    launcher.open(cc, &waker);
+                    Ok(Box::new(Shell::new(cc, launcher, hidden)))
+                });
+                #[cfg(target_os = "macos")]
+                let result = macos::run(native_options(hidden), creator, move || front.came_forward());
+                #[cfg(not(target_os = "macos"))]
+                let result = eframe::run_native(TITLE, native_options(hidden), creator);
+                result
             };
             waker.set_window(None);
             if let Err(e) = result {
@@ -133,9 +141,9 @@ fn native_options(hidden: bool) -> eframe::NativeOptions {
     let icon =
         eframe::icon_data::from_png_bytes(include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/com.kojalytics.artcraft-launcher.png")).ok();
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Kojalytics Launcher")
+        .with_title(TITLE)
         .with_app_id(APP_ID)
-        .with_inner_size([1120.0, 760.0])
+        .with_inner_size([1280.0, 820.0])
         .with_min_inner_size([720.0, 500.0])
         .with_visible(!hidden);
     // The header is the title bar (see `DesktopHost::title_bar`).
@@ -267,6 +275,8 @@ struct Waker {
     tray_loop: SyncSender<()>,
     /// Quit was picked in the tray and no tick has taken it up yet.
     quit_pending: AtomicBool,
+    /// The launcher became the active app and no tick has seen it yet (macOS).
+    forward: AtomicBool,
 }
 
 /// How long a tray Quit may wait for the window to take it up before the launcher exits anyway.
@@ -278,6 +288,12 @@ impl Waker {
             ctx.request_repaint();
         }
         let _ = self.tray_loop.try_send(());
+    }
+
+    #[cfg(target_os = "macos")]
+    fn came_forward(&self) {
+        self.forward.store(true, Ordering::SeqCst);
+        self.wake();
     }
 
     /// Quit was picked in the tray. A minimized window may get no frames at all (Wayland sends none),
@@ -342,9 +358,10 @@ fn on_close(has_tray: bool, close_to_tray: bool, window_hides: bool) -> OnClose 
 }
 
 /// What the user asked for, from the tray or by starting the launcher again.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq)]
 enum Request {
-    Toggle,
+    /// A click on the tray icon.
+    Tray(quick::Click),
     Show,
     Quit,
 }
@@ -546,7 +563,7 @@ impl Launcher {
         let actions = self.tray.as_ref().map(tray::Tray::actions).unwrap_or_default();
         for action in actions {
             match action {
-                tray::TrayAction::Toggle => requests.push(Request::Toggle),
+                tray::TrayAction::Click(click) => requests.push(Request::Tray(click)),
                 tray::TrayAction::Show => requests.push(Request::Show),
                 tray::TrayAction::Check => self.ui.check_now(),
                 // Straight to the browser: works while the window is hidden in the tray.
@@ -627,6 +644,10 @@ struct Shell<'a> {
     /// The "show on the current desktop" setting last applied to the window (macOS).
     #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
     applied_follow: Option<bool>,
+    /// The language the app menu is in (macOS).
+    #[cfg(target_os = "macos")]
+    menu_lang: Option<artcraft_launcher_ui_egui::i18n::Lang>,
+    quick: quick::Quick,
 }
 
 impl<'a> Shell<'a> {
@@ -634,13 +655,65 @@ impl<'a> Shell<'a> {
         let window_hides = window_can_hide(cc.display_handle().ok().map(|d| d.as_raw()));
         // Started hidden at login but there's no tray to come back from: show the window.
         let visible = !hidden || launcher.tray.is_none();
-        let mut shell = Self { launcher, window_hides, visible: true, quitting: false, applied_follow: None };
+        let mut shell = Self::around(launcher, window_hides);
         if !visible {
             shell.put_away(&cc.egui_ctx);
         } else if hidden {
             cc.egui_ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
         }
         shell
+    }
+
+    fn around(launcher: &'a mut Launcher, window_hides: bool) -> Self {
+        Self {
+            launcher,
+            window_hides,
+            visible: true,
+            quitting: false,
+            applied_follow: None,
+            #[cfg(target_os = "macos")]
+            menu_lang: None,
+            quick: quick::Quick::default(),
+        }
+    }
+
+    /// Whether a click on the tray icon opens the quick launcher: it is a second window, which
+    /// needs a system that hides windows and lets them say where they stand.
+    fn has_quick(&self, ctx: &egui::Context) -> bool {
+        self.window_hides && self.launcher.tray.is_some() && !ctx.embed_viewports()
+    }
+
+    fn open_quick(&mut self, ctx: &egui::Context, frame: &eframe::Frame, click: quick::Click) {
+        let screens: Vec<quick::Screen> = frame
+            .winit_window()
+            .map(|w| {
+                let first = w.primary_monitor();
+                let others = w.available_monitors().filter(|m| Some(m) != first.as_ref());
+                first
+                    .iter()
+                    .cloned()
+                    .chain(others)
+                    .map(|m| {
+                        let (at, size) = (m.position(), m.size());
+                        let area = quick::Area { x: at.x.into(), y: at.y.into(), w: size.width.into(), h: size.height.into() };
+                        quick::Screen { area, scale: m.scale_factor() }
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        self.quick.open(ctx, &mut self.launcher.ui, click.icon, &screens);
+    }
+
+    /// Puts the quick launcher away. `back`: to the app that was in use before.
+    fn close_quick(&mut self, ctx: &egui::Context, back: bool) {
+        let blitz = self.launcher.ui.blitz();
+        #[cfg(target_os = "macos")]
+        if back && blitz.is_open() && !self.visible {
+            macos::step_back();
+        }
+        #[cfg(not(target_os = "macos"))]
+        let _ = back;
+        self.quick.close(ctx, &blitz);
     }
 
     fn show(&mut self, ctx: &egui::Context) {
@@ -650,7 +723,7 @@ impl<'a> Shell<'a> {
         #[cfg(target_os = "macos")]
         {
             let on = self.launcher.ui.settings.show_on_current_desktop;
-            spaces::follow_current_desktop(on);
+            macos::follow_current_desktop(TITLE, on);
             self.applied_follow = Some(on);
         }
         if self.window_hides {
@@ -682,18 +755,48 @@ impl<'a> Shell<'a> {
 }
 
 impl eframe::App for Shell<'_> {
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         let requests = self.launcher.tick(ctx);
         #[cfg(target_os = "macos")]
         if self.applied_follow != Some(self.launcher.ui.settings.show_on_current_desktop) {
             let on = self.launcher.ui.settings.show_on_current_desktop;
-            spaces::follow_current_desktop(on);
+            macos::follow_current_desktop(TITLE, on);
             self.applied_follow = Some(on);
+        }
+        #[cfg(target_os = "macos")]
+        if self.menu_lang != Some(artcraft_launcher_ui_egui::i18n::current()) {
+            let lang = artcraft_launcher_ui_egui::i18n::current();
+            macos::translate_menu(lang);
+            self.menu_lang = Some(lang);
+        }
+        let asked = self.launcher.ui.blitz_requests(ctx);
+        let show_main = asked.contains(&BlitzRequest::ShowMain);
+        if asked.contains(&BlitzRequest::Hide) {
+            self.close_quick(ctx, !show_main);
+        }
+        if show_main {
+            self.show(ctx);
+        }
+        // Called to the front with no window to show for it, as by a click on its Dock icon.
+        let forward = self.launcher.waker.as_ref().is_some_and(|w| w.forward.swap(false, Ordering::SeqCst));
+        if forward && !self.visible && !self.launcher.ui.blitz().is_open() {
+            self.show(ctx);
         }
         for request in requests {
             match request {
-                Request::Toggle if self.visible => self.put_away(ctx),
-                Request::Toggle | Request::Show => self.show(ctx),
+                Request::Tray(click) if self.has_quick(ctx) => {
+                    if self.launcher.ui.blitz().is_open() {
+                        self.close_quick(ctx, true);
+                    } else if !self.quick.closed_by(&click) {
+                        self.open_quick(ctx, frame, click);
+                    }
+                }
+                Request::Tray(_) if self.visible => self.put_away(ctx),
+                Request::Tray(_) => self.show(ctx),
+                Request::Show => {
+                    self.close_quick(ctx, false);
+                    self.show(ctx);
+                }
                 Request::Quit => self.quit(ctx),
             }
         }
@@ -705,6 +808,8 @@ impl eframe::App for Shell<'_> {
                 OnClose::Hide => {
                     ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                     self.put_away(ctx);
+                    #[cfg(target_os = "macos")]
+                    macos::step_back();
                 }
                 OnClose::ToTray => self.launcher.closed_to_tray = true,
                 OnClose::Quit => {}
@@ -713,7 +818,13 @@ impl eframe::App for Shell<'_> {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        #[cfg(target_os = "macos")]
+        macos::centre_window_buttons(TITLE, 20.0, f64::from(artcraft_launcher_ui_egui::HEADER_H) / 2.0);
         self.launcher.ui.ui(ui, &mut self.launcher.host);
+        self.launcher.ui.blitz().main_drawn();
+        if self.has_quick(ui.ctx()) {
+            quick::Quick::keep(ui.ctx(), self.launcher.ui.blitz());
+        }
     }
 
     fn raw_input_hook(&mut self, ctx: &egui::Context, raw_input: &mut egui::RawInput) {
@@ -724,6 +835,12 @@ impl eframe::App for Shell<'_> {
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, SETTINGS_KEY, &self.launcher.ui.settings);
+    }
+
+    fn auto_save_interval(&self) -> Duration {
+        // With the settings eframe saves the place and size of the window it has just drawn, for the
+        // main window to open there next time. So it mustn't save after drawing the quick launcher.
+        if self.launcher.ui.blitz().drawn_last() { Duration::MAX } else { SAVE_EVERY }
     }
 
     fn clear_color(&self, visuals: &egui::Visuals) -> [f32; 4] {
@@ -839,6 +956,10 @@ mod tests {
         }
     }
 
+    fn click() -> Request {
+        Request::Tray(quick::Click { icon: None, pressed: Instant::now() })
+    }
+
     #[test]
     fn the_tray_alone_waits_until_asked() {
         assert_eq!(tray_step(&[]), TrayStep::Stay);
@@ -846,7 +967,7 @@ mod tests {
 
     #[test]
     fn the_tray_alone_opens_the_window_when_asked() {
-        assert_eq!(tray_step(&[Request::Toggle]), TrayStep::OpenWindow);
+        assert_eq!(tray_step(&[click()]), TrayStep::OpenWindow);
         assert_eq!(tray_step(&[Request::Show]), TrayStep::OpenWindow);
     }
 
@@ -854,7 +975,7 @@ mod tests {
     fn quit_wins_over_opening_the_window() {
         assert_eq!(tray_step(&[Request::Quit]), TrayStep::Quit);
         assert_eq!(tray_step(&[Request::Show, Request::Quit]), TrayStep::Quit);
-        assert_eq!(tray_step(&[Request::Quit, Request::Toggle]), TrayStep::Quit);
+        assert_eq!(tray_step(&[Request::Quit, click()]), TrayStep::Quit);
     }
 
     #[test]
@@ -955,7 +1076,7 @@ mod tests {
     #[test]
     fn a_tray_quit_nobody_took_up_ends_the_launcher() {
         let (tray_loop, _woken) = sync_channel(1);
-        let waker = Waker { window: Mutex::new(None), tray_loop, quit_pending: AtomicBool::new(true) };
+        let waker = Waker { window: Mutex::new(None), tray_loop, quit_pending: AtomicBool::new(true), forward: AtomicBool::new(false) };
         assert!(waker.quit_unseen());
         assert!(!waker.quit_unseen());
         waker.quit_pending.store(true, Ordering::SeqCst);
@@ -967,7 +1088,7 @@ mod tests {
     fn quitting_overrides_a_close_to_the_tray() {
         let (mut launcher, _show, _) = launcher();
         let ctx = launcher.windowless.clone();
-        let mut shell = Shell { launcher: &mut launcher, window_hides: false, visible: true, quitting: false, applied_follow: None };
+        let mut shell = Shell::around(&mut launcher, false);
         shell.put_away(&ctx);
         assert!(shell.launcher.closed_to_tray);
         shell.quit(&ctx);
@@ -978,10 +1099,24 @@ mod tests {
     fn a_window_that_hides_is_not_closed_to_the_tray() {
         let (mut launcher, _show, _) = launcher();
         let ctx = launcher.windowless.clone();
-        let mut shell = Shell { launcher: &mut launcher, window_hides: true, visible: true, quitting: false, applied_follow: None };
+        let mut shell = Shell::around(&mut launcher, true);
         shell.put_away(&ctx);
         assert!(!shell.visible);
         assert!(!shell.launcher.closed_to_tray);
+    }
+
+    #[test]
+    fn the_quick_launchers_place_is_not_saved_as_the_main_windows() {
+        use eframe::App;
+        let (mut launcher, _show, _) = launcher();
+        let ctx = launcher.windowless.clone();
+        let shell = Shell::around(&mut launcher, true);
+        let blitz = shell.launcher.ui.blitz();
+        assert_eq!(shell.auto_save_interval(), SAVE_EVERY);
+        ctx.run_ui(egui::RawInput::default(), |ui| blitz.ui(ui)).textures_delta.clear();
+        assert_eq!(shell.auto_save_interval(), Duration::MAX);
+        blitz.main_drawn();
+        assert_eq!(shell.auto_save_interval(), SAVE_EVERY);
     }
 
     #[test]

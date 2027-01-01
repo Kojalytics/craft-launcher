@@ -245,7 +245,14 @@ impl LauncherUi {
         let wash = Rect::from_min_max(r.min, pos2(panel.right(), r.bottom()));
         ui.painter().set(behind, paint::wash(ui.ctx(), app, wash, CornerRadius { nw: theme::R_DIALOG.nw, ne: theme::R_DIALOG.ne, sw: 0, se: 0 }));
         let close = Rect::from_min_size(pos2(r.right() - 16.0 - ARROW, r.top() + 16.0), vec2(ARROW, ARROW));
-        if round_button(ui, close, Id::new("details-close"), Icon::Close, tl!("Close (Esc)"), (theme::tile_shade(0.22), theme::tile_shade(0.42), white)) {
+        if round_button(
+            ui,
+            close,
+            Id::new("details-close"),
+            Icon::Close,
+            tl!("Close (Esc)"),
+            (theme::tile_shade(0.22), theme::tile_shade(0.42), white),
+        ) {
             self.detail = None;
         }
     }
@@ -341,7 +348,8 @@ impl LauncherUi {
         let w = ui.available_width();
         let pic = match self.picture_source(details.id, shown.key) {
             Some(lead) => {
-                let image = ui.add(egui::Image::new(lead).corner_radius(theme::R_CARD).fit_to_exact_size(vec2(w, w * SHOT_ASPECT)).sense(Sense::click()));
+                let image =
+                    ui.add(egui::Image::new(lead).corner_radius(theme::R_CARD).fit_to_exact_size(vec2(w, w * SHOT_ASPECT)).sense(Sense::click()));
                 image.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, tl!("Enlarge picture")));
                 let rect = image.rect;
                 // The arrows below are added after the picture, so they keep their own clicks.
